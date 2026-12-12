@@ -10,9 +10,8 @@ export function orbitWallet(node) {
     /^0x[0-9a-f]{40}$/.test(wallet) && !/^0x0{40}$/.test(wallet) && node.id === `decent-creator:${wallet}` ? wallet : null;
 }
 
-// A supporter connection uses the first visible listing for its edition. When no
-// such listing is visible, the same orbit shows a read-only edition button.
-export function orbitSlots(rows, editions) {
+// Only an issuer's own sale coin can anchor the edition's historical evidence.
+export function orbitSlots(rows, editions, resales = []) {
   const pending = new Map(editions.map(n => [n.id, n]));
   const slots = rows.slice(0, 16).map(row => {
     const id = `supporter-edition:8453:${row.collection.toLowerCase()}:${row.tokenId}`;
@@ -20,8 +19,10 @@ export function orbitSlots(rows, editions) {
     pending.delete(id);
     return { row, edition, key:listingKey(row) };
   });
-  return [...slots, ...[...pending.values()].map(edition => ({ edition, key:edition.id }))];
+  return [...slots, ...resales.slice(0,16).map(row => ({row,key:listingKey(row),resale:true}))];
 }
+const ownOffers = v => (v.data?.rows || []).filter(r => r.seller?.toLowerCase() === v.wallet);
+const offers = v => [...ownOffers(v), ...(v.data?.resales || [])];
 
 export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   const views = new Map();
@@ -49,21 +50,22 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
     const previouslyFocused = content.contains(document.activeElement);
     heading.textContent = `${v.name} · Editions`;
     content.replaceChildren(); card = null;
-    const rows = v.data?.rows || [];
+    const rows = offers(v);
     const current = rows.find(row => listingKey(row) === selected);
     if (rows.length) {
       const select = element('select'); select.setAttribute('aria-label', 'Supporter edition');
       if (!current) select.add(new Option('Choose an available edition', ''));
       for (const r of rows) {
         const label = `${projectEmblem(r)?.name || r.title} · ${r.story?.version || `Edition #${r.tokenId}`}`;
-        select.add(new Option(rows.filter(s => s.tokenId === r.tokenId).length > 1 ? `${label} · offer ${r.listingId}` : label, listingKey(r)));
+        const prefix = v.data?.resales?.includes(r) ? 'Holder resale · ' : '';
+        select.add(new Option(prefix+(rows.filter(s => s.tokenId === r.tokenId).length > 1 ? `${label} · offer ${r.listingId}` : label), listingKey(r)));
       }
       select.value = current ? selected : '';
       select.onchange = () => { selected = select.value; render(v); content.querySelector('select')?.focus(); };
       content.append(select);
     }
     if (current) {
-      card = saleCard(v.wallet, current, () => fresh(v) && inspecting === v && selected === listingKey(current), () => load(v));
+      card = saleCard(current.issuer || v.wallet, current, () => fresh(v) && inspecting === v && selected === listingKey(current), () => load(v));
       content.append(card.card);
     }
     const status = element('p', '', 'sale-status');
@@ -84,29 +86,32 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
     if (card) card.check.disabled = v.state === 'loading';
     const check = content.querySelector('[data-check]'), status = content.querySelector('.sale-status');
     if (!check || !status) return;
-    check.hidden = !!card || v.state === 'loading' || (fresh(v) && v.data.rows.length > 0);
+    check.hidden = !!card || v.state === 'loading' || (fresh(v) && offers(v).length > 0);
     status.textContent = v.state === 'loading' ? 'Checking Base…' : v.state === 'failed' ? 'Availability could not be verified.' :
       v.state === 'expired' && !card ? 'Check again for current listings.' :
-      fresh(v) && !v.data.rows.length ? 'No editions for sale right now.' :
+      fresh(v) && v.data.rows.some(r=>!r.seller) ? 'Some escrow listings have no verified seller and are not shown here.' :
+      fresh(v) && !offers(v).length ? 'No editions for sale right now.' :
       fresh(v) && !card && selected ? 'That listing is no longer available.' : '';
   }
   function inspect(v, key, opener) {
     trigger = opener; inspecting = v;
-    selected = key || (v.data?.rows.length ? listingKey(v.data.rows[0]) : null);
+    selected = key || (offers(v).length ? listingKey(offers(v)[0]) : null);
     render(v);
     if (!dialog.open) dialog.showModal();
     if (!fresh(v)) void load(v);
   }
   function paint(v) {
-    const rows = fresh(v) ? v.data.rows : [];
-    const slots = orbitSlots(rows, v.editions), limit = slots.length;
-    v.distance = Math.max(66, limit * 9.6);
+    const rows = fresh(v) ? offers(v) : [];
+    const slots = orbitSlots(fresh(v) ? ownOffers(v) : [], v.editions, fresh(v) ? v.data.resales : []), limit = slots.length;
+    const ring = slots.filter(s=>!s.resale).length;
+    v.distance = Math.max(66, ring * 9.6);
     v.root.style.setProperty('--spread', `${v.distance}px`);
     v.root.dataset.count = String(limit);
     v.badge.textContent = v.state === 'loading' ? 'Checking…' : rows.length ? `Editions · ${rows.length}` : 'Editions';
     v.badge.setAttribute('aria-label', `${v.name}: ${rows.length ? `${rows.length} verified listings` : 'check Supporter listings'}`);
-    const coins = new Map([...v.coins.children].map(c => [c.dataset.key, c]));
-    slots.forEach(({ row:r, edition, key }, i) => {
+    const coins = new Map([...v.root.querySelectorAll('.creator-sale-coin')].map(c => [c.dataset.key, c]));
+    v.rail.hidden = ring === limit;
+    slots.forEach(({ row:r, edition, key, resale }, i) => {
       const emblem = r && projectEmblem(r);
       let coin = coins.get(key);
       if (!coin) {
@@ -115,12 +120,12 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
           element('span', `#${edition.id.split(':').at(-1)}`, 'sale-project-face'));
         if (r) coin.setAttribute('aria-haspopup', 'dialog');
         coin.onclick = r ? () => inspect(v, key, coin) : () => window.dispatchEvent(new CustomEvent('decentcanopy:focus-entity', {detail:key}));
-        v.coins.append(coin);
+        (resale ? v.rail : v.coins).append(coin);
         const parts = edition?.id.split(':');
         ownedBadge(coin, r?.collection || parts?.[2], r?.tokenId || parts?.[3]);
       }
       coins.delete(key);
-      const angle = limit === 1 ? 0 : -140 + i * 280 / (limit - 1);
+      const angle = ring <= 1 || resale ? 0 : -140 + i * 280 / (ring - 1);
       coin.style.setProperty('--angle', `${angle}deg`); coin.style.setProperty('--back', `${-angle}deg`);
       coin.style.setProperty('--sale-accent', emblem?.accent || '#9fffd5');
       coin.dataset.size = emblem?.size || 'medium';
@@ -149,7 +154,7 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       if (!(result.expiresAt > Date.now())) throw new Error('Base inventory expired');
       v.data = result; v.state = 'ready'; paint(v);
       if (inspecting === v) {
-        if (!selected && result.rows.length) selected = listingKey(result.rows[0]);
+        if (!selected && offers(v).length) selected = listingKey(offers(v)[0]);
         render(v);
       }
       v.expireTimer = setTimeout(() => expire(v), result.expiresAt - Date.now());
@@ -174,26 +179,34 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
     for (const v of views.values()) {
       if (v.root.hidden) continue;
       const d = Math.hypot(e.clientX - rect.left - v.x, e.clientY - rect.top - v.y);
-      v.inside = d <= (v.root.classList.contains('expanded') ? Math.max(v.distance, v.radius + 27) + 25 : v.radius + 8) || v.root.contains(e.target);
+      const expanded = v.root.classList.contains('expanded'), rail = expanded && !v.rail.hidden && v.rail.getBoundingClientRect();
+      const inRailPath = rail && e.clientX >= rail.left-5 && e.clientX <= rail.right+5 && e.clientY >= rect.top+v.y && e.clientY <= rail.bottom+5;
+      v.inside = d <= (expanded ? Math.max(v.distance, v.radius + 27) + 25 : v.radius + 8) || inRailPath || v.root.contains(e.target);
       highlight(v, v.inside);
     }
   }, { passive: true });
   wrap.addEventListener('pointerleave', () => {
     for (const v of views.values()) { v.inside = false; highlight(v, false); }
   });
+  wrap.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || dialog.open || !e.target.closest('.creator-sale-orbit')) return;
+    wrap.querySelector('canvas')?.focus({preventScroll:true});
+    for (const v of views.values()) { v.inside = false; highlight(v,false); }
+  });
   window.addEventListener('decentcanopy:listings-changed', event => {
-    const wallet = String(event.detail?.wallet || '').toLowerCase(), v = views.get(wallet);
-    forgetInventory(wallet);
-    if (!v) return;
-    clearTimeout(v.expireTimer); v.state = 'idle'; v.data = null;
-    void load(v);
+    for (const wallet of new Set([event.detail?.wallet,event.detail?.seller].filter(Boolean).map(s=>s.toLowerCase()))) {
+      const v = views.get(wallet); forgetInventory(wallet);
+      if (v) { clearTimeout(v.expireTimer); v.state = 'idle'; v.data = null; void load(v); }
+    }
   });
   function make(node, wallet) {
     const root = element('div', '', 'creator-sale-orbit'), badge = element('button', 'Editions', 'creator-sale-badge');
     root.setAttribute('role', 'group'); root.setAttribute('aria-label', `${node.name} sale orbit`);
     badge.setAttribute('aria-haspopup', 'dialog');
-    const coins = element('div'); root.append(badge, coins); wrap.append(root);
-    const v = { wallet, name: node.name, root, badge, coins, state: 'idle', editions:[] };
+    const coins = element('div'), rail = element('div','','sale-resale-rail');
+    rail.setAttribute('role','group'); rail.setAttribute('aria-label','For sale from other creators');
+    root.append(badge, coins, rail); wrap.append(root);
+    const v = { wallet, name: node.name, root, badge, coins, rail, state: 'idle', editions:[] };
     badge.onclick = () => inspect(v, null, badge);
     root.addEventListener('focusin', () => highlight(v, true));
     root.addEventListener('focusout', () => queueMicrotask(() => highlight(v, v.inside || root.matches(':focus-within'))));

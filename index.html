@@ -28,7 +28,7 @@
     <title>DecentCanopy | Fractal Project Constellation</title>
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
-    <link rel="stylesheet" href="styles/spiral.css?v=20261212-holder-resale" />
+    <link rel="stylesheet" href="styles/spiral.css?v=20261212-trade-quantities" />
     <link rel="stylesheet" href="styles/decent-head.css?v=20261212-radio-avatar" />
     <link rel="stylesheet" href="styles/payroll.css?v=20261203-campaign-payroll" />
     <link rel="stylesheet" href="styles/participation.css" />
@@ -38,7 +38,7 @@
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
-    <link rel="stylesheet" href="styles/canopy-dcal.css" />
+    <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261212-worker-tank" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
@@ -51,22 +51,23 @@
         "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261212-holder-resale",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
-        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261212-holder-resale",
+        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261212-trade-quantities",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261211-relayed-mint",
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261211-keep-one",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261212-for-you",
         "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20261212-one-click-release",
-        "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20261212-holder-resale",
-        "./scripts/creator-edition-shelves.mjs":"./scripts/creator-edition-shelves.mjs?v=20261212-holder-resale",
+        "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20261212-trade-quantities",
+        "./scripts/creator-edition-shelves.mjs":"./scripts/creator-edition-shelves.mjs?v=20261212-trade-quantities",
         "./scripts/vendor/market/supporter-purchase.mjs":"./scripts/vendor/market/supporter-purchase.mjs?v=20261212-holder-resale",
-        "./scripts/vendor/market/supporter-listings.mjs":"./scripts/vendor/market/supporter-listings.mjs?v=20261212-holder-resale",
-        "./scripts/creator-sale-card.mjs":"./scripts/creator-sale-card.mjs?v=20261212-holder-resale",
-        "./scripts/creator-sale-inventory.mjs":"./scripts/creator-sale-inventory.mjs?v=20261212-holder-resale",
-        "./scripts/creator-sale-orbits.mjs":"./scripts/creator-sale-orbits.mjs?v=20261212-holder-resale",
+        "./scripts/vendor/market/supporter-listings.mjs":"./scripts/vendor/market/supporter-listings.mjs?v=20261212-trade-quantities",
+        "./scripts/vendor/market/market-buy.mjs":"./scripts/vendor/market/market-buy.mjs?v=20261212-trade-quantities",
+        "./scripts/creator-sale-card.mjs":"./scripts/creator-sale-card.mjs?v=20261212-trade-quantities",
+        "./scripts/creator-sale-inventory.mjs":"./scripts/creator-sale-inventory.mjs?v=20261212-trade-quantities",
+        "./scripts/creator-sale-orbits.mjs":"./scripts/creator-sale-orbits.mjs?v=20261212-trade-quantities",
         "./scripts/creator-trade-history.mjs":"./scripts/creator-trade-history.mjs?v=20261212-holder-resale",
         "./scripts/creator-history-proofs.mjs":"./scripts/creator-history-proofs.mjs?v=20261212-holder-resale",
         "./scripts/supporter-connections.mjs":"./scripts/supporter-connections.mjs?v=20261212-holder-resale",
-        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261212-holder-resale",
+        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261212-trade-quantities",
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
         "./scripts/creator-tree-panel.mjs":"./scripts/creator-tree-panel.mjs?v=20261215-supporter-orbits",
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
@@ -1163,6 +1164,15 @@
         <p>Saves stay in this browser until published. Drafts never show publicly; tentative, scheduled and cancelled entries do. Signed First Project offers appear as a read-only layer; prepare them from an entry with “✦ Prepare signed worker offer”.</p>
       </div>
       <div class="dbcal-admin-toolbar">
+        <details data-worker-gas hidden>
+          <summary>⛽ Worker gas <meter min="0" max="1" low=".667" high="1" optimum="1" aria-label="DBusk gas tank" hidden></meter> <output></output></summary>
+          <form><label>Top up on Base (ETH) <input required inputmode="decimal" aria-label="Top-up amount in ETH"></label>
+            <button type="submit" class="toolbar-btn" disabled>Top up</button>
+            <button type="button" class="toolbar-btn" data-gas-refresh>Refresh</button></form>
+          <a data-worker target="_blank" rel="noopener noreferrer" hidden>DBusk worker on BaseScan ↗</a>
+          <small>Shared with DJuke. Funding gas does not enable scheduled payouts.</small>
+          <p role="status" aria-live="polite"></p>
+        </details>
         <div data-dcal-palette class="dcal-palette" aria-label="Calendar presets"></div>
         <button type="button" class="toolbar-btn" data-dcal-export data-dcal-admin-only disabled>⇩ Export JSON</button>
         <button type="button" class="toolbar-btn" data-dcal-copy data-dcal-admin-only disabled>⧉ Copy JSON</button>
@@ -1249,14 +1259,14 @@
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261212-agency-supporters"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js?v=20261212-holder-resale"></script>
+    <script src="scripts/spiral.js?v=20261212-trade-quantities"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>
     <script type="module" src="scripts/creator-portfolio.mjs"></script>
     <script type="module" src="scripts/first-project-campaigns.mjs?v=20261212-one-click-release"></script>
-    <script type="module" src="scripts/canopy-dcal.mjs?v=20261206-split-referrals"></script>
-    <script type="module" src="scripts/project-supporter-sales.mjs"></script>
+    <script type="module" src="scripts/canopy-dcal.mjs?v=20261212-worker-tank"></script>
+    <script type="module" src="scripts/project-supporter-sales.mjs?v=20261212-trade-quantities"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
     <script type="module" src="scripts/canopy-campaigns.mjs?v=20261212-holder-resale"></script>

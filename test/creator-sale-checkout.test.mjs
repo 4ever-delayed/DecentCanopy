@@ -29,8 +29,7 @@ test('inline handoff matches exact official CID/listing or exact seller-side dep
 });
 
 test('canonical sidecar buyer: separate exact approval, atomic capped buy, event-verified receipt and no resend on uncertainty (memory only)', async () => {
-  const price = BigInt(offer.priceUnits), txs = [], storage = new Map(), quote = [price, 9_000_000n, creator, 0n, 1_000_000n];
-  Object.assign(quote, { total: quote[0], sellerProceeds: quote[1], royaltyAmount: quote[3], platformFee: quote[4] });
+  const unit = BigInt(offer.priceUnits), qty = 3n, price = unit * qty, txs = [], storage = new Map();
   const token = new ethers.Interface(['event Approval(address indexed owner,address indexed spender,uint256 value)',
     'function approve(address,uint256)']), listings = new ethers.Interface(SELLER_LISTINGS_ABI);
   let allowance = 0n, omitEvent = false, shouldConfirm = false;
@@ -41,8 +40,10 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
     feeRecipient = async () => creator; sellerListingIds = async () => [5n]; productCreator = async () => creator;
     productProject = async () => ethers.id(`decent-project:${creator}:${projectKey}`);
     hasRole = async () => true; isCreatorProjectApproved = async () => true; allowedPayToken = async () => true;
-    quote = async () => quote; custodied = async () => 4n; balanceOf = async () => 999_000_000n; allowance = async () => allowance;
-    getListing = async () => ({ active: true, quantity: 4n, unitPrice: price, collection: config.collectionAddress,
+    quote = async (_,n) => {const total=unit*BigInt(n), fee=total/10n; return Object.assign([total,total-fee,creator,0n,fee],
+      {total,sellerProceeds:total-fee,royaltyAmount:0n,platformFee:fee});};
+    custodied = async () => 4n; balanceOf = async () => 999_000_000n; allowance = async () => allowance;
+    getListing = async () => ({ active: true, quantity: 4n, unitPrice: unit, collection: config.collectionAddress,
       seller: creator, creator, tokenId: 88n, payToken: CREATOR_USDC });
   }
   globalThis.ethers = { ...ethers, Contract };
@@ -53,17 +54,17 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
     getTransactionReceipt: async h => {
       const tx = txs.find(t => t.hash === h), approved = tx.to === CREATOR_USDC;
       const log = approved ? token.encodeEventLog('Approval', [buyer, config.listingsAddress, price])
-        : listings.encodeEventLog('Purchased', [5n, buyer, creator, 1n, CREATOR_USDC, price]);
+        : listings.encodeEventLog('Purchased', [5n, buyer, creator, qty, CREATOR_USDC, price]);
       return { status: 1, blockNumber: 100, blockHash: 'canonical', logs: omitEvent ? [] : [{ ...log, address: tx.to }] };
     } };
   const signer = { sendTransaction: async spec => {
     const tx = { ...spec, from: buyer, hash: ethers.id(`mock:${txs.length}`), wait: async n => assert.equal(n, 2) };
     txs.push(tx); return tx;
   } };
-  const client = new SupporterPurchase({ config, creator, projectKey, listingId: '5', quantity: '1' }, { provider,
+  const client = new SupporterPurchase({ config, creator, projectKey, listingId: '5', quantity: String(qty) }, { provider,
     storage: { getItem: key => storage.get(key) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
     getWallet: async () => ({ address: buyer, signer, check: async () => {} }),
-    confirm: q => shouldConfirm && matchesQuote(offer, q, creator, ethers) });
+    confirm: q => shouldConfirm && matchesQuote(offer, q, creator, ethers, String(qty)) });
   assert.equal((await client.execute()).cancelled, true);
   assert.equal(txs.length, 0);
   shouldConfirm = true;
@@ -74,7 +75,7 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
   assert.equal(txs[0].data, token.encodeFunctionData('approve', [config.listingsAddress, price]));
   allowance = price; omitEvent = true;
   await assert.rejects(client.execute(), /Receipt lacks/);
-  assert.equal(txs[1].data, listings.encodeFunctionData('purchaseWithToken', [5n, 1n, price]));
+  assert.equal(txs[1].data, listings.encodeFunctionData('purchaseWithToken', [5n, qty, price]));
   await assert.rejects(client.execute(), /pending or unknown/);
   omitEvent = false;
   const confirmed = await client.reconcile();
@@ -90,4 +91,23 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
   assert.equal((await buyOneEdition(client, (step, phase) => direct.push([step, phase]))).completed, 'purchase');
   assert.deepEqual(direct, [['purchase','wallet'], ['purchase','mining']], 'existing allowance needs only the purchase prompt');
   delete globalThis.ethers;
+});
+
+test('legacy escrow purchases multiple copies with one exact approval and one matching receipt', async () => {
+  globalThis.ethers=ethers;
+  try {
+    const {default:market}=await import('../scripts/vendor/market/market-buy.mjs');
+    const row={nftContract:market.BASE.DNFT,tokenId:79n,id:'25',available:3n,priceETH:0n,priceToken:CREATOR_USDC,priceAmount:7n,active:true,purchasable:true};
+    const iface=new ethers.Interface(market.MARKET_ESCROW_ABI), requests=[];
+    let remaining=3n,delivered=3n;
+    const escrow={interface:iface,listings:async()=>({...row,available:remaining}),paused:async()=>false,nextListingId:async()=>1n,
+      purchaseWithToken:async(id,qty)=>{requests.push([id,qty]);return {hash:'mock',wait:async()=>({status:1,
+        logs:[{address:market.BASE.ESCROW,...iface.encodeEventLog('Purchased',[25n,buyer,delivered,CREATOR_USDC,21n])}]})};}};
+    const buy=()=>market.executeMarketPurchase({listing:row,quantity:3n,method:'token',escrow,provider:{getNetwork:async()=>({chainId:8453n})},
+      tokenFor:()=>({balanceOf:async()=>21n,allowance:async()=>0n,approve:async(to,n)=>{requests.push([to,n]);return {wait:async()=>({status:1})};}}),
+      nftFor:()=>({balanceOf:async()=>3n}),account:buyer,assertSession:async()=>{},status:()=>{}});
+    assert.equal(await buy(),'mock'); assert.deepEqual(requests,[[market.BASE.ESCROW,21n],['25',3n]]);
+    remaining=2n; await assert.rejects(buy(),/sold out/); assert.equal(requests.length,2);
+    remaining=3n; delivered=1n; await assert.rejects(buy(),/expected purchase event/);
+  } finally { delete globalThis.ethers; }
 });

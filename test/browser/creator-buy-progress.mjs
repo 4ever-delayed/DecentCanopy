@@ -85,7 +85,7 @@ try {
     }, { buyer, creator, row:exactRow, logs, functions, sale:{ ...sale, seller, unitPrice:units }, mode });
     const progress = page.locator('.project-buy-progress[open]'), gallery = page.locator('.sale-gallery[open]');
     await gallery.getByTitle('In your wallet: 2').waitFor();
-    if (resale) await gallery.getByText('Seller 9.972 · creator royalty 0.554 · Agency 0.554 USDC. Base gas extra.').waitFor();
+    if (resale) await gallery.getByText('Per copy: seller 9.972 · creator royalty 0.554 · Agency 0.554 USDC. Base gas extra.').waitFor();
     await gallery.getByRole('button', { name: 'Buy', exact: true }).click();
     if (mode === 'buy' || mode === 'recover') {
       await progress.getByText('Approve the exact amount in MetaMask.').waitFor({ timeout: 5000 }).catch(async error => {

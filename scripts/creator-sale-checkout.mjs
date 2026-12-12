@@ -15,12 +15,13 @@ export function projectBuyerSupported(row) {
   return row.source === 'Creator project listing' && same(row.minter, base.minterAddress) &&
     same(row.collection, base.collectionAddress) && same(row.market, base.listingsAddress);
 }
-export function matchesQuote(row, q, creator, ethers) {
+export function matchesQuote(row, q, creator, ethers, quantity = '1') {
+  if (!/^[1-9]\d{0,76}$/.test(quantity) || BigInt(quantity) > BigInt(row.quantity)) return false;
   return q.listingId === row.listingId && q.tokenId === row.tokenId && q.projectKey === row.projectKey &&
     same(q.seller, row.seller || creator) && same(q.payToken, row.payToken) && q.symbol === row.symbol && q.decimals === row.decimals &&
-    q.quantity === '1' && q.priceUnits === row.priceUnits && ethers.parseUnits(q.total, q.decimals) === BigInt(row.priceUnits) &&
+    q.quantity === quantity && q.priceUnits === row.priceUnits && ethers.parseUnits(q.total, q.decimals) === BigInt(row.priceUnits) * BigInt(quantity) &&
     (row.proceeds == null || [['proceeds','sellerProceeds'], ['royalty','royaltyAmount'], ['fee','platformFee']]
-      .every(([raw, formatted]) => ethers.parseUnits(q[formatted], q.decimals) === BigInt(row[raw])));
+      .every(([raw, formatted]) => quantity === '1' ? ethers.parseUnits(q[formatted], q.decimals) === BigInt(row[raw]) : q[raw] === row[raw]));
 }
 
 // Reconciliation must remain available even when the last edition has sold
@@ -82,8 +83,9 @@ async function purchasedBalances(provider, id, buyer, result, tokenId) {
     owned: String(await nft.balanceOf(buyer, listing.tokenId, at)) };
 }
 
-export function openProjectCheckout(creator, row, trigger, pending = null) {
+export function openProjectCheckout(creator, row, trigger, pending = null, quantity = '1') {
   if (!pending && !projectBuyerSupported(row)) throw new Error('Unsupported project deployment');
+  if (!pending && (!/^[1-9]\d{0,76}$/.test(quantity) || BigInt(quantity) > BigInt(row.quantity))) throw Error('Choose a whole number within the available stock.');
   if (document.querySelector('[data-project-checkout][open]')) return;
   const expectedBuyer = window.decentCanopyWallet?.address;
   const origin = trigger?.closest('.sale-gallery, [data-project-editions], .creator-editions, [data-creator-history]') || trigger?.parentElement;
@@ -104,7 +106,7 @@ export function openProjectCheckout(creator, row, trigger, pending = null) {
   const id = pending?.listingId || row.listingId, projectKey = pending?.projectKey || row.projectKey;
   if (pending) dialog.querySelector('h2').textContent = 'Reconcile an earlier wallet request';
   button('summary').textContent = pending ? `Listing #${id} · no new transaction can be sent here.` :
-    `${row.title} · one edition of #${row.tokenId} · ${window.ethers.formatUnits(row.priceUnits, row.decimals)} ${row.symbol}, plus Base gas.`;
+    `${row.title} · ${quantity} × #${row.tokenId} · ${window.ethers.formatUnits(BigInt(quantity) * BigInt(row.priceUnits), row.decimals)} ${row.symbol} total, plus Base gas.`;
   let busy = false, provider, client, buyer, raw, signer;
   function stage(index, message) {
     dialog.querySelectorAll('.buy-steps li').forEach((li, i) => {
@@ -172,8 +174,8 @@ export function openProjectCheckout(creator, row, trigger, pending = null) {
     const holdings = balances ? `${balances.stock} available · ${account && !same(account, buyer) ? 'Buyer wallet' : 'In your wallet'}: ${balances.owned}` :
       'Stock and wallet balance could not be refreshed.';
     dialog.close();
-    window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: creator, blockNumber: r.blockNumber } }));
-    window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed', { detail: { creator, projectKey, buyer, listingId: id } }));
+    window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: creator, seller:row?.seller || pending?.seller, blockNumber: r.blockNumber } }));
+    window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed', { detail: { creator, projectKey, buyer, seller:row?.seller || pending?.seller, tokenId:edition, listingId: id } }));
     const host = origin?.isConnected ? origin : panel?.querySelector('[data-project-editions]') || panel || document.body;
     const receipt = document.createElement('section');
     receipt.className = 'buy-receipt'; receipt.tabIndex = -1; receipt.setAttribute('role', 'status');
@@ -206,11 +208,11 @@ export function openProjectCheckout(creator, row, trigger, pending = null) {
     provider = new window.ethers.BrowserProvider(raw, 'any', { cacheTimeout: -1 });
     signer = await provider.getSigner(address);
     buyer = address;
-    client = new SupporterPurchase({ config: base, creator, projectKey, listingId: id, quantity: pending?.quantity || '1' }, {
+    client = new SupporterPurchase({ config: base, creator, projectKey, listingId: id, quantity: pending?.quantity || quantity }, {
       provider, storage: localStorage, getWallet: async () => ({ address: buyer, signer, check }),
       confirm: q => {
-        if (pending || !matchesQuote(row, q, creator, window.ethers)) throw new Error('Edition, asset or price changed. Close and refresh the orbit.');
-        return true; // The image and Buy button authorize only this exact displayed one-edition quote.
+        if (pending || !matchesQuote(row, q, creator, window.ethers, quantity)) throw new Error('Edition, quantity, asset or price changed. Close and refresh the offer.');
+        return true; // Buy authorizes only this listing, quantity and aggregate price.
       },
     });
     await check();

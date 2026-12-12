@@ -68,6 +68,8 @@ layers removed. Canopy's calendar UI (scripts/canopy-dcal.mjs and
 styles/canopy-dcal.css) follows the Busking widget's structure, classes,
 preset chips, detail lines and portals at DecentBusking commit c91c0fc.
 Licensed under Apache-2.0; see LICENSE.
+scripts/calendar-worker-gas.mjs adapts the Base gasWorker lookup, tank thresholds
+and capped native top-up from DecentBusking js/worker-gas.mjs at 5045fde.
 
 pinner-client.mjs adapts TheJollyLaMa/DecentBusking js/pinner-rewards.mjs and
 pinner-tip.mjs reuses js/pinner-tip.mjs unchanged, both at commit b8d7304

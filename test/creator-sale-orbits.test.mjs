@@ -11,15 +11,18 @@ const token = { tokenId: '7', contract: chain.nft, chainId: 8453, creator: walle
   listings: [{ id: '99', available: '999' }], creatorGithub: ['example'], projects: [{ name: 'Example' }] };
 const active = { tokenId: 7n, nftContract: chain.nft, priceETH: 0n, priceToken: chain.usdc,
   priceAmount: 10_000_000n, active: true, available: 2n };
-test('one visible offer anchors the exact Base edition; hidden and unlisted editions get evidence buttons instead', () => {
+test('only sale inventory gets coins; a resale gets its own horizontal slot, never the issuer evidence anchor', () => {
   const row = { market:wallet, listingId:'0', tokenId:'75', collection:chain.nft };
   const edition = id => ({ id:`supporter-edition:8453:${chain.nft.toLowerCase()}:${id}` });
   const rows = [{ ...row, collection:other }, ...Array.from({ length:15 }, (_,i) => ({...row, listingId:String(i+1)})),
     { ...row, listingId:'16', tokenId:'79' }];
-  const slots = orbitSlots(rows, ['75','79','83'].map(edition));
+  const resale = {...row,listingId:'22',tokenId:'83'};
+  const slots = orbitSlots(rows, ['75','79','83'].map(edition), [resale]);
   assert.deepEqual(slots.filter(s => s.edition).map(s => [s.edition.id,s.row?.listingId]),
-    [[edition('75').id,'1'],[edition('79').id,undefined],[edition('83').id,undefined]]);
-  assert.equal(slots.filter(s => s.row).length,16);
+    [[edition('75').id,'1']]);
+  assert.equal(slots.filter(s => !s.resale).length,16);
+  assert.equal(slots.at(-1).row,resale);
+  assert.equal(slots.at(-1).resale,true);
 });
 function inventory(changes = {}) {
   const rows = changes.listings || [active];

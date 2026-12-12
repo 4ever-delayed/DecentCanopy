@@ -100,7 +100,7 @@ try {
       throw new Error(`Unexpected mock wallet method ${method}`);
     } };
   });
-  await dialog.locator('.sale-edition-front').click();
+  await dialog.getByRole('button', {name:'Buy',exact:true}).click();
   await checkout.getByText(/declined the request/).waitFor({ timeout: 25000 }).catch(async error => {
     throw new Error(`Mock handoff: ${await checkout.innerText()}; methods: ${await page.evaluate(() => window.orbitWalletCalls.join(','))}`, { cause: error });
   });

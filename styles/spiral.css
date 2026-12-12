@@ -462,6 +462,24 @@ body {
 .creator-sale-orbit.expanded, .creator-sale-orbit:focus-within {
   z-index: 5; --distance: max(var(--spread), calc(var(--node-r) + 27px));
 }
+.creator-sale-orbit.expanded:not([data-count="0"])::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; left: 0; top: 0;
+  transform: translate(-50%, -50%); width: calc(2 * var(--distance) + 64px); aspect-ratio: 1;
+  border-radius: 50%; box-shadow: 0 0 2rem 200vmax rgb(2 10 8 / .72);
+}
+.sale-resale-rail:not([hidden]) {
+  position: absolute; top: calc(var(--distance) + 25px); left: 0; transform: translateX(-50%);
+  display: flex; align-items: center; gap: .2rem; width: max-content; max-width: min(20rem,80vw);
+  overflow: auto; padding: .2rem; background: #10251fe8; border-radius: .6rem; pointer-events: auto;
+}
+.sale-resale-rail .creator-sale-coin { position: relative; flex-shrink: 0; transform: none; }
+.creator-sale-orbit:not(.expanded):not(:focus-within) .sale-resale-rail { display: none; }
+.edition-trades, .sale-terms, .edition-buy { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.edition-buy label { font-size: .78rem; }
+.edition-buy input { width: 3.8rem; color: #ecfff3; background: #122a20; border: 1px solid #7d9e8d; border-radius: .4rem; padding: .35rem; }
+.edition-buy output, .edition-trades > small { font-size: .78rem; }
+.edition-sell > div:not([hidden]) { margin-block: .4rem; }
+.edition-sell .list-held { max-width: 100%; }
 .creator-sale-coin, .creator-sale-badge { position: absolute; pointer-events: auto; cursor: pointer; }
 .creator-sale-coin {
   display: grid; place-items: center; width: 12px; height: 12px; left: 0; top: 0; padding: 0;

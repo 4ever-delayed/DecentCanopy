@@ -1936,13 +1936,14 @@
     });
 
     window.addEventListener('decentcanopy:wallet-change', () => {
-      if ((selectedNode?.kind === 'creator' || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
+      if ((['creator','edition'].includes(selectedNode?.kind) || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
     });
     window.addEventListener('decentcanopy:purchase-confirmed', ({detail}) => {
       if (!detail || !detailsPanel?.classList.contains('open')) return;
       const owner = selectedNode?.creatorRecord?.wallet?.toLowerCase();
-      if ((owner === detail.creator.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
-          (selectedNode?.kind === 'creator' && owner === detail.buyer.toLowerCase())) showDetails(selectedNode);
+      if ((selectedNode?.kind === 'edition' && selectedNode.id.split(':').at(-1) === detail.tokenId) ||
+          (owner && owner === detail.creator?.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
+          (selectedNode?.kind === 'creator' && [detail.buyer,detail.seller].some(address=>address && owner === address.toLowerCase()))) showDetails(selectedNode);
     });
 
     window.addEventListener('decentcanopy:focus-entity', event => {
@@ -2618,7 +2619,9 @@
   function showArtizenDetails(node, color) {
     const supportLinks = supporterLinks(node);
     if (node.kind === 'edition') {
-      detailsContentEl.innerHTML = `<p class="details-track">Supporter edition</p><h2 class="details-title" tabindex="-1">${escHtml(node.name)}</h2><div data-edition-support>${supportLinks}</div><small>Purchases record past sales. A checked balance does not establish how a copy was acquired.</small>`;
+      detailsContentEl.innerHTML = `<p class="details-track">Supporter edition</p><h2 class="details-title" tabindex="-1">${escHtml(node.name)}</h2><div data-project-editions></div><div data-edition-support>${supportLinks}</div><small>Purchases record past sales. A checked balance does not establish how a copy was acquired.</small>`;
+      void window.CanopyProjectSales?.edition(detailsContentEl.querySelector('[data-project-editions]'),node.id,
+        node.issuer || allEntitiesById[editionHosts.get(node.id)]?.creatorRecord?.wallet);
       detailsContentEl.querySelector('[data-edition-support]').renderedLinks = supportLinks;
       detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden', 'false'); return;
     }

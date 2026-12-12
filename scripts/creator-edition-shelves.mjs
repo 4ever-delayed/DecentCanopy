@@ -1,4 +1,4 @@
-import { element } from './creator-sale-card.mjs';
+import { buyControls, element } from './creator-sale-card.mjs';
 import { listingPictures, onBase, picturesFor, readOrbit } from './creator-sale-inventory.mjs';
 import { loadHolders } from './supporter-ens-lists.mjs';
 import { MINTER } from './creator-history-index.mjs';
@@ -69,10 +69,10 @@ function artwork(name, fronts, backs) {
   return art;
 }
 
-function checkout(wallet, row, trigger) {
+function checkout(wallet, row, trigger, quantity) {
   const emblem = officialEmblem(row);
-  if (emblem) openEmblemOffer(emblem, trigger, '← Back to editions', true);
-  else openProjectCheckout(wallet, row, trigger);
+  if (emblem) openEmblemOffer(emblem, trigger, '← Back to editions', true, quantity, wallet);
+  else openProjectCheckout(wallet, row, trigger, null, quantity);
 }
 
 function matchesEdition(row, edition) {
@@ -169,11 +169,11 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     const version = element('small'), title = element('h4', name), summary = element('p');
     const project = link('Project ↗'), release = link('Release ↗'), nav = element('nav');
     const actions = element('div', '', 'shelf-actions'), offers = element('div', '', 'shelf-offers');
-    const note = element('small');
+    const note = element('small'), trade = element('div','','edition-trades');
     nav.setAttribute('aria-label', `${name} links`); nav.append(project, release);
-    actions.append(nav, offers, note);
+    actions.append(nav); trade.append(offers, holderControls(edition.tokenId, edition.issuer), note);
     let art = artwork(name, fronts, isHeld ? [] : backs);
-    tile.append(art, title, version);
+    tile.append(art, trade, title, version);
     ownedBadge(art, edition.collection, edition.tokenId);
     if (isHeld && !fronts.some(Boolean) && edition.metadataURI) {
       void listingPictures(edition, token, model, mirrorFor).then(pics => {
@@ -185,10 +185,6 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     }
     if (!isHeld) tile.append(summary);
     tile.append(actions);
-    if (isHeld && lower(window.decentCanopyWallet?.address) === wallet) {
-      const manage = holderControls(edition.tokenId, edition.issuer);
-      if (manage) tile.append(manage);
-    }
     const fallback = edition.story || editionStory(edition, token, { projects: [] }, [], model);
     const explicitRepo = token?.metadataStatus === 'ok' && model.normalizeRepo(token.properties?.repo);
     function paint() {
@@ -209,7 +205,9 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       version.textContent = [story.version, `Base #${edition.tokenId}`, isHeld && `× ${quantity}`].filter(Boolean).join(' · ');
       summary.textContent = story.summary;
       offers.replaceChildren(); note.textContent = '';
+      const noBuy = () => { const b = element('button','Buy','creator-sale-buy'); b.disabled = true; offers.append(b); };
       if (!fresh(result)) {
+        noBuy();
         const stateText = state?.loading ? 'Checking offers…' : state?.failed ? 'Availability unknown.' : result ? 'Offer check expired.' : 'Availability unknown.';
         note.textContent = stateText;
         if (!state?.loading && model.address(issuer)) {
@@ -221,16 +219,15 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       for (const r of rows) {
         if (!officialEmblem(r) && !projectBuyerSupported(r)) continue;
         const price = `${window.ethers.formatUnits(r.priceUnits, r.decimals).replace(/\.0+$/, '')} ${r.symbol}`;
-        const b = element('button', `Buy · ${price}`, 'creator-sale-buy');
-        b.setAttribute('aria-label', `Buy one ${name} for ${price} · listing #${r.listingId}`);
-        b.onclick = () => {
+        const order = buyControls(r, (count,b) => {
           if (!b.isConnected || !fresh(result) || result !== states.get(issuer)?.result) { paint(); return; }
-          try { checkout(issuer, r, b); }
-          catch { note.textContent = 'Checkout unavailable. Try again.'; }
-        };
-        offers.append(b, element('small', `${r.quantity} available`));
+          try { checkout(issuer, r, b, count); }
+          catch (error) { note.textContent = error.message; }
+        },`${name} · listing #${r.listingId}`);
+        offers.append(order.box, element('small', `#${r.listingId} · ${price} each · ${r.quantity} available`));
       }
       note.textContent = offers.childElementCount ? 'Base gas extra · token approval if needed.' : 'No verified direct offer.';
+      if (!offers.childElementCount) noBuy();
     }
     paint();
     return { tile, edition, paint };

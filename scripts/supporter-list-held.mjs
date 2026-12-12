@@ -159,7 +159,7 @@ async function readCreator({ ethers, config, wallet, projectKeys }) {
 // One handler for every list/delist control inside `root` (project panel or ✨ For You).
 function wireSaleControls(root, ctx) {
   const ethers = window.ethers;
-  const changed = blockNumber => { window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: ctx.issuer || ctx.owner, blockNumber } })); ctx.after(); };
+  const changed = blockNumber => { window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: ctx.issuer || ctx.owner, seller:ctx.owner, blockNumber } })); ctx.after(); };
   root.addEventListener('submit', event => {
     const form = event.target.closest('[data-list-held]');
     if (!form) return;
@@ -204,13 +204,16 @@ function wireSaleControls(root, ctx) {
 
 // Any holder may sell. The control reads the connected wallet, not the issuer's stock.
 export function holderControls(tokenId, issuer, refresh, projectKey) {
-  const owner = window.decentCanopyWallet?.address?.toLowerCase();
-  if (!owner || window.decentCanopyWallet.chainId !== 8453) return null;
-  const details = document.createElement('details'), label = document.createElement('summary'), body = document.createElement('div');
-  label.textContent = 'Manage my copies'; details.append(label, body);
+  const details = document.createElement('div'), label = document.createElement('button'), body = document.createElement('div');
+  details.className = 'edition-sell'; label.type = 'button'; label.className = 'toolbar-btn';
+  label.textContent = 'List for sale'; label.setAttribute('aria-expanded','false');
+  body.hidden = true; details.append(label, body);
   let reading = false;
-  details.ontoggle = async () => {
-    if (!details.open || reading) return;
+  label.onclick = async () => {
+    body.hidden = !body.hidden; label.setAttribute('aria-expanded', String(!body.hidden));
+    if (body.hidden || reading) return;
+    const owner = window.decentCanopyWallet?.address?.toLowerCase();
+    if (!owner || window.decentCanopyWallet?.chainId !== 8453) { body.textContent = 'Connect your holding wallet on Base to list copies.'; return; }
     reading = true; body.textContent = 'Checking your wallet and listings…';
     try {
       const eth = window.ethers, config = await saleConfig(), provider = new eth.BrowserProvider(window.ethereum, 'any');
@@ -238,12 +241,14 @@ export function holderControls(tokenId, issuer, refresh, projectKey) {
         ? fee !== undefined ? heldCard({ tokenId, held }, true) : '<small>Resale terms are not verified for this edition.</small>' : '');
       if (!controls.childElementCount) controls.textContent = 'No copies in this wallet or listed by it.';
       body.replaceChildren(controls);
-      controls.querySelector('input[name=price]')?.addEventListener('input', ({target}) => {
-        const status = target.form.querySelector('[data-list-status]');
+      controls.querySelector('button[type=submit]')?.replaceChildren('Confirm listing');
+      controls.querySelector('form')?.addEventListener('input', ({currentTarget:form}) => {
+        const status = form.querySelector('[data-list-status]');
         try {
-          const price = priceUnits(eth, target.value), agency = price * fee / 10000n, artist = price * royalty / 10000n;
+          const qty = listQuantity(form.quantity.value,held), price = priceUnits(eth, form.price.value) * qty;
+          const agency = price * fee / 10000n, artist = price * royalty / 10000n;
           const fmt = n => eth.formatUnits(n, 6);
-          status.textContent = `Per copy: you ${fmt(price-agency-artist)} · creator royalty ${fmt(artist)} · Agency ${fmt(agency)} USDC. Gas extra.`;
+          status.textContent = `If ${qty} sell together: you ${fmt(price-agency-artist)} · creator royalty ${fmt(artist)} · Agency ${fmt(agency)} USDC. Gas extra.`;
         } catch (error) { status.textContent = error.message; }
       });
       wireSaleControls(controls, { config, owner, issuer: creator || issuer, projectKey, after: () => {

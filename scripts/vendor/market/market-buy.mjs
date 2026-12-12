@@ -98,10 +98,11 @@ export default (() => {
     });
     return prices;
   }
-  async function executeMarketPurchase({ listing, method, provider, escrow, tokenFor, nftFor, account, assertSession, status }) {
+  async function executeMarketPurchase({ listing, method, provider, escrow, tokenFor, nftFor, account, assertSession, status, quantity = 1n, onConfirmed }) {
     if (!["eth", "token"].includes(method)) throw new Error("Unknown payment method");
     if (!listing.purchasable) throw new Error("This listing is not verified for purchase");
-    const price = method === "eth" ? listing.priceETH : listing.priceAmount;
+    if (typeof quantity !== 'bigint' || quantity < 1n || quantity > listing.available) throw new Error('Quantity exceeds the verified listing');
+    const price = (method === "eth" ? listing.priceETH : listing.priceAmount) * quantity;
     if (price <= 0n) throw new Error("This payment method is unavailable");
     const verify = async () => {
       await assertSession();
@@ -111,7 +112,7 @@ export default (() => {
         escrow.paused(),
         nftFor(listing.nftContract).balanceOf(BASE.ESCROW, listing.tokenId)
       ]);
-      if (listingTerms(raw) !== listingTerms(listing) || !raw.active || raw.available < 1n || paused || stock < raw.available)
+      if (listingTerms(raw) !== listingTerms(listing) || !raw.active || raw.available < quantity || paused || stock < raw.available)
         throw new Error("Listing changed, sold out, paused or uncovered. Refresh and review it again.");
       const count = await escrow.nextListingId();
       let reserved = 0n;
@@ -129,14 +130,14 @@ export default (() => {
       if (await token.balanceOf(account) < price) throw new Error("Insufficient payment-token balance");
       if (await token.allowance(account, BASE.ESCROW) < price) {
         await assertSession();
-        status(`Approve exactly ${listingPrices(listing).find((p) => p.method === method).label} for this edition in your wallet.`);
+        status(`Approve exactly ${ethers.formatUnits(price, 6)} USDC for ${quantity} in your wallet.`);
         const receipt2 = await (await token.approve(BASE.ESCROW, price, { chainId: 8453n })).wait();
         if (receipt2?.status !== 1) throw new Error("Payment-token approval did not confirm");
       }
     }
     await verify();
-    status("Confirm purchase of one edition in your wallet...");
-    const tx = method === "eth" ? await escrow.purchaseWithETH(listing.id, 1n, { value: price, chainId: 8453n }) : await escrow.purchaseWithToken(listing.id, 1n, { chainId: 8453n });
+    status(`Confirm purchase of ${quantity} in your wallet...`);
+    const tx = method === "eth" ? await escrow.purchaseWithETH(listing.id, quantity, { value: price, chainId: 8453n }) : await escrow.purchaseWithToken(listing.id, quantity, { chainId: 8453n });
     status("Purchase submitted. Waiting for confirmation; do not submit again...");
     const receipt = await tx.wait();
     if (receipt?.status !== 1) throw new Error(`Purchase not confirmed. Check ${tx.hash} before retrying.`);
@@ -146,8 +147,9 @@ export default (() => {
       } catch {
         return null;
       }
-    }).find((event2) => event2?.name === "Purchased" && event2.args.listingId === BigInt(listing.id) && same(event2.args.buyer, account) && event2.args.amount === 1n && same(event2.args.paymentToken, method === "eth" ? ethers.ZeroAddress : listing.priceToken) && event2.args.totalPaid === price);
+    }).find((event2) => event2?.name === "Purchased" && event2.args.listingId === BigInt(listing.id) && same(event2.args.buyer, account) && event2.args.amount === quantity && same(event2.args.paymentToken, method === "eth" ? ethers.ZeroAddress : listing.priceToken) && event2.args.totalPaid === price);
     if (!event) throw new Error(`Receipt lacks the expected purchase event. Inspect ${tx.hash}; do not retry blindly.`);
+    onConfirmed?.(receipt);
     return tx.hash;
   }
   return __toCommonJS(stdin_exports);
