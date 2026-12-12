@@ -2,6 +2,7 @@
 // least one live sale. Wallet handoff is intercepted by a rejecting mock.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { canopySupporters } from './canopy-emblems.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.CANOPY_URL || 'http://127.0.0.1:8835/';
 const shots = process.env.SCREENSHOT_DIR;
@@ -35,8 +36,15 @@ try {
   if (shots) await page.screenshot({ path: `${shots}/creator-sale-orbit.png`,
     clip: { x: Math.max(0, Math.min(920, p.x - 260)), y: Math.max(0, Math.min(620, p.y - 190)), width: 520, height: 380 } });
 
-  const canopy = orbit.locator('.creator-sale-coin[title*="DecentCanopy"]');
-  const coin = await canopy.count() ? canopy.first() : coins.first();
+  // A relisting of the same art may correctly use external checkout. Exercise
+  // the embedded handoff only on an offer with a reviewed market/listing ID.
+  const keys = new Set(canopySupporters.map(item => {
+    const q = new URL(item.url).searchParams;
+    return `${q.get('escrow').toLowerCase()}:${q.get('listingId')}:${item.tokenId}`;
+  }));
+  const key = (await coins.evaluateAll(items => items.map(el => el.dataset.key))).find(k => keys.has(k));
+  assert.ok(key, 'at least one reviewed embedded offer is active');
+  const coin = orbit.locator(`.creator-sale-coin[data-key="${key}"]`);
   const box = await coin.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move((p.x + 2 * x) / 3, (p.y + 2 * y) / 3, { steps: 12 });
   await page.waitForTimeout(700);
@@ -45,6 +53,9 @@ try {
   await coin.click();
   assert.ok(await dialog.isVisible());
   assert.match(await dialog.locator('article').innerText(), /available/);
+  const mapShare = coin.locator('..').getByRole('link',{name:/Share edition/});
+  const cardShare = dialog.locator('.sale-edition-front').getByRole('link',{name:/Share edition/});
+  assert.equal(await cardShare.getAttribute('href'),await mapShare.getAttribute('href'));
   const projectImg = await coin.locator('img').getAttribute('src');
   assert.equal(await dialog.locator('.sale-project-face img').getAttribute('src'), projectImg);
   await dialog.locator('.sale-edition-front img').evaluate(img => img.decode());
@@ -100,7 +111,7 @@ try {
       throw new Error(`Unexpected mock wallet method ${method}`);
     } };
   });
-  await dialog.locator('.sale-edition-front').click();
+  await dialog.getByRole('button', {name:'Buy',exact:true}).click();
   await checkout.getByText(/declined the request/).waitFor({ timeout: 25000 }).catch(async error => {
     throw new Error(`Mock handoff: ${await checkout.innerText()}; methods: ${await page.evaluate(() => window.orbitWalletCalls.join(','))}`, { cause: error });
   });
@@ -116,9 +127,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await badge.tap();
   assert.ok(await dialog.isVisible());
-  if (await dialog.locator('option').filter({ hasText: 'DecentCanopy' }).count()) {
-    await dialog.locator('select').selectOption({ label: await dialog.locator('option').filter({ hasText: 'DecentCanopy' }).first().innerText() });
-  }
+  await dialog.locator('select').selectOption(key);
   assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   const selected = await dialog.locator('select').inputValue();
   if (shots) await page.screenshot({ path: `${shots}/creator-sale-mobile.png` });

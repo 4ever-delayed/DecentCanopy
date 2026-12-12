@@ -261,7 +261,7 @@
     window.CanopyProjectArt.use(graphIdentity);
     const fixed = {projects:allProjects, associations:allAssociations,
       agencyWallet:window.DecentENS?.publishedProfile?.('decentagency.eth')?.records?.['addr(Base)']?.toLowerCase()};
-    let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, mintShares, routeEditions;
+    let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, mintShares, routeEditions, linkedEdition;
     let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
     if (isCreatorMode) {
       try {
@@ -282,11 +282,12 @@
       clearTimeout(expiryTimer);
       const until = Math.min(...[extra?.nextExpiry,purchaseUntil,receiptUntil].filter(t => t > time));
       if (tree && Number.isFinite(until)) expiryTimer = setTimeout(compose,until-time+1);
-      const key = JSON.stringify([editions.projects.map(n=>n.id),editions.associations,references,receipts,extra?.associations]);
+      const key = JSON.stringify([linkedEdition?.id,editions.projects.map(n=>n.id),editions.associations,references,receipts,extra?.associations]);
       if (key === graphKey) { if (!initial) updateCreatorPaths(); return; }
       graphKey = key;
       const editionNodes = new Map(editions.projects.map(n => [n.id,n]));
       for (const n of extra?.projects || []) if (!editionNodes.has(n.id)) editionNodes.set(n.id,n);
+      if (linkedEdition) editionNodes.set(linkedEdition.id,{...linkedEdition,...editionNodes.get(linkedEdition.id)});
       allProjects = [...fixed.projects,...editionNodes.values()];
       const editionsHave = new Set(editions.associations.map(e => `${e.source}|${e.target}|${e.type}`));
       allAssociations = [...fixed.associations,...editions.associations,...references,...receipts,
@@ -294,6 +295,13 @@
       if (routeEditions) {
         const { hosts, associations } = routeEditions(allProjects, allAssociations);
         editionHosts = hosts;
+        if (linkedEdition && !hosts.has(linkedEdition.id)) {
+          const host = `decent-creator:${linkedEdition.issuer}`;
+          if (fixed.projects.some(n=>n.id===host && n.creatorCid && !n.creatorDraft)) {
+            hosts.set(linkedEdition.id,host);
+            if (!allAssociations.some(e=>e.source===linkedEdition.id && e.target===host && e.type==='issued-by')) associations.push({source:linkedEdition.id,target:host,type:'issued-by',sourceLabel:'Verified Base edition issuer'});
+          }
+        }
         allAssociations.push(...associations);
       }
       if (!initial) {
@@ -367,7 +375,13 @@
           if (note) note.textContent = 'Purchase check unavailable. Previously checked connections are not a live count.';
         } finally { busy = false; }
       };
-      if (sharedEdition) await Promise.all([historyReady,projectReceiptsReady,refreshSupport(true)]);
+      if (sharedEdition) {
+        try {
+          const {resolveSharedEdition} = await import('./creator-sale-inventory.mjs');
+          linkedEdition = await resolveSharedEdition(new URLSearchParams(location.search).get('entity'));
+        } catch (error) { console.warn('[Canopy shared edition]',error); }
+        if (!linkedEdition) await Promise.all([historyReady,projectReceiptsReady,refreshSupport(true)]);
+      }
       window.addEventListener('decentcanopy:purchase-confirmed', () => setTimeout(() => refreshSupport(), 8000));
     }
     if (tree) compose(true);
@@ -381,10 +395,10 @@
     applyHomeCamera(false);
     updateBreadcrumbs();
     updateBackButton();
-    restoreSharedView();
+    restoreSharedView(sharedEdition);
     scheduleRender();
-    if (!sharedEdition) historyReady?.then(() => compose());
-    if (!sharedEdition) projectReceiptsReady?.then(() => {
+    if (!sharedEdition || linkedEdition) historyReady?.then(() => compose());
+    if (!sharedEdition || linkedEdition) projectReceiptsReady?.then(() => {
       compose();
       const slot=detailsContentEl.querySelector('[data-ledger-receipts]');
       if (slot && selectedNode) window.CanopyLedgerThreads.updateReceipts(slot,selectedNode,fixed);
@@ -459,7 +473,7 @@
     } finally { refreshingGraph = false; }
   }
 
-  function restoreSharedView() {
+  function restoreSharedView(sharedEdition) {
     const note = document.getElementById('share-view-status');
     try {
       const state = window.CanopyShareView.read(window.location.href);
@@ -485,7 +499,9 @@
       searchInput.value = filterSearch;
       buildLayout();
       if (state.entity) {
-        if (!nodeMap[state.entity]) throw new Error('The shared project or creator is unavailable in this view. Browser-local data is not included in shared links.');
+        if (!nodeMap[state.entity]) throw new Error(sharedEdition
+          ? 'Could not verify this Base edition. Check the link or reload to retry.'
+          : 'The shared project or creator is unavailable in this view. Browser-local data is not included in shared links.');
         selectedNode = nodeMap[state.entity];
       }
       focusMode = Boolean(selectedNode && state.focus);
@@ -1936,13 +1952,14 @@
     });
 
     window.addEventListener('decentcanopy:wallet-change', () => {
-      if ((selectedNode?.kind === 'creator' || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
+      if ((['creator','edition'].includes(selectedNode?.kind) || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
     });
     window.addEventListener('decentcanopy:purchase-confirmed', ({detail}) => {
       if (!detail || !detailsPanel?.classList.contains('open')) return;
       const owner = selectedNode?.creatorRecord?.wallet?.toLowerCase();
-      if ((owner === detail.creator.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
-          (selectedNode?.kind === 'creator' && owner === detail.buyer.toLowerCase())) showDetails(selectedNode);
+      if ((selectedNode?.kind === 'edition' && selectedNode.id.split(':').at(-1) === detail.tokenId) ||
+          (owner && owner === detail.creator?.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
+          (selectedNode?.kind === 'creator' && [detail.buyer,detail.seller].some(address=>address && owner === address.toLowerCase()))) showDetails(selectedNode);
     });
 
     window.addEventListener('decentcanopy:focus-entity', event => {
@@ -2618,7 +2635,9 @@
   function showArtizenDetails(node, color) {
     const supportLinks = supporterLinks(node);
     if (node.kind === 'edition') {
-      detailsContentEl.innerHTML = `<p class="details-track">Supporter edition</p><h2 class="details-title" tabindex="-1">${escHtml(node.name)}</h2><div data-edition-support>${supportLinks}</div><small>Purchases record past sales. A checked balance does not establish how a copy was acquired.</small>`;
+      detailsContentEl.innerHTML = `<p class="details-track">Supporter edition</p><h2 class="details-title" tabindex="-1">${escHtml(node.name)}</h2><div data-project-editions></div><div data-edition-support>${supportLinks}</div><small>Purchases record past sales. A checked balance does not establish how a copy was acquired.</small>`;
+      void window.CanopyProjectSales?.edition(detailsContentEl.querySelector('[data-project-editions]'),node.id,
+        node.issuer || allEntitiesById[editionHosts.get(node.id)]?.creatorRecord?.wallet);
       detailsContentEl.querySelector('[data-edition-support]').renderedLinks = supportLinks;
       detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden', 'false'); return;
     }

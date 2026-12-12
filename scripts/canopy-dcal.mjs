@@ -6,6 +6,7 @@ import { utcDate, addDays, calendarRange, intervalSegments, validInterval } from
 import { newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
 import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs';
 
+import { mountWorkerGas } from './calendar-worker-gas.mjs';
 export const DCAL_SOURCE = 'data/community-calendar.json';
 export const DCAL_STORAGE_KEY = 'decentcanopy:dcal-admin-v1';
 export const PROMOTIONAL_FUND = 'decentcanopy-promotionals';
@@ -497,6 +498,7 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   let preset = 'first-project';
   const wallet = () => view.decentCanopyWallet;
   const isAdmin = () => isAdminWallet(wallet(), owner);
+  const refreshGas = mountWorkerGas(adminDialog.querySelector('[data-worker-gas]'),view,()=>isAdmin() && owner);
   const adminEntries = () => [...mergeEntries(published, local), ...worker, ...canopyWorker, ...buskingWorker];
   const creatorEntries = () => [...publicEntries(published), ...publicEntries(worker), ...publicEntries(canopyWorker), ...publicEntries(buskingWorker)];
   const say = (message, el = adminStatus, tone = '') => { el.textContent = message; el.dataset.tone = tone; };
@@ -645,6 +647,7 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   const shortAddress = address => `${address.slice(0, 6)}…${address.slice(-4)}`;
   function gate() {
     const allowed = isAdmin();
+    void refreshGas();
     adminDialog.querySelectorAll('[data-dcal-admin-only]').forEach(el => { el.disabled = !allowed; });
     const current = wallet();
     adminDialog.querySelector('[data-dcal-wallet]').textContent = current?.address
@@ -685,6 +688,7 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   doc.querySelectorAll('[data-open-admin-dcal]').forEach(el => el.addEventListener('click', () => {
     if (el.getAttribute('aria-disabled') === 'true') return;
     openDialog(adminDialog, admin);
+    void refreshGas();
   }));
   doc.querySelectorAll('[data-open-creator-dcal]').forEach(el => el.addEventListener('click', () => openDialog(creatorDialog, creator)));
   view.addEventListener('decentcanopy:wallet-change', () => { gate(); admin.render(); });

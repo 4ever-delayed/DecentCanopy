@@ -84,10 +84,10 @@
     if (historic) add(fallbacks,'avatar',p.image,'Earlier published project artwork');
     if (!id && !p && node.kind !== 'repository') add(fallbacks,'avatar',node.image,node.imageSource || 'Published artwork');
     const declaredCreator = node.kind === 'creator' && records.creatorIdentity(record);
+    if (declaredCreator?.header) add(explicit,'banner',declaredCreator.header,'Creator profile banner');
     if (declaredCreator?.ens) {
       info.name = declaredCreator.ens; info.declaredCreator = true; info.website = safe(record.website);
       add(explicit,'avatar',record.avatar,'Creator profile avatar');
-      add(explicit,'banner',declaredCreator.header,'Creator profile banner');
       return info;
     }
     const creator = node.kind === 'creator' && node.id === `decent-creator:${record?.wallet}` &&

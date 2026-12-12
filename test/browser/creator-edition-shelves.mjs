@@ -46,7 +46,7 @@ try {
         export { officialEmblem, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs?real';
         export const openProjectCheckout = (wallet, row) => window.buys.push([wallet, row.tokenId, row.listingId]);`);
       if (path.endsWith('/canopy-emblem-checkout.mjs')) return js(`
-        export const openEmblemOffer = (item, trigger, label, direct) => window.buys.push([item.tokenId, direct]);`);
+        export const openEmblemOffer = (item, trigger, label, direct, qty) => window.buys.push([item.tokenId, direct, qty]);`);
       if (path.endsWith('/creator-history-reader.mjs')) return js(`
         const id = n => ({tx:'0x'+n.toString(16).padStart(64,'0'),block:n<14?900+n:800-n});
         export const releaseHints = async () => ({hints:Array.from({length:13},(_,i)=>id(i+1))});
@@ -150,7 +150,8 @@ try {
       await held.focus();
       assert.equal(await held.locator('.shelf-actions').evaluate(el => getComputedStyle(el).opacity), '1');
       assert.match(await held.getByRole('link', { name: 'Project' }).getAttribute('href'), /entity=decent-project%3A[^&]+%3Apublished/);
-      assert.equal(await owned.locator('article').last().getByRole('button', { name: /Buy/ }).count(), 0);
+      assert.ok(await owned.locator('article').last().getByRole('button', { name: /Buy/ }).isDisabled());
+      assert.ok(await held.getByRole('button',{name:'List for sale',exact:true}).isVisible());
       const flip = issued.getByRole('button', { name: /Flip artwork/ });
       await flip.hover();
       await page.waitForFunction(() => getComputedStyle(document.querySelector('.shelf-art-faces')).transform.startsWith('matrix3d(-1,'));
@@ -160,9 +161,10 @@ try {
       await issued.locator('.shelf-stage').focus();
       await page.keyboard.press('ArrowLeft'); assert.match(await issued.innerText(), /1 \/ 2/);
       assert.deepEqual(await page.evaluate(() => window.buys), []);
-      await held.getByRole('button', { name: /Buy one/ }).focus();
+      await held.getByRole('spinbutton').fill('2');
+      await held.getByRole('button', { name: /Buy 2/ }).focus();
       await page.keyboard.press('Enter');
-      assert.deepEqual(await page.evaluate(() => window.buys), [['79', true]]);
+      assert.deepEqual(await page.evaluate(() => window.buys), [['79', true, '2']]);
       await issued.getByRole('button', { name: 'Next issued edition' }).click();
       await issued.locator('article').hover();
       await issued.getByRole('button', { name: /Buy one/ }).click();

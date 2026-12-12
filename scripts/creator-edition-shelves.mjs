@@ -1,4 +1,4 @@
-import { element } from './creator-sale-card.mjs';
+import { appendEditionImage, buyControls, element } from './creator-sale-card.mjs';
 import { listingPictures, onBase, picturesFor, readOrbit } from './creator-sale-inventory.mjs';
 import { loadHolders } from './supporter-ens-lists.mjs';
 import { MINTER } from './creator-history-index.mjs';
@@ -8,6 +8,7 @@ import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { editionStory } from './edition-story.mjs';
 import { officialEmblem, openProjectCheckout, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs';
 import { openEmblemOffer } from './canopy-emblem-checkout.mjs';
+import { shareEdition } from './edition-share.mjs';
 
 const lower = value => typeof value === 'string' ? value.toLowerCase() : '';
 const ipfs = uri => typeof uri === 'string' ? uri.replace(/^https:\/\/(?:ipfs\.io|gateway\.pinata\.cloud)\/ipfs\//, 'ipfs://') : '';
@@ -41,16 +42,7 @@ const link = label => {
 
 function artFace(label, urls) {
   const face = element('span', '', 'shelf-art-face');
-  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
-    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
-  const img = element('img');
-  img.alt = label; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-  function next() {
-    if (sources.length) img.src = sources.shift();
-    else face.textContent = `${label} unavailable`;
-  }
-  img.onerror = next;
-  face.append(img); next();
+  appendEditionImage(face,urls,label,`${label} unavailable`,true);
   return face;
 }
 
@@ -69,10 +61,10 @@ function artwork(name, fronts, backs) {
   return art;
 }
 
-function checkout(wallet, row, trigger) {
+function checkout(wallet, row, trigger, quantity) {
   const emblem = officialEmblem(row);
-  if (emblem) openEmblemOffer(emblem, trigger, '← Back to editions', true);
-  else openProjectCheckout(wallet, row, trigger);
+  if (emblem) openEmblemOffer(emblem, trigger, '← Back to editions', true, quantity, wallet);
+  else openProjectCheckout(wallet, row, trigger, null, quantity);
 }
 
 function matchesEdition(row, edition) {
@@ -169,11 +161,12 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     const version = element('small'), title = element('h4', name), summary = element('p');
     const project = link('Project ↗'), release = link('Release ↗'), nav = element('nav');
     const actions = element('div', '', 'shelf-actions'), offers = element('div', '', 'shelf-offers');
-    const note = element('small');
+    const note = element('small'), trade = element('div','','edition-trades');
     nav.setAttribute('aria-label', `${name} links`); nav.append(project, release);
-    actions.append(nav, offers, note);
+    actions.append(nav); trade.append(offers, holderControls(edition.tokenId, edition.issuer), note);
     let art = artwork(name, fronts, isHeld ? [] : backs);
-    tile.append(art, title, version);
+    const frame = element('div','','shelf-art-frame');
+    frame.append(art,shareEdition({collection:edition.collection,tokenId:edition.tokenId})); tile.append(frame, trade, title, version);
     ownedBadge(art, edition.collection, edition.tokenId);
     if (isHeld && !fronts.some(Boolean) && edition.metadataURI) {
       void listingPictures(edition, token, model, mirrorFor).then(pics => {
@@ -185,10 +178,6 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     }
     if (!isHeld) tile.append(summary);
     tile.append(actions);
-    if (isHeld && lower(window.decentCanopyWallet?.address) === wallet) {
-      const manage = holderControls(edition.tokenId, edition.issuer);
-      if (manage) tile.append(manage);
-    }
     const fallback = edition.story || editionStory(edition, token, { projects: [] }, [], model);
     const explicitRepo = token?.metadataStatus === 'ok' && model.normalizeRepo(token.properties?.repo);
     function paint() {
@@ -209,7 +198,9 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       version.textContent = [story.version, `Base #${edition.tokenId}`, isHeld && `× ${quantity}`].filter(Boolean).join(' · ');
       summary.textContent = story.summary;
       offers.replaceChildren(); note.textContent = '';
+      const noBuy = () => { const b = element('button','Buy','creator-sale-buy'); b.disabled = true; offers.append(b); };
       if (!fresh(result)) {
+        noBuy();
         const stateText = state?.loading ? 'Checking offers…' : state?.failed ? 'Availability unknown.' : result ? 'Offer check expired.' : 'Availability unknown.';
         note.textContent = stateText;
         if (!state?.loading && model.address(issuer)) {
@@ -221,16 +212,15 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       for (const r of rows) {
         if (!officialEmblem(r) && !projectBuyerSupported(r)) continue;
         const price = `${window.ethers.formatUnits(r.priceUnits, r.decimals).replace(/\.0+$/, '')} ${r.symbol}`;
-        const b = element('button', `Buy · ${price}`, 'creator-sale-buy');
-        b.setAttribute('aria-label', `Buy one ${name} for ${price} · listing #${r.listingId}`);
-        b.onclick = () => {
+        const order = buyControls(r, (count,b) => {
           if (!b.isConnected || !fresh(result) || result !== states.get(issuer)?.result) { paint(); return; }
-          try { checkout(issuer, r, b); }
-          catch { note.textContent = 'Checkout unavailable. Try again.'; }
-        };
-        offers.append(b, element('small', `${r.quantity} available`));
+          try { checkout(issuer, r, b, count); }
+          catch (error) { note.textContent = error.message; }
+        },`${name} · listing #${r.listingId}`);
+        offers.append(order.box, element('small', `#${r.listingId} · ${price} each · ${r.quantity} available`));
       }
       note.textContent = offers.childElementCount ? 'Base gas extra · token approval if needed.' : 'No verified direct offer.';
+      if (!offers.childElementCount) noBuy();
     }
     paint();
     return { tile, edition, paint };

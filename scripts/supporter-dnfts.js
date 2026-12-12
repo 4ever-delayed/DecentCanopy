@@ -65,7 +65,12 @@
     const mirror = root.CanopyRepositoryActivity?.releaseMirror(root.CanopyRepositoryActivityUI?.getData(), token);
     const item = element('details', undefined, 'supporter-token');
     const summary = element('summary');
-    summary.append(coin(token, mirror), element('span', model.tokenName(token)));
+    const cover = element('span', undefined, 'supporter-cover');
+    cover.append(coin(token,mirror)); summary.append(cover, element('span', model.tokenName(token)));
+    if (token.chainId === 8453 && token.contract.toLowerCase() === model.CHAINS[8453].nft.toLowerCase()) {
+      void import('./edition-share.mjs').then(({shareEdition})=>cover.append(shareEdition({collection:token.contract,tokenId:token.tokenId})))
+        .catch(error=>console.warn('[Canopy edition sharing]',error));
+    }
     item.append(summary);
     const content = element('div', undefined, 'supporter-token-body');
     const chain = model.CHAINS[token.chainId];

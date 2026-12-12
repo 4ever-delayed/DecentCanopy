@@ -238,3 +238,10 @@
   .ankh-coin, .ankh-coin::after, .dbcal-progress, .canopy-dcal .dbcal-event.is-interval::after { animation: none; }
   .ankh-grove { transition: none; }
 }
+[data-worker-gas] { padding: .5rem .75rem; border: 1px solid #63917e; border-radius: .75rem; }
+[data-worker-gas] summary { cursor: pointer; }
+[data-worker-gas] form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .6rem; }
+[data-worker-gas] input { width: 9ch; }
+[data-worker-gas] meter { width: 4.5rem; }
+[data-worker-gas] a { color: #b6f7ce; text-decoration-color: #73cfad; }
+[data-worker-gas] small { display: block; }

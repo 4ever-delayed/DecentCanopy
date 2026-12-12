@@ -80,6 +80,10 @@ test('a holder offer keeps its exact seller and original signed project, indepen
   assert.equal(rows[0].seller, listingsAddress);
   assert.equal(rows[0].listingId, '8');
   assert.deepEqual(await readCreatorListings(f.config, creator, ['other-project'], options), []);
+  const sellerProjects = new Map([[creator,['forest']]]);
+  const [resale] = await readCreatorListings(f.config,listingsAddress,[],{...options,sellerProjects});
+  assert.deepEqual([resale.seller,resale.issuer,resale.projectKey,resale.listingId],[listingsAddress,creator,'forest','8']);
+  assert.deepEqual(await readCreatorListings(f.config,minterAddress,[],{...options,sellerProjects}),[]);
 });
 
 test('sidecar project/creator revocation and unsupported payment assets stay explicit', async () => {

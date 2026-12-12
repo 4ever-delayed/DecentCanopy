@@ -9,6 +9,9 @@ market-buy.mjs is the browser bundle of executeMarketPurchase, parseMarketPurcha
 parseSupporterPrice and the escrow constants from js/market-listings.mjs at
 a617442380f7b8f19ac6f8b6ac8e0890c41c9935. Adapted as an ES module using
 Canopy's existing ethers runtime. See NOTICE.upstream and LICENSE.
+Canopy extends the same atomic escrow purchase with bounded quantities, an
+aggregate approval and exact multi-copy Purchased verification. Seller-orbit
+discovery also checks holder listings against the original signed issuer/project.
 
 supporter-purchase.mjs is js/supporter-purchase.mjs from DecentMarket
 a617442380f7b8f19ac6f8b6ac8e0890c41c9935, with only the ethers import

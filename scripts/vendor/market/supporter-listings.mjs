@@ -22,11 +22,11 @@ const NFT_READ_ABI = [
   'function hasRole(bytes32,address) view returns(bool)', 'function isCreatorProjectApproved(address,bytes32) view returns(bool)',
 ];
 
-export async function readCreatorListings(config, wallet, projectKeys, { ethers, provider, blockTag, includeArtURI = false, includeResales = false, exactId, extraId }) {
+export async function readCreatorListings(config, wallet, projectKeys, { ethers, provider, blockTag, includeArtURI = false, includeResales = false, exactId, extraId, sellerProjects }) {
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
   if (config?.chainId !== 8453 || [config.collectionAddress, config.minterAddress, config.listingsAddress, wallet].some(address =>
     !ethers.isAddress(address) || same(address, ethers.ZeroAddress))) throw new Error('Verified Base v0.2 collection, creator minter sidecar and seller listings must be configured');
-  if (!Array.isArray(projectKeys) || !projectKeys.length || projectKeys.length > 20 ||
+  if (!Array.isArray(projectKeys) || (!projectKeys.length && !sellerProjects) || projectKeys.length > 20 ||
       new Set(projectKeys).size !== projectKeys.length || projectKeys.some(key => !/^[a-zA-Z0-9_-]{1,50}$/.test(key))) throw new Error('Choose current signed public project keys');
   if (Number((await provider.getNetwork()).chainId) !== 8453) throw new Error('Read Supporter listings on Base');
   const listings = new ethers.Contract(config.listingsAddress, SELLER_LISTINGS_ABI, provider);
@@ -40,7 +40,8 @@ export async function readCreatorListings(config, wallet, projectKeys, { ethers,
   ]);
   if (!same(collection, config.collectionAddress) || !same(source, config.minterAddress) || !allowed || !attributed ||
       !fees || paused || creatorFee !== 1000n || resaleFee !== 500n || same(recipient, ethers.ZeroAddress)) throw new Error('Creator sale configuration unavailable or changed; refresh after steward review');
-  const keys = new Map(projectKeys.map(key => [ethers.id(`decent-project:${wallet.toLowerCase()}:${key}`), key]));
+  const keysFor = (issuer, keys) => new Map(keys.map(key => [ethers.id(`decent-project:${issuer.toLowerCase()}:${key}`), key]));
+  const keys = keysFor(wallet, projectKeys);
   let ids;
   if (exactId !== undefined) ids = [BigInt(exactId)];
   else if (includeResales) {
@@ -58,11 +59,13 @@ export async function readCreatorListings(config, wallet, projectKeys, { ethers,
   for (let n = 0; n < ids.length; n += 16) observed.push(...await Promise.all(ids.slice(n,n+16).map(id => listings.getListing(id, at))));
   for (const [i,id] of ids.entries()) {
     const listing = observed[i];
-    if (!listing.active || listing.quantity <= 0n || listing.unitPrice <= 0n ||
-        !same(listing.collection, config.collectionAddress) || (!includeResales && !same(listing.seller, wallet)) || !same(listing.creator, wallet)) continue;
-    const projectHash = await minter.productProject(listing.tokenId, at), key = keys.get(projectHash);
-    if (!key || !same(await minter.productCreator(listing.tokenId, at), wallet)) continue;
-    if (!await minter.hasRole(ethers.id('CREATOR_ROLE'), wallet, at) || !await minter.isCreatorProjectApproved(wallet, projectHash, at)) throw new Error('Steward approval for this creator/project is currently unavailable; sale display requires re-review');
+    const issuer = listing.creator, ownMint = same(issuer,wallet);
+    if (!listing.active || listing.quantity <= 0n || listing.unitPrice <= 0n || !same(listing.collection, config.collectionAddress) ||
+        (!includeResales && !same(listing.seller, wallet)) || (!ownMint && !(sellerProjects?.has(issuer.toLowerCase()) && same(listing.seller,wallet)))) continue;
+    const projectHash = await minter.productProject(listing.tokenId, at);
+    const key = (ownMint ? keys : keysFor(issuer,sellerProjects.get(issuer.toLowerCase()))).get(projectHash);
+    if (!key || !same(await minter.productCreator(listing.tokenId, at), issuer)) continue;
+    if (!await minter.hasRole(ethers.id('CREATOR_ROLE'), issuer, at) || !await minter.isCreatorProjectApproved(issuer, projectHash, at)) throw new Error('Steward approval for this creator/project is currently unavailable; sale display requires re-review');
     if (!await listings.allowedPayToken(listing.payToken, at)) throw new Error('A listed payment asset is no longer enabled');
     const asset = same(listing.payToken, CREATOR_USDC) ? { symbol: 'USDC', decimals: 6 } :
       same(listing.payToken, ethers.ZeroAddress) ? { symbol: 'ETH', decimals: 18 } : null;
@@ -75,7 +78,7 @@ export async function readCreatorListings(config, wallet, projectKeys, { ethers,
     const art = includeArtURI ? { metadataURI: await nft.uri(listing.tokenId, at).catch(() => '') } : {};
     rows.push({ listingId: id.toString(), tokenId: listing.tokenId.toString(), projectKey: key,
       quantity: listing.quantity.toString(), priceUnits: listing.unitPrice.toString(),
-      payToken: listing.payToken, ...asset, ...art, ...(includeResales && { seller: listing.seller,
+      payToken: listing.payToken, ...asset, ...art, ...(sellerProjects && {issuer: issuer.toLowerCase()}), ...(includeResales && { seller: listing.seller,
         proceeds: String(proceeds), royalty: String(royalty), fee: String(fee) }) });
   }
   return rows;

@@ -2,6 +2,7 @@ import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { officialEmblem, projectBuyerSupported, openProjectCheckout } from './creator-sale-checkout.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
 import { holderControls } from './supporter-list-held.mjs';
+import { shareEdition } from './edition-share.mjs';
 
 export function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -11,6 +12,38 @@ export function element(tag, text, className) {
   return el;
 }
 export const listingKey = row => `${row.market.toLowerCase()}:${row.listingId}:${row.tokenId}`;
+
+export function appendEditionImage(parent, urls, label, fallback, lazy = false) {
+  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
+    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
+  const img = element('img');
+  img.alt = label; img.referrerPolicy = 'no-referrer';
+  if (lazy) img.loading = 'lazy';
+  function next() {
+    if (sources.length) img.src = sources.shift();
+    else img.replaceWith(element('span',fallback));
+  }
+  img.onerror = next; parent.append(img); next();
+}
+
+export function buyControls(row, onBuy, accessibleName) {
+  const box = element('div', '', 'edition-buy'), label = element('label','Qty '), input = element('input');
+  input.type = 'number'; input.inputMode = 'numeric'; input.min = input.step = input.value = '1';
+  input.max = row.quantity; input.setAttribute('aria-label',`Buy quantity for offer #${row.listingId}`);
+  const buy = element('button','Buy','creator-sale-buy'), total = element('output');
+  if (accessibleName) buy.setAttribute('aria-label',accessibleName);
+  label.append(input); box.append(label,buy,total);
+  const valid = () => /^[1-9]\d{0,76}$/.test(input.value) && BigInt(input.value) <= BigInt(row.quantity);
+  function update() {
+    const ok = valid();
+    buy.disabled = !ok || input.disabled;
+    total.textContent = ok ? `${window.ethers.formatUnits(BigInt(row.priceUnits)*BigInt(input.value),row.decimals).replace(/\.0+$/,'')} ${row.symbol} total` : `Choose 1–${row.quantity}`;
+    if (accessibleName) buy.setAttribute('aria-label',`Buy ${input.value === '1' ? 'one' : input.value} ${accessibleName}`);
+  }
+  input.oninput = update; update();
+  buy.onclick = () => { if (!input.disabled && valid()) onBuy(input.value,buy); };
+  return { box, buy, expire() { input.disabled = buy.disabled = true; } };
+}
 
 export function projectFace(row) {
   const emblem = projectEmblem(row), name = emblem?.name || row.title;
@@ -35,22 +68,15 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   type.append(element('small', 'SUPPORTER EDITION'), element('h3', name));
   title.append(projectFace(row), type);
   const price = `${window.ethers.formatUnits(row.priceUnits, row.decimals).replace(/\.0+$/, '')} ${row.symbol}`;
-  const front = element(direct ? 'button' : 'div', '', 'sale-edition-front');
-  if (direct) front.setAttribute('aria-label', `Buy one ${name} edition for ${price}`);
-  const img = element('img');
-  img.alt = `${name} · collectible front`; img.referrerPolicy = 'no-referrer';
-  let index = 0;
-  function nextImage() {
-    const source = row.pictures?.[index++];
-    if (source) img.src = source.url;
-    else { img.remove(); front.append(element('span', `#${row.tokenId} · NFT artwork unavailable`)); }
-  }
-  img.onerror = nextImage; front.append(img); nextImage();
+  const front = element('div', '', 'sale-edition-front');
+  appendEditionImage(front,(row.pictures || []).map(p=>p.url),`${name} · collectible front`,`#${row.tokenId} · NFT artwork unavailable`);
   ownedBadge(front, row.collection, row.tokenId);
+  front.append(shareEdition(row));
   const foot = element('div', '', 'sale-terms'), info = element('div');
   info.append(element('strong', price), element('small', `${row.quantity} available · Base`));
-  const buy = element('button', 'Buy', 'creator-sale-buy');
-  foot.append(info); if (direct) foot.append(buy);
+  const order = direct ? buyControls(row,purchase) : null;
+  if (order) foot.append(order.box);
+  foot.append(holderControls(row.tokenId, wallet, refresh, row.projectKey),info);
   const note = element('small', `${row.symbol === 'ETH' ? '' : 'Token approval if needed · '}Base gas extra.`);
   const details = element('section', '', 'edition-story'), story = row.story;
   const link = (label, url) => {
@@ -93,35 +119,30 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   check.onclick = refresh;
   let busy = false;
   function expire() {
-    if (direct) front.disabled = true;
-    buy.disabled = true; market?.removeAttribute('href');
+    order?.expire(); market?.removeAttribute('href');
     check.hidden = false; info.lastChild.textContent = 'Availability needs a fresh check';
   }
-  async function purchase(event) {
+  async function purchase(quantity, trigger) {
     if (!fresh()) return expire();
     if (busy) return;
-    const trigger = event.currentTarget;
     busy = true;
     try {
       const official = officialEmblem(row);
       if (official) {
         const { openEmblemOffer } = await import('./canopy-emblem-checkout.mjs');
         if (!card.isConnected || !fresh()) return expire();
-        openEmblemOffer(official, trigger, '← Back to edition', true);
-      } else openProjectCheckout(wallet, row, trigger);
+        openEmblemOffer(official, trigger, '← Back to edition', true, quantity, wallet);
+      } else openProjectCheckout(wallet, row, trigger, null, quantity);
     } catch (err) { status.textContent = `Could not open checkout: ${err.message}`; }
     finally { busy = false; }
   }
-  if (direct) buy.onclick = front.onclick = purchase;
   if (market) market.onclick = event => { if (!fresh()) { event.preventDefault(); expire(); } };
   card.append(title, front, foot, note, check, status, details);
-  if (row.seller && !sameSeller(row.seller, wallet)) {
+  if (row.proceeds != null && row.seller && !sameSeller(row.seller, wallet)) {
     const parts = [row.proceeds, row.royalty, row.fee].map(n => window.ethers.formatUnits(n, row.decimals));
     type.append(link(`Holder resale · offer #${row.listingId} · ${row.seller.slice(0,6)}…${row.seller.slice(-4)} ↗`, `https://basescan.org/address/${row.seller}`));
-    note.textContent = `Seller ${parts[0]} · creator royalty ${parts[1]} · Agency ${parts[2]} ${row.symbol}. Base gas extra.`;
+    note.textContent = `Per copy: seller ${parts[0]} · creator royalty ${parts[1]} · Agency ${parts[2]} ${row.symbol}. Base gas extra.`;
   }
-  const manage = projectBuyerSupported(row) && holderControls(row.tokenId, wallet, refresh, row.projectKey);
-  if (manage) card.append(manage);
   if (!fresh()) expire();
   return { card, expire, check };
 }

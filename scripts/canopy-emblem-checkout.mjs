@@ -87,7 +87,7 @@ function makeCheckout() {
     return account;
   }
 
-  async function buy(p, listing, raw, account, active, status, sent, sending) {
+  async function buy(p, listing, raw, account, active, status, sent, sending, quantity, onConfirmed) {
     const { DNFT, ESCROW, USDC } = market.BASE;
     let changed = false;
     const onChange = () => { changed = true; };
@@ -107,7 +107,7 @@ function makeCheckout() {
       const escrow = new eth.Contract(ESCROW, market.MARKET_ESCROW_ABI, signer), token = new eth.Contract(USDC, payABI, signer);
       const beforeSend = async () => { checkURI(await nft.uri(p.tokenId), p.cid); await guard(); };
       // Keep Market's overlap, terms, allowance and Purchased-event checks; capture hashes before it waits for receipts.
-      return await market.executeMarketPurchase({ listing, method: 'token', provider, account, assertSession: guard, status,
+      return await market.executeMarketPurchase({ listing, quantity, onConfirmed, method: 'token', provider, account, assertSession: guard, status,
         nftFor: () => nft,
         tokenFor: () => ({ balanceOf: token.balanceOf, allowance: token.allowance, approve: async (...args) => {
           await beforeSend();
@@ -116,7 +116,7 @@ function makeCheckout() {
         escrow: { listings: escrow.listings, paused: escrow.paused, nextListingId: escrow.nextListingId, interface: escrow.interface,
           purchaseWithToken: async (...args) => {
             const [balance, allowance] = await Promise.all([token.balanceOf(account), token.allowance(account, ESCROW)]);
-            if (balance < p.price || allowance < p.price) throw new Error('USDC balance or spending approval changed. No purchase submitted.');
+            if (balance < p.price * quantity || allowance < p.price * quantity) throw new Error('USDC balance or spending approval changed. No purchase submitted.');
             await escrow.purchaseWithToken.estimateGas(...args);
             await beforeSend(); sending(true);
             let tx;
@@ -138,7 +138,7 @@ function makeCheckout() {
   dialog.setAttribute('aria-labelledby', 'canopy-emblem-title');
   dialog.innerHTML = `<img data-offer="art" alt=""><small>Canopy · Supporter edition</small>
     <h2 id="canopy-emblem-title" data-offer="name" tabindex="-1"></h2>
-    <p>One edition · <span data-offer="version"></span> · Base</p><strong data-offer="price"></strong>
+    <p><span data-offer="count"></span> · <span data-offer="version"></span> · Base</p><strong data-offer="price"></strong>
     <p>Network fee paid in Base ETH</p><p role="status" data-offer="status"></p><div data-offer="receipts"></div>
     <button type="button" class="toolbar-btn" data-offer="action" hidden></button>
     <button type="button" class="toolbar-btn" data-offer="back"></button>`;
@@ -195,10 +195,11 @@ function makeCheckout() {
         const hash = await buy(s.p, s.listing, raw, s.account, () => isOpen(s),
           text => update(s, text, 'Purchase in progress…'), (stage, hash) => {
             s.record[stage] = hash; if (stage === 'purchase') s.record.submitted = true; showReceipts(s);
-          }, flag => { s.record.uncertain = flag; });
+          }, flag => { s.record.uncertain = flag; }, s.quantity, receipt=>{s.record.blockNumber=receipt.blockNumber;});
         s.record.purchase = hash; s.record.confirmed = true; terminal(s);
         editionRain(dialog, s.item.icon);
-        window.dispatchEvent(new Event('decentcanopy:purchase-confirmed'));
+        if (s.issuer) window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed',{detail:{wallet:s.issuer,blockNumber:s.record.blockNumber}}));
+        window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed',{detail:{creator:s.issuer,buyer:s.account,tokenId:s.item.tokenId}}));
       }
     } catch (err) { retry(s, err); }
     finally {
@@ -220,7 +221,8 @@ function makeCheckout() {
     try {
       s.p = edition(s.item); s.listing = await quote(s.p);
       if (!isOpen(s)) return;
-      el('price').textContent = format(s.listing.priceAmount);
+      if (s.listing.available < s.quantity) throw new OfferUnavailable('The listing no longer has the selected quantity.');
+      el('price').textContent = `${format(s.listing.priceAmount * s.quantity)} total`;
       const raw = metamask(), state = raw && await walletState(raw);
       if (!isOpen(s)) return;
       if (state?.account && s.expectedBuyer && !same(s.expectedBuyer, state.account)) {
@@ -234,11 +236,13 @@ function makeCheckout() {
       if (isOpen(s)) { el('price').textContent = 'Unavailable'; retry(s, err); }
     }
   }
-  function open(item, trigger, backLabel = '← Back to my project', direct = false) {
+  function open(item, trigger, backLabel = '← Back to my project', direct = false, quantity = '1', issuer) {
     if (dialog.open) return;
+    if (!/^[1-9]\d{0,76}$/.test(quantity)) throw Error('Choose a positive whole quantity.');
     const record = records.get(item.url) || {};
     records.set(item.url, record);
-    const s = { item, record, trigger, expectedBuyer: window.decentCanopyWallet?.address, generation: ++generation }; current = s;
+    const s = { item, issuer, quantity: BigInt(quantity), record, trigger, expectedBuyer: window.decentCanopyWallet?.address, generation: ++generation }; current = s;
+    el('count').textContent = `${quantity} × #${item.tokenId}`;
     dialog.classList.toggle('sale-wallet-progress', direct);
     el('back').textContent = backLabel;
     dialog.style.setProperty('--offer-accent', item.accent);
@@ -253,4 +257,4 @@ function makeCheckout() {
   return open;
 }
 let checkout;
-export function openEmblemOffer(item, trigger, backLabel, direct) { (checkout ||= makeCheckout())(item, trigger, backLabel, direct); }
+export function openEmblemOffer(item, trigger, backLabel, direct, quantity, issuer) { (checkout ||= makeCheckout())(item, trigger, backLabel, direct, quantity, issuer); }
