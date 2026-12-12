@@ -2,7 +2,7 @@ import { element } from './creator-sale-card.mjs';
 import { picturesFor, readOrbit } from './creator-sale-inventory.mjs';
 import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { editionStory } from './edition-story.mjs';
-import { officialEmblem, openProjectCheckout, projectBuyerSupported } from './creator-sale-checkout.mjs';
+import { officialEmblem, openProjectCheckout, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs';
 import { openEmblemOffer } from './canopy-emblem-checkout.mjs';
 
 const lower = value => typeof value === 'string' ? value.toLowerCase() : '';
@@ -85,7 +85,18 @@ async function balances(scope, wallet, model, dated) {
 export function mountCreatorShelves(container, node, data, treeVisit) {
   const model = window.CanopySupporterModel, wallet = lower(node.creatorRecord?.wallet || node.wallet || node.address);
   const tokens = data.tokens.filter(t => t.chainId === 8453);
-  const scope = { ...data, tokens, ...model.indexTokens(tokens) };
+  const heldScope = [...tokens], contract = model.CHAINS[8453].nft;
+  if (wallet && lower(window.decentCanopyWallet?.address) === wallet) {
+    try {
+      for (const tokenId of purchasedEditionIds(wallet)) {
+        if (tokens.some(t => lower(t.contract) === lower(contract) && t.tokenId === tokenId)) continue;
+        const token = { chainId: 8453, contract, tokenId, creator: null, name: `Supporter #${tokenId}`, image: '',
+          totalMinted: null, maxSupply: null, projects: [], listings: [], metadataStatus: 'unavailable' };
+        heldScope.push({ ...token, id: model.tokenKey(token) });
+      }
+    } catch (err) { console.warn('[Canopy wallet purchase history unavailable]', err); }
+  }
+  const scope = { ...data, tokens: heldScope, ...model.indexTokens(heldScope) };
   const activity = window.CanopyRepositoryActivityUI?.getData();
   const mirrorFor = t => window.CanopyRepositoryActivity?.releaseMirror(activity, t);
   const issued = model.selectTokens(tokens.filter(t => wallet && lower(t.creator) === wallet), '', activity)

@@ -11,7 +11,8 @@ export function expiry(timestamp, now = Date.now()) {
   return ms + lifetime;
 }
 
-async function onBase(read) {
+const purchaseBlocks = new Map();
+async function onBase(read, minimumBlock = 0) {
   const ethers = window.ethers;
   let reason;
   for (const rpc of window.CanopySupporterModel.CHAINS[8453].rpcs) {
@@ -20,7 +21,11 @@ async function onBase(read) {
     const provider = new ethers.JsonRpcProvider(req, 8453);
     try {
       if ((await provider.getNetwork()).chainId !== 8453n) throw new Error('Expected Base');
-      const block = await provider.getBlock(-4);
+      let block = await provider.getBlock(-4);
+      if (minimumBlock && block?.number < minimumBlock) {
+        if (await provider.getBlockNumber() < minimumBlock + 1) throw new Error('RPC has not confirmed the purchase block yet');
+        block = await provider.getBlock(minimumBlock);
+      }
       expiry(block?.timestamp);
       const rows = await read({ provider, ethers, blockTag: block.number });
       return { rows, block: block.number, expiresAt: expiry(block.timestamp) };
@@ -46,7 +51,7 @@ export async function projectInventory(wallet) {
     const config = (await response.json()).firstProject;
     const keys = profile.record.projects.map(p => p.key);
     const result = await onBase(conn => keys.length
-      ? readCreatorListings({ ...config, chainId: 8453 }, wallet, keys, { ...conn, includeArtURI: true }) : []);
+      ? readCreatorListings({ ...config, chainId: 8453 }, wallet, keys, { ...conn, includeArtURI: true }) : [], purchaseBlocks.get(wallet));
     const rows = result.rows.map(row => {
       const url = new URL('project-supporters.html', window.CanopySupporterModel.MARKET);
       url.search = new URLSearchParams({ creator: wallet, projectKey: row.projectKey, listingId: row.listingId });
@@ -56,7 +61,7 @@ export async function projectInventory(wallet) {
     });
     entry.expiresAt = result.expiresAt;
     return { ...result, record: profile.record, publicRecords: profile.publicRecords, rows };
-  })().catch(error => { projectCache.delete(wallet); throw error; });
+  })().catch(error => { if (projectCache.get(wallet) === entry) projectCache.delete(wallet); throw error; });
   projectCache.set(wallet, entry);
   return entry.promise;
 }
@@ -185,13 +190,21 @@ export function forgetInventory(wallet) {
   const key = String(wallet || '').toLowerCase();
   projectCache.delete(key); orbitCache.delete(key);
 }
-if (typeof window !== 'undefined') window.addEventListener('decentcanopy:listings-changed', event => forgetInventory(event.detail?.wallet));
+if (typeof window !== 'undefined') window.addEventListener('decentcanopy:listings-changed', event => {
+  const { wallet, blockNumber } = event.detail || {};
+  if (wallet && Number.isSafeInteger(blockNumber)) {
+    const key = wallet.toLowerCase();
+    purchaseBlocks.set(key, Math.max(purchaseBlocks.get(key) || 0, blockNumber));
+  }
+  forgetInventory(wallet);
+});
 export function readOrbit(wallet) {
+  wallet = wallet.toLowerCase();
   const cached = orbitCache.get(wallet);
   if (cached && cached.expiresAt > Date.now()) return cached.promise;
   const entry = { expiresAt: Infinity };
   entry.promise = loadOrbit(wallet).then(result => { entry.expiresAt = result.expiresAt; return result; },
-    error => { orbitCache.delete(wallet); throw error; });
+    error => { if (orbitCache.get(wallet) === entry) orbitCache.delete(wallet); throw error; });
   orbitCache.set(wallet, entry);
   return entry.promise;
 }

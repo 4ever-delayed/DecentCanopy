@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { officialEmblem, matchesQuote, projectBuyerSupported } from '../scripts/creator-sale-checkout.mjs';
+import { buyOneEdition, officialEmblem, matchesQuote, projectBuyerSupported, purchasedEditionIds } from '../scripts/creator-sale-checkout.mjs';
 import { canopySupporters } from '../scripts/canopy-emblems.mjs';
 import { SELLER_LISTINGS_ABI, CREATOR_USDC } from '../scripts/vendor/market/supporter-listings.mjs';
 
@@ -67,14 +67,27 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
   assert.equal((await client.execute()).cancelled, true);
   assert.equal(txs.length, 0);
   shouldConfirm = true;
-  assert.equal((await client.execute()).completed, 'approve');
+  const stages = [];
+  await assert.rejects(buyOneEdition(client, (step, phase) => stages.push(`${step}:${phase}`)), /approval is no longer sufficient/);
+  assert.deepEqual(stages, ['approve:wallet', 'approve:mining', 'purchase:checking']);
+  assert.equal(txs.length, 1, 'a stale allowance must not ask for a second approval');
   assert.equal(txs[0].data, token.encodeFunctionData('approve', [config.listingsAddress, price]));
   allowance = price; omitEvent = true;
   await assert.rejects(client.execute(), /Receipt lacks/);
   assert.equal(txs[1].data, listings.encodeFunctionData('purchaseWithToken', [5n, 1n, price]));
   await assert.rejects(client.execute(), /pending or unknown/);
   omitEvent = false;
-  assert.equal((await client.reconcile()).completed, 'purchase');
+  const confirmed = await client.reconcile();
+  assert.equal(confirmed.completed, 'purchase');
+  assert.equal(confirmed.totalPaid, String(price));
+  assert.equal(confirmed.blockNumber, 100);
   assert.equal(txs.length, 2, 'receipt-only recovery never sends another transaction');
+  const journal = Object.fromEntries(storage);
+  Object.defineProperty(journal, 'getItem', { value: key => journal[key] });
+  assert.deepEqual(purchasedEditionIds(buyer, journal), ['88'], 'the buyer shelf can discover an edition missing from the snapshot');
+  assert.deepEqual(purchasedEditionIds(creator, journal), []);
+  const direct = [];
+  assert.equal((await buyOneEdition(client, (step, phase) => direct.push([step, phase]))).completed, 'purchase');
+  assert.deepEqual(direct, [['purchase','wallet'], ['purchase','mining']], 'existing allowance needs only the purchase prompt');
   delete globalThis.ethers;
 });

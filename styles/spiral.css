@@ -532,6 +532,22 @@ button.sale-edition-front { cursor: pointer; }
 .creator-sale-market { display: block; color: #b2f6ce; margin: .5rem 0; }
 .creator-sale-dialog [data-back], .creator-sale-dialog [data-reconcile] { margin: .5rem 0; }
 .creator-sale-dialog input { max-width: 100%; }
+.project-buy-progress { width: min(25rem, 92vw); text-align: center; padding: 1.65rem; background: radial-gradient(ellipse at top, #214637, #101f1c 72%); }
+.project-buy-progress::backdrop { background: #051411cb; backdrop-filter: blur(3px); }
+.project-buy-progress [hidden] { display: none !important; }
+.project-buy-progress h2 { margin: .4rem 0; font: 500 1.65rem Georgia,serif; }
+.project-buy-progress [data-summary] { color: #d3ddce; font-size: .9rem; }
+.buy-sigil { display: grid; place-items: center; margin: 0 auto .85rem; width: 3rem; height: 3rem; font-size: 1.5rem; border: 2px solid #6f9c84; border-top-color: #efcf83; color: #ffe09f; border-radius: 50%; }
+.project-buy-progress[data-busy=true] .buy-sigil { animation: buy-turn 3s linear infinite; }
+@keyframes buy-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .project-buy-progress[data-busy=true] .buy-sigil { animation: none; } }
+.buy-steps { display: flex; padding: 0; margin: 1.3rem 0; gap: .3rem; list-style: none; }
+.buy-steps li { flex: 1; padding-top: .4rem; border-top: 2px solid #607c71; color: #bfd1c9; font: 600 .78rem system-ui; }
+.buy-steps [aria-current=step] { color: #ffe09f; border-color: currentColor; }
+.buy-receipt,.buy-receipt-toast { padding: .8rem 1rem; border: 1px solid #72aa88; border-radius: .8rem; color: #ebf9ee; background: #153528; font: .9rem/1.5 system-ui; }
+.buy-receipt { margin-top: .7rem; }
+.buy-receipt-toast { position: fixed; z-index: 20; bottom: max(1rem,env(safe-area-inset-bottom)); inset-inline: .75rem; width: fit-content; max-width: calc(100% - 1.5rem); box-sizing: border-box; margin: auto; box-shadow: 0 6px 24px #0008; }
+:is(.buy-receipt,.buy-receipt-toast) a { color: #ffe09f; font-weight: 650; text-underline-offset: .2em; }
 @media (pointer: coarse) {
   .creator-sale-badge { min-height: 36px; min-width: 44px; font-size: 12px; }
 }

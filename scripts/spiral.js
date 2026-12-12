@@ -1938,6 +1938,12 @@
     window.addEventListener('decentcanopy:wallet-change', () => {
       if ((selectedNode?.kind === 'creator' || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
     });
+    window.addEventListener('decentcanopy:purchase-confirmed', ({detail}) => {
+      if (!detail || !detailsPanel?.classList.contains('open')) return;
+      const owner = selectedNode?.creatorRecord?.wallet?.toLowerCase();
+      if ((owner === detail.creator.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
+          (selectedNode?.kind === 'creator' && owner === detail.buyer.toLowerCase())) showDetails(selectedNode);
+    });
 
     window.addEventListener('decentcanopy:focus-entity', event => {
       if (!allEntitiesById[event.detail]) return;

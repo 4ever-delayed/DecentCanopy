@@ -472,9 +472,14 @@ Checkout reuse: the official lane matches the emblem manifest’s token, CID and
 exact listing URL, then calls Canopy’s `openEmblemOffer`. The project lane
 uses DecentMarket’s `SupporterPurchase` (`js/supporter-purchase.mjs`, `a617442`)
 with Canopy’s ethers runtime and the published collection/minter/listings triple.
-The visitor confirms the current quote; token approval and purchase are separate
-wallet steps. Final project success requires a matching `Purchased` event and
-two canonical confirmations. A pending local journal permits receipt-only
+For creator listings, **Buy** starts one purchase of the displayed edition. A
+progress screen blocks other Canopy actions while MetaMask requests an exact
+USDC approval (only when needed) and then purchase confirmation. There is no
+second Canopy confirmation between wallet prompts. Final project success
+requires a matching `Purchased` event and two canonical confirmations. Canopy
+returns to the edition with a receipt, rechecks stock and reads the buyer's
+ERC-1155 balance at the purchase block. The brief notification links to BaseScan;
+explorer indexing can lag. Unknown balances are not shown as zero. A pending local journal permits receipt-only
 recovery from **Editions**, including after sellout. Do not resend an uncertain
 transaction or clear browser storage until it is reconciled.
 

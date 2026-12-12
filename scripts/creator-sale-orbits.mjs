@@ -35,6 +35,8 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   close.onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
     const v = inspecting;
+    dialog.querySelector('.buy-receipt')?.remove();
+    dialog.querySelector('.buy-receipt-toast')?.remove();
     inspecting = null; card = null; content.replaceChildren();
     if (v && !v.root.hidden) (trigger?.isConnected ? trigger : v.badge).focus({ preventScroll: true });
     else wrap.querySelector('canvas')?.focus({ preventScroll: true });
@@ -136,10 +138,11 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   async function load(v) {
     if (document.hidden || !v.root.isConnected || v.state === 'loading') return;
     clearTimeout(v.expireTimer);
+    const request = v.request = Symbol();
     v.state = 'loading'; paint(v); notice(v);
     try {
       const result = await read(v.wallet);
-      if (!v.root.isConnected) return;
+      if (!v.root.isConnected || request !== v.request) return;
       if (!(result.expiresAt > Date.now())) throw new Error('Base inventory expired');
       v.data = result; v.state = 'ready'; paint(v);
       if (inspecting === v) {
@@ -148,7 +151,7 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       }
       v.expireTimer = setTimeout(() => expire(v), result.expiresAt - Date.now());
     } catch (error) {
-      if (!v.root.isConnected) return;
+      if (!v.root.isConnected || request !== v.request) return;
       console.warn('[Canopy sale orbit]', error);
       v.state = 'failed'; paint(v); notice(v);
     }
@@ -178,7 +181,7 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   window.addEventListener('decentcanopy:listings-changed', event => {
     const wallet = String(event.detail?.wallet || '').toLowerCase(), v = views.get(wallet);
     forgetInventory(wallet);
-    if (!v || v.state === 'loading') return;
+    if (!v) return;
     clearTimeout(v.expireTimer); v.state = 'idle'; v.data = null;
     void load(v);
   });

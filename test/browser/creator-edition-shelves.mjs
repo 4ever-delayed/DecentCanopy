@@ -42,7 +42,7 @@ try {
         export { picturesFor } from './creator-sale-inventory.mjs?real';
         export const readOrbit = issuer => window.readOrbit(issuer);`);
       if (path.endsWith('/creator-sale-checkout.mjs') && !url.search) return js(`
-        export { officialEmblem, projectBuyerSupported } from './creator-sale-checkout.mjs?real';
+        export { officialEmblem, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs?real';
         export const openProjectCheckout = (wallet, row) => window.buys.push([wallet, row.tokenId, row.listingId]);`);
       if (path.endsWith('/canopy-emblem-checkout.mjs')) return js(`
         export const openEmblemOffer = (item, trigger, label, direct) => window.buys.push([item.tokenId, direct]);`);
@@ -72,7 +72,12 @@ try {
       window.CanopyRepositoryActivityUI = { getData: () => mode === 'curated-art' ? null : activity };
       window.GTPData = { getProjects: () => [{id:'decent-project:'+creator+':published', creatorRecord:{wallet:creator},creatorProjectKey:'published',creatorCid:'public'}] };
       window.buys = []; window.balanceReads = []; window.batches = []; window.archives = 0; window.windows = [];
-      window.decentCanopyWallet = { address: other };
+      window.decentCanopyWallet = { address: mode === 'held' ? creator : other };
+      if (mode === 'held') {
+        const key = `decentmarket:supporter-purchase:8453:${liveOnly.market.toLowerCase()}:${creator}:90:receipt:fixture`;
+        localStorage.setItem(key, JSON.stringify({ version:2, chainId:8453, buyer:creator, collection:liveOnly.collection,
+          listings:liveOnly.market, tokenId:'85', purchase:{hash:'0x'+'5'.repeat(64)} }));
+      }
       window.ethers = { formatUnits: (units, decimals) => String(Number(units) / 10 ** decimals) };
       window.readOrbit = async issuer => {
         if (issuer !== creator) throw Error('Unknown issuer');
@@ -85,7 +90,7 @@ try {
         if (mode === 'unknown') throw Error('Offline');
         return window.balances = { wallet, errors: [], checkedAt: new Date().toISOString(),
           observations: [{ chainId: 8453, contract: official.collection, block: 123 }],
-          holdings: mode === 'held' ? scope.tokens.map(token => ({ token, quantity: '2', block: 123 })) : [] };
+          holdings: mode === 'held' ? scope.tokens.map(token => ({ token, quantity: token.tokenId === '85' ? '3' : '2', block: 123 })) : [] };
       };
       window.CanopySupporterDNFTs.mount(document.querySelector('main'), { kind: 'creator', github: { login: 'shared-login' },
         creatorRecord: { wallet: creator, projects: [] } });
@@ -117,12 +122,13 @@ try {
       assert.deepEqual(errors, []);
       await page.close(); continue;
     }
-    assert.deepEqual(await page.evaluate(() => window.balanceReads), [[creator, 8453, 8453]]);
+    assert.deepEqual(await page.evaluate(() => window.balanceReads), [mode === 'held' ? [creator, 8453, 8453, 8453] : [creator, 8453, 8453]]);
     assert.equal(await issued.locator('.shelf-actions').evaluate(el => getComputedStyle(el).opacity), '1');
     assert.doesNotMatch(await page.locator('main').innerText(), /refresh holdings|scheduled about|Optimism/i);
     assert.match(await issued.innerText(), /1 \/ 2/); // wallet + live sidecar; not the GitHub match
     if (mode === 'held') {
-      assert.equal(await owned.locator('article').count(), 2);
+      assert.equal(await owned.locator('article').count(), 3);
+      assert.match(await owned.locator('article').last().innerText(), /Base #85 · × 3/);
       assert.equal(await history.getByRole('button').count(),1);
       assert.doesNotMatch(await history.textContent(),/No longer owned|Partial history|candidate receipts|public archive|earlier blocks/i);
       const filter = history.getByRole('combobox',{name:'Filter verified activity'});

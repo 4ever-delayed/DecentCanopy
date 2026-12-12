@@ -64,7 +64,7 @@ export class SupporterPurchase {
     requireValue(session && !session.pending, 'Reconcile any pending transaction before discarding a quote');
     this.archive(key, session);
   }
-  async execute() {
+  async execute({ purchaseOnly = false, progress = () => {} } = {}) {
     const w = await this.wallet();
     const { key, raw, session: previous } = this.read(w);
     requireValue(!previous?.pending, 'A wallet transaction is pending or unknown. Reconcile its exact hash; do not send again');
@@ -86,6 +86,7 @@ export class SupporterPurchase {
     if (!await this.confirm(display)) return { cancelled: true };
     await w.check();
     requireValue(this.storage.getItem(key) === raw, 'Purchase progress changed in another tab; reconcile it before signing');
+    session.tokenId = row.tokenId;
     this.storage.setItem(key, serial(session));
     let step = 'purchase';
     if (!same(session.payToken, ethers.ZeroAddress)) {
@@ -93,6 +94,7 @@ export class SupporterPurchase {
       requireValue(await token.balanceOf(w.address) >= quote.total, 'Buyer payment-token balance is insufficient');
       if (await token.allowance(w.address, session.listings) < BigInt(session.total)) step = 'approve';
     }
+    requireValue(!purchaseOnly || step === 'purchase', 'The confirmed approval is no longer sufficient. Review your allowance before buying.');
     const expected = this.expected(session, step);
     await this.provider.call({ ...expected, from: w.address });
     const gasLimit = (await this.provider.estimateGas({ ...expected, from: w.address })) * 120n / 100n;
@@ -101,6 +103,7 @@ export class SupporterPurchase {
     requireValue(this.storage.getItem(key) === serial(session), 'Purchase progress changed while preparing the nonce');
     session.pending = { step, nonce };
     this.storage.setItem(key, serial(session));
+    progress(step, 'wallet');
     let tx;
     try { tx = await w.signer.sendTransaction({ ...expected, nonce, gasLimit }); }
     catch (error) {
@@ -110,7 +113,8 @@ export class SupporterPurchase {
     session.pending.hash = tx.hash;
     try { this.storage.setItem(key, serial(session)); }
     catch (error) { throw new Error(`Transaction ${tx.hash} was sent but persistence failed: ${error.message}. Reconcile that hash; do not send again.`); }
-    await tx.wait(2);
+    progress(step, 'mining', tx.hash);
+    await tx.wait(2, 120000);
     return this.reconcile(tx.hash);
   }
   async reconcile(hash) {
@@ -131,16 +135,18 @@ export class SupporterPurchase {
     requireValue(receipt.status === 1, 'Purchase receipt status is unavailable');
     const step = session.pending.step, iface = new ethers.Interface(step === 'approve' ? TOKEN_ABI : SELLER_LISTINGS_ABI);
     const events = receipt.logs.filter(log => same(log.address, expected.to)).map(log => iface.parseLog(log)).filter(Boolean);
-    requireValue(step === 'approve' ? events.some(e => e.name === 'Approval' && same(e.args.owner, session.buyer) &&
-      same(e.args.spender, session.listings) && e.args.value === BigInt(session.total)) :
-      events.some(e => e.name === 'Purchased' && e.args.listingId === BigInt(session.listingId) &&
+    const purchased = events.find(e => e.name === 'Purchased' && e.args.listingId === BigInt(session.listingId) &&
         same(e.args.buyer, session.buyer) && same(e.args.seller, session.creator) &&
         e.args.quantity === BigInt(session.quantity) && same(e.args.payToken, session.payToken) &&
-        e.args.totalPaid > 0n && e.args.totalPaid <= BigInt(session.total)), 'Receipt lacks this exact buyer purchase/approval event');
+        e.args.totalPaid > 0n && e.args.totalPaid <= BigInt(session.total));
+    requireValue(step === 'approve' ? events.some(e => e.name === 'Approval' && same(e.args.owner, session.buyer) &&
+      same(e.args.spender, session.listings) && e.args.value === BigInt(session.total)) : purchased,
+    'Receipt lacks this exact buyer purchase/approval event');
     session[step] = { hash, blockHash: receipt.blockHash, blockNumber: receipt.blockNumber };
     session.pending = null;
     if (step === 'purchase') this.archive(key, session);
     else this.storage.setItem(key, serial(session));
-    return { completed: step, hash };
+    return { completed: step, hash, blockNumber: receipt.blockNumber,
+      ...(purchased && { totalPaid: purchased.args.totalPaid.toString(), payToken: session.payToken, quantity: session.quantity }) };
   }
 }
