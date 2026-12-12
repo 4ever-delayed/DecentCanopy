@@ -978,6 +978,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     } });
   win.addEventListener('decentcanopy:canopy-campaigns', () => void releases.detect());
   void import('./supporter-list-held.mjs').then(m => m.mountListNudge({ win, doc })).catch(error => console.warn('[Canopy list nudge]', error));
+  void import('./supporter-payouts.mjs').then(m => m.mountSaleInbox({ win, doc })).catch(error => console.warn('[Canopy sale inbox]', error));
   const linkedInvite = rememberInvite(win.sessionStorage, win.location.search);
   const resolving = resolveInvite(win.sessionStorage, linkedInvite || storedInvite(win.sessionStorage), name => ensWalletOf(win, name));
   const params = new URLSearchParams(win.location.search);

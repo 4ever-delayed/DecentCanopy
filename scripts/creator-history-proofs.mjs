@@ -19,7 +19,7 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
       r.logs.length > 1024 || !HASH.test(r.blockHash)) throw new Error('Receipt missing, reverted, oversized or unconfirmed.');
   const block = await provider.getBlock(r.blockNumber);
   if (block?.hash !== r.blockHash) throw new Error('Noncanonical receipt.');
-  const ni = new eth.Interface(TRANSFERS), si = new eth.Interface([PURCHASE]), oi = new eth.Interface(OFFICIAL);
+  const ni = new eth.Interface(TRANSFERS), si = new eth.Interface([PURCHASE, 'event SaleSettled(uint256 indexed listingId,uint256 sellerProceeds,address royaltyReceiver,uint256 royaltyAmount,address feeRecipient,uint256 platformFee)']), oi = new eth.Interface(OFFICIAL);
   const gi = new eth.Interface([GIFT]), ri = new eth.Interface([ROUTED]);
   const rows = [], events = [];
   for (const l of [...r.logs].sort((a, b) => a.index - b.index)) {
@@ -64,7 +64,12 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
               asset !== ZERO && lower(listing.priceToken) !== asset)) { unresolved++; continue; }
       } catch { unresolved++; continue; }
       Object.assign(d, { kind: 'purchase', buyer, seller, market: address, total: String(a.totalPaid), asset });
-    } else {
+      const split = side && events.find(f => f.address === address && f.name === 'SaleSettled' &&
+        f.index > e.index && f.index < d.index && f.a.listingId === a.listingId)?.a;
+      if (split && split.sellerProceeds + split.royaltyAmount + split.platformFee === a.totalPaid) {
+        d.split = { seller: String(split.sellerProceeds), royalty: String(split.royaltyAmount), agency: String(split.platformFee) };
+      }
+    } else if (e.name !== 'SaleSettled') {
       const mintGift = address === MINTER, recipient = lower(a.recipient), giver = lower(mintGift ? a.creator : a.sender);
       if ((giver !== wallet && recipient !== wallet) || a.amount <= 0n ||
           (!mintGift && (lower(a.collection) !== NFT || a.standard !== 1n))) continue;

@@ -515,6 +515,7 @@ button.sale-edition-front { cursor: pointer; }
 .sale-terms strong { font: 600 1.2rem system-ui; }
 .creator-sale-offer small { display: block; color: #c2d5c5; }
 .creator-sale-offer details { font: .8rem system-ui; color: #c7dbd2; overflow-wrap: anywhere; }
+.sale-project-title a { color: #ffe09f; text-underline-offset: .2em; }
 .creator-sale-offer summary { cursor: pointer; }
 .edition-story { border-top: 1px solid #45634d; padding-top: .8rem; }
 .edition-story h4 { margin: 0; font: 500 1.12rem Georgia,serif; }
@@ -546,6 +547,16 @@ button.sale-edition-front { cursor: pointer; }
 .buy-steps [aria-current=step] { color: #ffe09f; border-color: currentColor; }
 .buy-receipt,.buy-receipt-toast { padding: .8rem 1rem; border: 1px solid #72aa88; border-radius: .8rem; color: #ebf9ee; background: #153528; font: .9rem/1.5 system-ui; }
 .buy-receipt { margin-top: .7rem; }
+.sale-edition-front, .shelf-art { position: relative; }
+.edition-owned-count { position: absolute; z-index: 1; inset: .15rem auto auto .15rem; border-radius: 1em; background: #e2ffc5; color: #173520; padding: .08em .4em; font: bold .75rem/1.35 system-ui; pointer-events: none; }
+.creator-sale-coin .edition-owned-count { top: -25%; left: -20%; font-size: .6rem; }
+.edition-owned-count[hidden] { display: none; }
+.edition-rain { position: fixed; inset: 0; pointer-events: none; z-index: 19; overflow: hidden; }
+.edition-rain > div { position: absolute; bottom: 12%; inset-inline: 0; text-align: center; font-size: clamp(1.4rem,5vw,3rem); }
+.edition-rain i { position: absolute; left: var(--x); top: -3rem; width: 2rem; height: 2rem; text-align: center; color: #f9dda6; animation: edition-shower 2.4s var(--delay) ease-in both; }
+.edition-rain img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: .4rem; }
+@keyframes edition-shower { from { transform: translateY(0) rotate(-18deg); } 85% { opacity: 1; } to { transform: translateY(88dvh) rotate(32deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .edition-rain { display: none; } }
 .buy-receipt-toast { position: fixed; z-index: 20; bottom: max(1rem,env(safe-area-inset-bottom)); inset-inline: .75rem; width: fit-content; max-width: calc(100% - 1.5rem); box-sizing: border-box; margin: auto; box-shadow: 0 6px 24px #0008; }
 :is(.buy-receipt,.buy-receipt-toast) a { color: #ffe09f; font-weight: 650; text-underline-offset: .2em; }
 @media (pointer: coarse) {

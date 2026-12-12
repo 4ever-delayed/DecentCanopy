@@ -1,5 +1,7 @@
 import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { officialEmblem, projectBuyerSupported, openProjectCheckout } from './creator-sale-checkout.mjs';
+import { ownedBadge } from './edition-wallet.mjs';
+import { holderControls } from './supporter-list-held.mjs';
 
 export function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -41,9 +43,10 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   function nextImage() {
     const source = row.pictures?.[index++];
     if (source) img.src = source.url;
-    else front.replaceChildren(element('span', `#${row.tokenId} · NFT artwork unavailable`));
+    else { img.remove(); front.append(element('span', `#${row.tokenId} · NFT artwork unavailable`)); }
   }
   img.onerror = nextImage; front.append(img); nextImage();
+  ownedBadge(front, row.collection, row.tokenId);
   const foot = element('div', '', 'sale-terms'), info = element('div');
   info.append(element('strong', price), element('small', `${row.quantity} available · Base`));
   const buy = element('button', 'Buy', 'creator-sale-buy');
@@ -112,6 +115,14 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   if (direct) buy.onclick = front.onclick = purchase;
   if (market) market.onclick = event => { if (!fresh()) { event.preventDefault(); expire(); } };
   card.append(title, front, foot, note, check, status, details);
+  if (row.seller && !sameSeller(row.seller, wallet)) {
+    const parts = [row.proceeds, row.royalty, row.fee].map(n => window.ethers.formatUnits(n, row.decimals));
+    type.append(link(`Holder resale · offer #${row.listingId} · ${row.seller.slice(0,6)}…${row.seller.slice(-4)} ↗`, `https://basescan.org/address/${row.seller}`));
+    note.textContent = `Seller ${parts[0]} · creator royalty ${parts[1]} · Agency ${parts[2]} ${row.symbol}. Base gas extra.`;
+  }
+  const manage = projectBuyerSupported(row) && holderControls(row.tokenId, wallet, refresh, row.projectKey);
+  if (manage) card.append(manage);
   if (!fresh()) expire();
   return { card, expire, check };
 }
+const sameSeller = (a, b) => a.toLowerCase() === b.toLowerCase();

@@ -23,7 +23,7 @@ export function listQuantity(value, held) {
 }
 
 const MULTI_ABI = ['function aggregate3((address target,bool allowFailure,bytes callData)[]) view returns((bool success,bytes returnData)[])'];
-const LISTING_ABI = [...SELLER_LISTINGS_ABI, 'function delist(uint256)'];
+const LISTING_ABI = [...SELLER_LISTINGS_ABI, 'function delist(uint256)', 'function verifiedCreator(address,uint256) view returns(address)'];
 async function aggregate(ethers, provider, calls) {
   const multi = new ethers.Contract(MULTICALL3, MULTI_ABI, provider), out = [];
   for (let i = 0; i < calls.length; i += 400) out.push(...await multi.aggregate3(calls.slice(i, i + 400)));
@@ -74,12 +74,12 @@ export function unlistedHeld(tokens, listings, dismissed = new Set()) {
 
 async function signerFor(owner) {
   const ethers = window.ethers, raw = window.ethereum, current = window.decentCanopyWallet;
-  if (!raw || current?.address?.toLowerCase() !== owner || current.chainId !== 8453) throw Error('Connect this project’s creator wallet on Base.');
+  if (!raw || current?.address?.toLowerCase() !== owner || current.chainId !== 8453) throw Error('Connect the selling wallet on Base.');
   const provider = new ethers.BrowserProvider(raw, 'any');
   const signer = await provider.getSigner(owner);
   const check = async () => {
     const [accounts, chain] = await Promise.all([raw.request({ method: 'eth_accounts' }), raw.request({ method: 'eth_chainId' })]);
-    if (accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453) throw Error('Switch back to the creator wallet on Base.');
+    if (accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453) throw Error('Switch back to the selling wallet on Base.');
   };
   await check();
   return { signer, check };
@@ -91,6 +91,7 @@ export async function listHeld({ ethers = window.ethers, config, owner, tokenId,
   const market = new ethers.Contract(config.listingsAddress, LISTING_ABI, signer);
   if (await market.paused()) throw Error('The Market is paused right now.');
   if (!await market.allowedCollection(config.collectionAddress)) throw Error('This collection is not open on the Market.');
+  if (await nft.balanceOf(owner, tokenId) < quantity) throw Error('Your balance changed. Refresh before listing.');
   if (!await nft.isApprovedForAll(owner, config.listingsAddress)) {
     notice('① Allow the Market to hold your listed editions…');
     await check();
@@ -100,8 +101,13 @@ export async function listHeld({ ethers = window.ethers, config, owner, tokenId,
   await check();
   await market.list.staticCall(config.collectionAddress, tokenId, quantity, CREATOR_USDC, unitPrice);
   const tx = await market.list(config.collectionAddress, tokenId, quantity, CREATOR_USDC, unitPrice);
-  await tx.wait(1);
-  return tx.hash;
+  const mined = await tx.wait(2);
+  const created = mined.logs.filter(log => log.address.toLowerCase() === config.listingsAddress.toLowerCase())
+    .map(log => market.interface.parseLog(log)).find(e => e?.name === 'ListingCreated' && e.args.seller.toLowerCase() === owner &&
+      e.args.collection.toLowerCase() === config.collectionAddress.toLowerCase() && e.args.tokenId === BigInt(tokenId) &&
+      e.args.payToken.toLowerCase() === CREATOR_USDC.toLowerCase() && e.args.unitPrice === unitPrice && e.args.quantity === quantity);
+  if (!created) throw Error(`Check the listing receipt ${tx.hash} before signing anything else.`);
+  return { hash: tx.hash, blockNumber: mined.blockNumber, id: String(created.args.listingId) };
 }
 
 export async function delistListing({ ethers = window.ethers, config, owner, listingId, notice = () => {} }) {
@@ -111,20 +117,20 @@ export async function delistListing({ ethers = window.ethers, config, owner, lis
   await check();
   await market.delist.staticCall(listingId);
   const tx = await market.delist(listingId);
-  await tx.wait(1);
-  return tx.hash;
+  const mined = await tx.wait(2);
+  return { hash: tx.hash, blockNumber: mined.blockNumber };
 }
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const receipt = hash => `<a class="list-held-link" href="https://basescan.org/tx/${esc(hash)}" target="_blank" rel="noopener">receipt ↗</a>`;
 
-export function heldCard(row) {
+export function heldCard(row, one = false) {
   return `<form class="list-held" data-list-held="${row.tokenId}" data-held="${row.held}">
     <strong>🏷 #${row.tokenId} · ${row.held} in your wallet</strong>
-    <label>How many<input name="quantity" inputmode="numeric" value="${row.held}"></label>
+    <label>How many<input name="quantity" inputmode="numeric" value="${one === true ? 1 : row.held}"></label>
     <label>USDC each<input name="price" inputmode="decimal" placeholder="5"></label>
     <button type="submit" class="toolbar-btn">List for sale</button>
-    <small role="status" data-list-status>The Market keeps 10% of each sale.</small></form>`;
+    <small role="status" data-list-status>Creator sale: Agency fee. Resale: Agency fee + creator royalty, at most 10% combined. Base gas is separate.</small></form>`;
 }
 
 export function listedCard(l, ethers) {
@@ -153,7 +159,7 @@ async function readCreator({ ethers, config, wallet, projectKeys }) {
 // One handler for every list/delist control inside `root` (project panel or ✨ For You).
 function wireSaleControls(root, ctx) {
   const ethers = window.ethers;
-  const changed = () => { window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: ctx.owner } })); ctx.after(); };
+  const changed = blockNumber => { window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: ctx.issuer || ctx.owner, blockNumber } })); ctx.after(); };
   root.addEventListener('submit', event => {
     const form = event.target.closest('[data-list-held]');
     if (!form) return;
@@ -163,9 +169,15 @@ function wireSaleControls(root, ctx) {
       button.disabled = true;
       try {
         const quantity = listQuantity(form.quantity.value, form.dataset.held), unitPrice = priceUnits(ethers, form.price.value);
-        const hash = await listHeld({ config: ctx.config, owner: ctx.owner, tokenId: Number(form.dataset.listHeld), quantity, unitPrice, notice: text => { status.textContent = text; } });
-        status.innerHTML = `✓ Listed ${quantity} · ${receipt(hash)}`;
-        changed();
+        const sale = await listHeld({ config: ctx.config, owner: ctx.owner, tokenId: form.dataset.listHeld, quantity, unitPrice, notice: text => { status.textContent = text; } });
+        status.innerHTML = `✓ Listed ${quantity} · offer #${sale.id} · ${receipt(sale.hash)}`;
+        if (ctx.issuer && ctx.projectKey) {
+          const a = document.createElement('a'), url = new URL(location.pathname, location.origin);
+          url.search = new URLSearchParams({ canopy: 'creators', view: '1', entity: `decent-project:${ctx.issuer.toLowerCase()}:${ctx.projectKey}`,
+            focus: '1', details: '1', holderOffer: sale.id, seller: ctx.owner });
+          a.href = url.href; a.className = 'list-held-link'; a.textContent = 'Open this exact offer ↗'; status.append(' · ', a);
+        }
+        changed(sale.blockNumber);
       } catch (error) {
         status.textContent = error?.shortMessage || error?.message || 'Listing failed.';
         button.disabled = false;
@@ -179,15 +191,68 @@ function wireSaleControls(root, ctx) {
     void (async () => {
       button.disabled = true;
       try {
-        const hash = await delistListing({ config: ctx.config, owner: ctx.owner, listingId: button.dataset.delist, notice: text => { status.textContent = text; } });
-        status.innerHTML = `✓ Delisted · back in your wallet · ${receipt(hash)}`;
-        changed();
+        const tx = await delistListing({ config: ctx.config, owner: ctx.owner, listingId: button.dataset.delist, notice: text => { status.textContent = text; } });
+        status.innerHTML = `✓ Delisted · back in your wallet · ${receipt(tx.hash)}`;
+        changed(tx.blockNumber);
       } catch (error) {
         status.textContent = error?.shortMessage || error?.message || 'Delisting failed.';
         button.disabled = false;
       }
     })();
   });
+}
+
+// Any holder may sell. The control reads the connected wallet, not the issuer's stock.
+export function holderControls(tokenId, issuer, refresh, projectKey) {
+  const owner = window.decentCanopyWallet?.address?.toLowerCase();
+  if (!owner || window.decentCanopyWallet.chainId !== 8453) return null;
+  const details = document.createElement('details'), label = document.createElement('summary'), body = document.createElement('div');
+  label.textContent = 'Manage my copies'; details.append(label, body);
+  let reading = false;
+  details.ontoggle = async () => {
+    if (!details.open || reading) return;
+    reading = true; body.textContent = 'Checking your wallet and listings…';
+    try {
+      const eth = window.ethers, config = await saleConfig(), provider = new eth.BrowserProvider(window.ethereum, 'any');
+      let held, listings, creator, fee, royalty;
+      try {
+        if ((await provider.getNetwork()).chainId !== 8453n || window.decentCanopyWallet?.address?.toLowerCase() !== owner) throw Error('Reconnect the selling wallet on Base.');
+        const nft = new eth.Contract(config.collectionAddress, [...NFT_ABI, 'function royaltyInfo(uint256,uint256) view returns(address,uint256)'], provider);
+        const market = new eth.Contract(config.listingsAddress, LISTING_ABI, provider);
+        [held, listings] = await Promise.all([
+          nft.balanceOf(owner, tokenId),
+          activeListings({ ethers: eth, config, provider, wallet: owner, tokenIds: [tokenId] })]);
+        if (held) {
+          const minter = new eth.Contract(config.minterAddress, MINTER_ABI, provider);
+          creator = await minter.productCreator(tokenId);
+          if (creator === eth.ZeroAddress) creator = await market.verifiedCreator(config.collectionAddress, tokenId);
+          const primary = creator.toLowerCase() === owner;
+          const [rate, [receiver, bps]] = await Promise.all([primary ? market.creatorSaleFeeBps() : market.resaleFeeBps(), nft.royaltyInfo(tokenId, 10000)]);
+          if (creator !== eth.ZeroAddress && receiver.toLowerCase() === creator.toLowerCase() && rate + (primary ? 0n : bps) <= 1000n) {
+            fee = rate; royalty = primary ? 0n : bps;
+          }
+        }
+      } finally { provider.destroy(); }
+      const controls = document.createElement('div');
+      controls.innerHTML = listings.map(l => listedCard(l, eth)).join('') + (held > 0n
+        ? fee !== undefined ? heldCard({ tokenId, held }, true) : '<small>Resale terms are not verified for this edition.</small>' : '');
+      if (!controls.childElementCount) controls.textContent = 'No copies in this wallet or listed by it.';
+      body.replaceChildren(controls);
+      controls.querySelector('input[name=price]')?.addEventListener('input', ({target}) => {
+        const status = target.form.querySelector('[data-list-status]');
+        try {
+          const price = priceUnits(eth, target.value), agency = price * fee / 10000n, artist = price * royalty / 10000n;
+          const fmt = n => eth.formatUnits(n, 6);
+          status.textContent = `Per copy: you ${fmt(price-agency-artist)} · creator royalty ${fmt(artist)} · Agency ${fmt(agency)} USDC. Gas extra.`;
+        } catch (error) { status.textContent = error.message; }
+      });
+      wireSaleControls(controls, { config, owner, issuer: creator || issuer, projectKey, after: () => {
+        if (refresh && !projectKey) setTimeout(refresh, 4500);
+      } });
+    } catch (error) { body.textContent = error.shortMessage || error.message; }
+    finally { reading = false; }
+  };
+  return details;
 }
 
 export async function mountListHeld(target, { wallet, projectKey, onListed = () => {} }) {

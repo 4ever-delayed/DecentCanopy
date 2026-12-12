@@ -39,8 +39,9 @@ try {
         <script src="/scripts/creator-records.js"></script><script src="/scripts/supporter-dnfts.js"></script>` });
       if (path === '/data/supporter-dnfts.json') return route.fulfill({ json: mode === 'curated-art' ? curatedSnapshot : data });
       if (path.endsWith('/creator-sale-inventory.mjs') && !url.search) return js(`
-        export { picturesFor } from './creator-sale-inventory.mjs?real';
+        export { picturesFor, listingPictures, onBase } from './creator-sale-inventory.mjs?real';
         export const readOrbit = issuer => window.readOrbit(issuer);`);
+      if (path.endsWith('/supporter-ens-lists.mjs')) return js('export const loadHolders = async () => ({holders:[]});');
       if (path.endsWith('/creator-sale-checkout.mjs') && !url.search) return js(`
         export { officialEmblem, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs?real';
         export const openProjectCheckout = (wallet, row) => window.buys.push([wallet, row.tokenId, row.listingId]);`);

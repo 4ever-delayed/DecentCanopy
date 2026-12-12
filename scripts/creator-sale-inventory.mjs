@@ -12,7 +12,7 @@ export function expiry(timestamp, now = Date.now()) {
 }
 
 const purchaseBlocks = new Map();
-async function onBase(read, minimumBlock = 0) {
+export async function onBase(read, minimumBlock = 0) {
   const ethers = window.ethers;
   let reason;
   for (const rpc of window.CanopySupporterModel.CHAINS[8453].rpcs) {
@@ -50,8 +50,12 @@ export async function projectInventory(wallet) {
     if (!response.ok) throw new Error('Sale configuration unavailable');
     const config = (await response.json()).firstProject;
     const keys = profile.record.projects.map(p => p.key);
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('holderOffer');
+    const pinned = query.get('entity')?.startsWith(`decent-project:${wallet}:`) && /^(0|[1-9]\d{0,76})$/.test(requested || '');
     const result = await onBase(conn => keys.length
-      ? readCreatorListings({ ...config, chainId: 8453 }, wallet, keys, { ...conn, includeArtURI: true }) : [], purchaseBlocks.get(wallet));
+      ? readCreatorListings({ ...config, chainId: 8453 }, wallet, keys, { ...conn, includeArtURI: true, includeResales: true,
+        ...(pinned && { extraId: requested }) }) : [], purchaseBlocks.get(wallet));
     const rows = result.rows.map(row => {
       const url = new URL('project-supporters.html', window.CanopySupporterModel.MARKET);
       url.search = new URLSearchParams({ creator: wallet, projectKey: row.projectKey, listingId: row.listingId });

@@ -71,6 +71,17 @@ test('missing or mismatched collection/minter/listings wiring is unavailable, ne
   }
 });
 
+test('a holder offer keeps its exact seller and original signed project, independently of the primary offer', async () => {
+  const { readCreatorListings } = await import('../scripts/vendor/market/supporter-listings.mjs');
+  const f = fixture({ listing: { seller: listingsAddress } });
+  const options = { ethers: f.ethers, provider: f.provider, includeResales: true, exactId: '8' };
+  const rows = await readCreatorListings(f.config, creator, ['forest'], options);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].seller, listingsAddress);
+  assert.equal(rows[0].listingId, '8');
+  assert.deepEqual(await readCreatorListings(f.config, creator, ['other-project'], options), []);
+});
+
 test('sidecar project/creator revocation and unsupported payment assets stay explicit', async () => {
   const { readCreatorListings } = await import('../scripts/vendor/market/supporter-listings.mjs');
   for (const overrides of [{ creatorRole: false }, { projectApproved: false }]) {

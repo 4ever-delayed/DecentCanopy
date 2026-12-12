@@ -70,7 +70,7 @@ export async function purchaseProofs(tx, provider, eth, wallets) {
     let creator, projectHash = null;
     if (sidecar) {
       if (lower(await listings.creatorSource(NFT, at)) !== MINTER || lower(a.seller) !== lower(listing.seller) ||
-          lower(listing.creator) !== lower(a.seller) || lower(listing.payToken) !== lower(a.payToken)) continue;
+          lower(listing.payToken) !== lower(a.payToken)) continue;
       const minter = new eth.Contract(MINTER, ['function productCreator(uint256) view returns(address)', 'function productProject(uint256) view returns(bytes32)'], provider);
       creator = lower(await minter.productCreator(tokenId, at));
       if (creator !== lower(listing.creator)) continue;
@@ -86,12 +86,13 @@ export async function purchaseProofs(tx, provider, eth, wallets) {
   return rows;
 }
 
-export function supportGraph(nodes, proofs, eth) {
+const agencyHub = nodes => nodes.find(n => n.id === 'office-project:decent-agency' && n.officeProject?.ens === 'decentagency.eth' && n.officeProject.role === 'umbrella' && !n.creatorDraft);
+export function supportGraph(nodes, proofs, eth, agencyWallet) {
   const creators = new Map(nodes.filter(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft && n.id === `decent-creator:${n.creatorRecord?.wallet}`)
     .map(n => [n.creatorRecord.wallet, n]));
   const editions = new Map(), edges = new Map();
   for (const p of proofs) {
-    const buyer = creators.get(p.buyer), issuer = creators.get(p.creator);
+    const buyer = (agencyWallet && p.buyer === agencyWallet && agencyHub(nodes)) || creators.get(p.buyer), issuer = creators.get(p.creator);
     if (!buyer) continue;
     const emblem = projectEmblem(p), projects = issuer?.creatorRecord.projects.filter(x => p.projectHash ?
       eth.id(`decent-project:${p.creator}:${x.key}`) === p.projectHash :
@@ -112,10 +113,11 @@ export function supportGraph(nodes, proofs, eth) {
   return { projects: [...editions.values()], associations: [...edges.values()] };
 }
 
-export async function loadSupportGraph(nodes, eth) {
+export async function loadSupportGraph(nodes, eth, agencyWallet) {
   const resp = await fetch('data/supporter-purchases.json', { cache: 'no-store' });
   if (!resp.ok) throw new Error('Purchase index unavailable.');
   const index = await resp.json(), wallets = new Set(nodes.filter(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft).map(n => n.creatorRecord?.wallet));
+  if (eth.isAddress(agencyWallet) && agencyHub(nodes)) wallets.add(agencyWallet);
   let reason;
   for (const rpc of ['https://base-rpc.publicnode.com', 'https://mainnet.base.org']) {
     const req = new eth.FetchRequest(rpc); req.timeout = 8000;
@@ -125,7 +127,7 @@ export async function loadSupportGraph(nodes, eth) {
       for (const tx of new Set(latest.hints.filter(h => wallets.has(h.buyer)).map(h => h.tx))) {
         proofs.push(...await purchaseProofs(tx, provider, eth, wallets));
       }
-      return { ...supportGraph(nodes, proofs, eth), through: latest.through };
+      return { ...supportGraph(nodes, proofs, eth, agencyWallet), through: latest.through };
     } catch (error) { reason = error; }
     finally { provider.destroy(); }
   }

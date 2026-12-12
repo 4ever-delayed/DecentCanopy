@@ -354,7 +354,7 @@
         const epoch = observationEpoch;
         try {
           const mod = await import('./supporter-connections.mjs');
-          const graph = await mod.loadSupportGraph(fixed.projects, window.ethers);
+          const graph = await mod.loadSupportGraph(fixed.projects, window.ethers, fixed.agencyWallet);
           editions = graph;
           purchaseUntil = navigator.onLine && epoch === observationEpoch ? Date.now()+300000 : 0;
           compose(initial);

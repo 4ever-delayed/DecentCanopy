@@ -2,6 +2,7 @@ import { forgetInventory, readOrbit } from './creator-sale-inventory.mjs';
 import { openProjectCheckout, pendingCheckouts } from './creator-sale-checkout.mjs';
 import { element, listingKey, projectFace, saleCard } from './creator-sale-card.mjs';
 import { projectEmblem } from './canopy-emblems.mjs';
+import { ownedBadge } from './edition-wallet.mjs';
 
 export function orbitWallet(node) {
   const wallet = node.creatorRecord?.wallet;
@@ -115,6 +116,8 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
         if (r) coin.setAttribute('aria-haspopup', 'dialog');
         coin.onclick = r ? () => inspect(v, key, coin) : () => window.dispatchEvent(new CustomEvent('decentcanopy:focus-entity', {detail:key}));
         v.coins.append(coin);
+        const parts = edition?.id.split(':');
+        ownedBadge(coin, r?.collection || parts?.[2], r?.tokenId || parts?.[3]);
       }
       coins.delete(key);
       const angle = limit === 1 ? 0 : -140 + i * 280 / (limit - 1);

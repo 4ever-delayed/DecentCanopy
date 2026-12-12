@@ -1,4 +1,5 @@
 import { projectEmblem } from './canopy-emblems.mjs';
+import { editionRain } from './edition-rain.mjs';
 import { loadPublishedCreator } from './published-creator.mjs';
 import { SELLER_LISTINGS_ABI } from './vendor/market/supporter-listings.mjs';
 
@@ -16,8 +17,10 @@ export function projectBuyerSupported(row) {
 }
 export function matchesQuote(row, q, creator, ethers) {
   return q.listingId === row.listingId && q.tokenId === row.tokenId && q.projectKey === row.projectKey &&
-    same(q.seller, creator) && same(q.payToken, row.payToken) && q.symbol === row.symbol && q.decimals === row.decimals &&
-    q.quantity === '1' && q.priceUnits === row.priceUnits && ethers.parseUnits(q.total, q.decimals) === BigInt(row.priceUnits);
+    same(q.seller, row.seller || creator) && same(q.payToken, row.payToken) && q.symbol === row.symbol && q.decimals === row.decimals &&
+    q.quantity === '1' && q.priceUnits === row.priceUnits && ethers.parseUnits(q.total, q.decimals) === BigInt(row.priceUnits) &&
+    (row.proceeds == null || [['proceeds','sellerProceeds'], ['royalty','royaltyAmount'], ['fee','platformFee']]
+      .every(([raw, formatted]) => ethers.parseUnits(q[formatted], q.decimals) === BigInt(row[raw])));
 }
 
 // Reconciliation must remain available even when the last edition has sold
@@ -182,6 +185,7 @@ export function openProjectCheckout(creator, row, trigger, pending = null) {
     const paid = window.ethers.formatUnits(r.totalPaid, asset === 'ETH' ? 18 : 6).replace(/\.0$/, '');
     toast.textContent = `${message} ${paid} ${asset} · Base block ${r.blockNumber} · `;
     toast.append(receiptLink(r.hash)); (host.closest('dialog[open]') || document.body).append(toast);
+    editionRain(toast.parentElement, row?.pictures?.[0]?.url);
     setTimeout(() => toast.remove(), 8500);
     receipt.focus({ preventScroll: true });
   }

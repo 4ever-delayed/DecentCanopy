@@ -1,4 +1,5 @@
 import market from './vendor/market/market-buy.mjs';
+import { editionRain } from './edition-rain.mjs';
 function makeCheckout() {
   const eth = globalThis.ethers;
   const rpcUrls = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'];
@@ -196,6 +197,7 @@ function makeCheckout() {
             s.record[stage] = hash; if (stage === 'purchase') s.record.submitted = true; showReceipts(s);
           }, flag => { s.record.uncertain = flag; });
         s.record.purchase = hash; s.record.confirmed = true; terminal(s);
+        editionRain(dialog, s.item.icon);
         window.dispatchEvent(new Event('decentcanopy:purchase-confirmed'));
       }
     } catch (err) { retry(s, err); }

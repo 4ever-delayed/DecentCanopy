@@ -24,10 +24,16 @@ export async function mount(target,node) {
     const { rows, expiresAt, record: published } = await readOrbit(wallet);
     if (!target.isConnected) return;
     if (valid && !published.projects.some(p => p.key === key)) throw Error('The published project changed');
-    const offers = rows.filter(row => (valid && row.projectKey === key) ||
+    let offers = rows.filter(row => (valid && row.projectKey === key) ||
       (emblem && projectEmblem(row)?.project === emblem.project && row.tokenId === emblem.tokenId &&
         row.collection.toLowerCase() === edition.collection.toLowerCase() && row.metadataURI === edition.metadataURI));
     target.replaceChildren();
+    const query = new URLSearchParams(location.search);
+    if (query.get('entity') === node.id && query.has('holderOffer')) {
+      offers = offers.filter(r => r.seller && r.listingId === query.get('holderOffer') &&
+        r.seller.toLowerCase() === query.get('seller')?.toLowerCase());
+      if (!offers.length) { target.textContent = 'This specific seller offer is no longer available. No other offer was substituted.'; return; }
+    }
     if (!offers.length) { target.textContent = 'No verified editions for sale right now.'; sellHeld(); return; }
     let index = 0;
     const stage = element('div'), rail = element('div','','project-edition-pager');

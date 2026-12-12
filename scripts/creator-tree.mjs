@@ -16,7 +16,7 @@ export function editionRoutes(nodes, edges) {
   const kinds = new Map(nodes.map(n => [n.id,n.kind])), hosts = new Map(), projects = new Map(), links = new Map();
   const agency = nodes.find(n=>n.officeProject?.id==='decent-agency' && n.officeProject.role==='umbrella' && !n.creatorDraft);
   const evidence = edges.filter(e => (['held-edition','received-edition','purchased-edition'].includes(e.type) && kinds.get(e.source)==='creator' ||
-    e.type==='agency-mint-share' && agency?.id===e.source) && kinds.get(e.target)==='edition' && kinds.get(creatorId(e.issuer))==='creator');
+    ['agency-mint-share','purchased-edition'].includes(e.type) && agency?.id===e.source) && kinds.get(e.target)==='edition' && kinds.get(creatorId(e.issuer))==='creator');
   function identify(map, id, value) { map.set(id, map.has(id) && map.get(id) !== value ? null : value); }
   for (const e of evidence) {
     identify(hosts, e.target, creatorId(e.issuer));

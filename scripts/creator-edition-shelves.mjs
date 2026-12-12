@@ -1,5 +1,9 @@
 import { element } from './creator-sale-card.mjs';
-import { picturesFor, readOrbit } from './creator-sale-inventory.mjs';
+import { listingPictures, onBase, picturesFor, readOrbit } from './creator-sale-inventory.mjs';
+import { loadHolders } from './supporter-ens-lists.mjs';
+import { MINTER } from './creator-history-index.mjs';
+import { holderControls } from './supporter-list-held.mjs';
+import { ownedBadge } from './edition-wallet.mjs';
 import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { editionStory } from './edition-story.mjs';
 import { officialEmblem, openProjectCheckout, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs';
@@ -37,7 +41,8 @@ const link = label => {
 
 function artFace(label, urls) {
   const face = element('span', '', 'shelf-art-face');
-  const sources = [...new Set(urls.filter(Boolean))];
+  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
+    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
   const img = element('img');
   img.alt = label; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
   function next() {
@@ -96,7 +101,6 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       }
     } catch (err) { console.warn('[Canopy wallet purchase history unavailable]', err); }
   }
-  const scope = { ...data, tokens: heldScope, ...model.indexTokens(heldScope) };
   const activity = window.CanopyRepositoryActivityUI?.getData();
   const mirrorFor = t => window.CanopyRepositoryActivity?.releaseMirror(activity, t);
   const issued = model.selectTokens(tokens.filter(t => wallet && lower(t.creator) === wallet), '', activity)
@@ -168,9 +172,23 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     const note = element('small');
     nav.setAttribute('aria-label', `${name} links`); nav.append(project, release);
     actions.append(nav, offers, note);
-    tile.append(artwork(name, fronts, isHeld ? [] : backs), title, version);
+    let art = artwork(name, fronts, isHeld ? [] : backs);
+    tile.append(art, title, version);
+    ownedBadge(art, edition.collection, edition.tokenId);
+    if (isHeld && !fronts.some(Boolean) && edition.metadataURI) {
+      void listingPictures(edition, token, model, mirrorFor).then(pics => {
+        if (!pics.length || !tile.isConnected) return;
+        const loaded = artwork(name, pics.map(p => p.url), []);
+        ownedBadge(loaded, edition.collection, edition.tokenId);
+        art.replaceWith(loaded); art = loaded;
+      }).catch(error => console.warn('[Canopy owned edition artwork]', error));
+    }
     if (!isHeld) tile.append(summary);
     tile.append(actions);
+    if (isHeld && lower(window.decentCanopyWallet?.address) === wallet) {
+      const manage = holderControls(edition.tokenId, edition.issuer);
+      if (manage) tile.append(manage);
+    }
     const fallback = edition.story || editionStory(edition, token, { projects: [] }, [], model);
     const explicitRepo = token?.metadataStatus === 'ok' && model.normalizeRepo(token.properties?.repo);
     function paint() {
@@ -237,7 +255,37 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
   };
   showIssued(); void read(wallet);
 
-  const holdingsPromise = balances(scope, wallet, model, !!treeVisit);
+  const holdingsPromise = (async () => {
+    let incomplete = false;
+    try {
+      const index = await loadHolders({ ethers: window.ethers }), known = new Set(tokens.map(t => t.tokenId));
+      const ids = [...new Set(index.holders.filter(([, to]) => to === wallet).map(([id]) => id)
+        .concat(heldScope.filter(t => !known.has(t.tokenId)).map(t => t.tokenId)))].filter(id => !known.has(id));
+      if (ids.length) {
+        const { rows } = await onBase(async ({ provider, ethers, blockTag }) => {
+          const minter = new ethers.Contract(MINTER, ['function productCreator(uint256) view returns(address)'], provider);
+          const nft = new ethers.Contract(contract, ['function uri(uint256) view returns(string)'], provider);
+          const found = [];
+          for (const id of ids) {
+            const issuer = await minter.productCreator(id, { blockTag });
+            if (issuer !== ethers.ZeroAddress) found.push({ id, issuer, uri: await nft.uri(id, { blockTag }) });
+          }
+          return found;
+        });
+        for (const { id, issuer, uri } of rows) {
+          let token = heldScope.find(t => t.tokenId === id);
+          if (!token) {
+            token = { chainId: 8453, contract, tokenId: id, name: `Supporter #${id}`, image: '', totalMinted: null,
+              maxSupply: null, projects: [], listings: [], metadataStatus: 'unavailable' };
+            token.id = model.tokenKey(token); heldScope.push(token);
+          }
+          Object.assign(token, { creator: lower(issuer), metadataUri: uri });
+        }
+      }
+    } catch (error) { incomplete = true; console.warn('[Canopy public edition discovery]', error); }
+    const result = await balances({ ...data, tokens: heldScope, ...model.indexTokens(heldScope) }, wallet, model, !!treeVisit);
+    return { ...result, discoveryIncomplete: incomplete };
+  })();
   holdingsPromise.then(result => {
     if (!container.isConnected) return;
     treeVisit?.balances(result, data);
@@ -248,7 +296,7 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
       heldTiles.push(entry); rail.append(entry.tile);
       if (!states.has(issuer)) void read(issuer);
     }
-    const incomplete = data.chains[8453].status !== 'ok';
+    const incomplete = result.discoveryIncomplete || data.chains[8453].status !== 'ok';
     ownedStatus.textContent = !result.observations.length ? 'Base holdings unknown.' : result.errors.length ? 'Some Base balances are unknown.'
       : heldTiles.length ? '' : 'No holdings in the checked Base inventory.';
     if (incomplete) ownedStatus.textContent += `${ownedStatus.textContent ? ' ' : ''}Inventory coverage is partial.`;

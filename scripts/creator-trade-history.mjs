@@ -1,6 +1,7 @@
 import { NFT, ADDR } from './creator-history-index.mjs';
 import { releaseHints, recentWindow, indexedHints, verifyPage } from './creator-history-reader.mjs';
 import { payment } from './creator-history-proofs.mjs';
+import { CREATOR_USDC } from './vendor/market/supporter-listings.mjs';
 
 const PAGE = 12;
 function el(tag, text) {
@@ -41,6 +42,10 @@ function rowView(t, wallet, token, eth) {
   li.append(title, details);
   if (t.kind === 'purchase') {
     li.append(el('span', payment(t, eth)));
+    if (t.split && (t.asset === CREATOR_USDC.toLowerCase() || t.asset === eth.ZeroAddress)) {
+      const native = t.asset === eth.ZeroAddress, fmt = units => eth.formatUnits(units, native ? 18 : 6).replace(/\.0$/, '');
+      li.append(el('small', `Credited: seller ${fmt(t.split.seller)} · creator royalty ${fmt(t.split.royalty)} · Agency ${fmt(t.split.agency)} ${native ? 'ETH' : 'USDC'}`));
+    }
     if (t.seller) links.append(addressLink('Seller', t.seller));
     else li.append(el('small', 'Official escrow; individual seller not identified.'));
     links.append(addressLink('Buyer', t.buyer));

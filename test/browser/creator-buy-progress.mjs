@@ -13,7 +13,6 @@ const row = { source: 'Creator project listing', title: 'Fern', projectKey: 'fer
   quantity: '800', priceUnits: '10000000', decimals: 6, symbol: 'USDC' };
 const amount = BigInt(row.priceUnits), iface = new ethers.Interface(SELLER_LISTINGS_ABI);
 const erc = new ethers.Interface(['event Approval(address indexed owner,address indexed spender,uint256 value)']);
-const logs = [erc.encodeEventLog('Approval', [buyer, row.market, amount]), iface.encodeEventLog('Purchased', [0, buyer, creator, 1, row.payToken, amount])];
 const sale = { seller: creator, creator, collection: row.collection, tokenId: 85n, payToken: row.payToken, unitPrice: amount, quantity: 800n, active: true };
 const functions = { collection: row.collection, creatorSource: row.minter, allowedCollection: true, useProductCreator: true,
   feesConfigured: true, paused: false, creatorSaleFeeBps: 1000n, resaleFeeBps: 500n, feeRecipient: creator, sellerListingIds: [0n],
@@ -22,7 +21,11 @@ const functions = { collection: row.collection, creatorSource: row.minter, allow
 const browser = await chromium.launch();
 try {
   for (const mode of ['buy', 'sellout', 'reject', 'recover']) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const resale = mode === 'sellout', seller = resale ? `0x${'33'.repeat(20)}` : creator;
+    const units = resale ? 11080000n : amount;
+    const exactRow = { ...row, ...(resale && { priceUnits: String(units), seller, proceeds: '9972000', royalty:'554000', fee:'554000' }) };
+    const logs = [erc.encodeEventLog('Approval', [buyer, row.market, units]), iface.encodeEventLog('Purchased', [0, buyer, seller, 1, row.payToken, units])];
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: mode === 'buy' ? 'no-preference' : 'reduce' });
     const errors = []; page.on('pageerror', err => errors.push(err.message));
     await page.route('**/*', async route => {
       const { origin: host, pathname } = new URL(route.request().url());
@@ -64,12 +67,14 @@ try {
       window.ethers = { ...eth, BrowserProvider: class { constructor() { return provider; } },
         Contract: class { constructor() {
           for (const [k,v] of Object.entries(functions)) this[k] = async () => v;
-          this.quote = async () => Object.assign([price], { total: price, sellerProceeds: price, royaltyAmount: 0n, platformFee: 0n });
+          const fee = BigInt(row.fee || 0), royalty = BigInt(row.royalty || 0), proceeds = price-fee-royalty;
+          this.quote = async () => Object.assign([price,proceeds,creator,royalty,fee], { total: price, sellerProceeds: proceeds, royaltyAmount: royalty, platformFee: fee });
           this.allowance = async () => allowance;
           this.getListing = async (_id, at) => at?.blockTag === 101
             ? { ...sale, quantity: mode === 'sellout' ? 0n : 799n, active: mode !== 'sellout' }
             : { ...sale, quantity: mode === 'sellout' ? 1n : sale.quantity };
           this.balanceOf = async (address, id, at) => address === buyer && String(id) === '85' && at?.blockTag === 101 ? 3n : 100_000_000n;
+          this.balanceOfBatch = async () => [txs.some(tx => tx.to === row.market) ? 3n : 2n];
         } } };
       window.ethereum = { isMetaMask: true, request: async ({ method }) => method === 'eth_accounts' ? [buyer] : '0x2105' };
       window.decentCanopyWallet = { address: buyer, chainId: 8453 };
@@ -77,8 +82,10 @@ try {
       const { saleCard } = await import('/scripts/creator-sale-card.mjs');
       document.querySelector('main').append(saleCard(creator, row, () => true, () => {}).card);
       document.querySelector('dialog').showModal();
-    }, { buyer, creator, row, logs, functions, sale, mode });
+    }, { buyer, creator, row:exactRow, logs, functions, sale:{ ...sale, seller, unitPrice:units }, mode });
     const progress = page.locator('.project-buy-progress[open]'), gallery = page.locator('.sale-gallery[open]');
+    await gallery.getByTitle('In your wallet: 2').waitFor();
+    if (resale) await gallery.getByText('Seller 9.972 · creator royalty 0.554 · Agency 0.554 USDC. Base gas extra.').waitFor();
     await gallery.getByRole('button', { name: 'Buy', exact: true }).click();
     if (mode === 'buy' || mode === 'recover') {
       await progress.getByText('Approve the exact amount in MetaMask.').waitFor({ timeout: 5000 }).catch(async error => {
@@ -105,7 +112,9 @@ try {
       assert.equal(await progress.count(), 0);
       assert.match(await receipt.innerText(), new RegExp(`Bought 1 × edition #85.*${mode === 'sellout' ? 0 : 799} available · In your wallet: 3`));
       const toast = gallery.locator('.buy-receipt-toast');
-      assert.match(await toast.innerText(), /10 USDC · Base block 101/);
+      await gallery.getByTitle('In your wallet: 3').waitFor();
+      assert.equal(await gallery.locator('.edition-rain').count(), mode === 'buy' ? 1 : 0);
+      assert.match(await toast.innerText(), resale ? /11\.08 USDC · Base block 101/ : /10 USDC · Base block 101/);
       assert.match(await toast.locator('a').getAttribute('href'), /^https:\/\/basescan.org\/tx\/0x[\da-f]{64}$/);
       assert.equal(await page.evaluate(() => window.refreshBlock), 101);
       if (mode === 'buy') {

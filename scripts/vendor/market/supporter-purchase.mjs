@@ -69,20 +69,21 @@ export class SupporterPurchase {
     const { key, raw, session: previous } = this.read(w);
     requireValue(!previous?.pending, 'A wallet transaction is pending or unknown. Reconcile its exact hash; do not send again');
     requireValue(!previous || previous.quantity === this.quantity, 'This saved quote has a different quantity; discard the unsubmitted quote explicitly first');
-    const rows = await readCreatorListings(this.config, this.creator, [this.projectKey], { ethers, provider: this.provider });
+    const rows = await readCreatorListings(this.config, this.creator, [this.projectKey], { ethers, provider: this.provider, includeResales: true, exactId: this.listingId });
     const row = rows.find(r => r.listingId === this.listingId);
     requireValue(row && BigInt(this.quantity) <= BigInt(row.quantity), 'This project listing is inactive or has insufficient editions');
     const listings = new ethers.Contract(this.config.listingsAddress, SELLER_LISTINGS_ABI, this.provider);
     const quote = await listings.quote(this.listingId, this.quantity);
     const session = previous || { format: 'decentmarket-supporter-purchase', version: 2, chainId: 8453,
-      buyer: w.address, creator: this.creator, projectKey: this.projectKey, collection: this.config.collectionAddress,
+      buyer: w.address, creator: this.creator, seller: row.seller, projectKey: this.projectKey, collection: this.config.collectionAddress,
       minter: this.config.minterAddress, listings: this.config.listingsAddress, listingId: this.listingId, quantity: this.quantity,
       payToken: row.payToken, total: quote.total.toString(), pending: null };
     requireValue(same(row.payToken, session.payToken) && quote.total <= BigInt(session.total), 'Price or asset changed; review a new quote, never silently increase payment');
+    requireValue(same(row.seller, session.seller || session.creator), 'Seller changed; review this offer again');
     const display = { ...row, quantity: this.quantity, total: ethers.formatUnits(session.total, row.decimals),
       sellerProceeds: ethers.formatUnits(quote.sellerProceeds, row.decimals),
       platformFee: ethers.formatUnits(quote.platformFee, row.decimals),
-      royaltyAmount: ethers.formatUnits(quote.royaltyAmount, row.decimals), buyer: w.address, seller: this.creator };
+      royaltyAmount: ethers.formatUnits(quote.royaltyAmount, row.decimals), buyer: w.address, seller: row.seller };
     if (!await this.confirm(display)) return { cancelled: true };
     await w.check();
     requireValue(this.storage.getItem(key) === raw, 'Purchase progress changed in another tab; reconcile it before signing');
@@ -136,7 +137,7 @@ export class SupporterPurchase {
     const step = session.pending.step, iface = new ethers.Interface(step === 'approve' ? TOKEN_ABI : SELLER_LISTINGS_ABI);
     const events = receipt.logs.filter(log => same(log.address, expected.to)).map(log => iface.parseLog(log)).filter(Boolean);
     const purchased = events.find(e => e.name === 'Purchased' && e.args.listingId === BigInt(session.listingId) &&
-        same(e.args.buyer, session.buyer) && same(e.args.seller, session.creator) &&
+        same(e.args.buyer, session.buyer) && same(e.args.seller, session.seller || session.creator) &&
         e.args.quantity === BigInt(session.quantity) && same(e.args.payToken, session.payToken) &&
         e.args.totalPaid > 0n && e.args.totalPaid <= BigInt(session.total));
     requireValue(step === 'approve' ? events.some(e => e.name === 'Approval' && same(e.args.owner, session.buyer) &&
