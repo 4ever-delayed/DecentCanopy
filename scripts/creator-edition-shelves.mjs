@@ -1,4 +1,4 @@
-import { buyControls, element } from './creator-sale-card.mjs';
+import { appendEditionImage, buyControls, element } from './creator-sale-card.mjs';
 import { listingPictures, onBase, picturesFor, readOrbit } from './creator-sale-inventory.mjs';
 import { loadHolders } from './supporter-ens-lists.mjs';
 import { MINTER } from './creator-history-index.mjs';
@@ -8,6 +8,7 @@ import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { editionStory } from './edition-story.mjs';
 import { officialEmblem, openProjectCheckout, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs';
 import { openEmblemOffer } from './canopy-emblem-checkout.mjs';
+import { shareEdition } from './edition-share.mjs';
 
 const lower = value => typeof value === 'string' ? value.toLowerCase() : '';
 const ipfs = uri => typeof uri === 'string' ? uri.replace(/^https:\/\/(?:ipfs\.io|gateway\.pinata\.cloud)\/ipfs\//, 'ipfs://') : '';
@@ -41,16 +42,7 @@ const link = label => {
 
 function artFace(label, urls) {
   const face = element('span', '', 'shelf-art-face');
-  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
-    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
-  const img = element('img');
-  img.alt = label; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-  function next() {
-    if (sources.length) img.src = sources.shift();
-    else face.textContent = `${label} unavailable`;
-  }
-  img.onerror = next;
-  face.append(img); next();
+  appendEditionImage(face,urls,label,`${label} unavailable`,true);
   return face;
 }
 
@@ -173,7 +165,8 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     nav.setAttribute('aria-label', `${name} links`); nav.append(project, release);
     actions.append(nav); trade.append(offers, holderControls(edition.tokenId, edition.issuer), note);
     let art = artwork(name, fronts, isHeld ? [] : backs);
-    tile.append(art, trade, title, version);
+    const frame = element('div','','shelf-art-frame');
+    frame.append(art,shareEdition({collection:edition.collection,tokenId:edition.tokenId})); tile.append(frame, trade, title, version);
     ownedBadge(art, edition.collection, edition.tokenId);
     if (isHeld && !fronts.some(Boolean) && edition.metadataURI) {
       void listingPictures(edition, token, model, mirrorFor).then(pics => {

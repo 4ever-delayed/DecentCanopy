@@ -2,6 +2,7 @@ import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
 import { officialEmblem, projectBuyerSupported, openProjectCheckout } from './creator-sale-checkout.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
 import { holderControls } from './supporter-list-held.mjs';
+import { shareEdition } from './edition-share.mjs';
 
 export function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -11,6 +12,19 @@ export function element(tag, text, className) {
   return el;
 }
 export const listingKey = row => `${row.market.toLowerCase()}:${row.listingId}:${row.tokenId}`;
+
+export function appendEditionImage(parent, urls, label, fallback, lazy = false) {
+  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
+    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
+  const img = element('img');
+  img.alt = label; img.referrerPolicy = 'no-referrer';
+  if (lazy) img.loading = 'lazy';
+  function next() {
+    if (sources.length) img.src = sources.shift();
+    else img.replaceWith(element('span',fallback));
+  }
+  img.onerror = next; parent.append(img); next();
+}
 
 export function buyControls(row, onBuy, accessibleName) {
   const box = element('div', '', 'edition-buy'), label = element('label','Qty '), input = element('input');
@@ -55,16 +69,9 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   title.append(projectFace(row), type);
   const price = `${window.ethers.formatUnits(row.priceUnits, row.decimals).replace(/\.0+$/, '')} ${row.symbol}`;
   const front = element('div', '', 'sale-edition-front');
-  const img = element('img');
-  img.alt = `${name} · collectible front`; img.referrerPolicy = 'no-referrer';
-  let index = 0;
-  function nextImage() {
-    const source = row.pictures?.[index++];
-    if (source) img.src = source.url;
-    else { img.remove(); front.append(element('span', `#${row.tokenId} · NFT artwork unavailable`)); }
-  }
-  img.onerror = nextImage; front.append(img); nextImage();
+  appendEditionImage(front,(row.pictures || []).map(p=>p.url),`${name} · collectible front`,`#${row.tokenId} · NFT artwork unavailable`);
   ownedBadge(front, row.collection, row.tokenId);
+  front.append(shareEdition(row));
   const foot = element('div', '', 'sale-terms'), info = element('div');
   info.append(element('strong', price), element('small', `${row.quantity} available · Base`));
   const order = direct ? buyControls(row,purchase) : null;

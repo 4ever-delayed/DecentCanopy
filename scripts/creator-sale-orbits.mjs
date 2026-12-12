@@ -3,6 +3,7 @@ import { openProjectCheckout, pendingCheckouts } from './creator-sale-checkout.m
 import { element, listingKey, projectFace, saleCard } from './creator-sale-card.mjs';
 import { projectEmblem } from './canopy-emblems.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
+import { shareEdition } from './edition-share.mjs';
 
 export function orbitWallet(node) {
   const wallet = node.creatorRecord?.wallet;
@@ -120,13 +121,14 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
           element('span', `#${edition.id.split(':').at(-1)}`, 'sale-project-face'));
         if (r) coin.setAttribute('aria-haspopup', 'dialog');
         coin.onclick = r ? () => inspect(v, key, coin) : () => window.dispatchEvent(new CustomEvent('decentcanopy:focus-entity', {detail:key}));
-        (resale ? v.rail : v.coins).append(coin);
+        const frame = element('div','','orbit-coin-frame');
+        frame.append(coin,shareEdition(r)); (resale ? v.rail : v.coins).append(frame);
         const parts = edition?.id.split(':');
         ownedBadge(coin, r?.collection || parts?.[2], r?.tokenId || parts?.[3]);
       }
       coins.delete(key);
       const angle = ring <= 1 || resale ? 0 : -140 + i * 280 / (ring - 1);
-      coin.style.setProperty('--angle', `${angle}deg`); coin.style.setProperty('--back', `${-angle}deg`);
+      coin.parentElement.style.setProperty('--angle', `${angle}deg`); coin.parentElement.style.setProperty('--back', `${-angle}deg`);
       coin.style.setProperty('--sale-accent', emblem?.accent || '#9fffd5');
       coin.dataset.size = emblem?.size || 'medium';
       if (edition) coin.dataset.edition = edition.id; else delete coin.dataset.edition;
@@ -134,8 +136,8 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       coin.setAttribute('aria-label', r ? `${coin.title}, listing #${r.listingId}` : coin.title);
     });
     for (const coin of coins.values()) {
-      if (coin === document.activeElement) v.badge.focus({ preventScroll: true });
-      coin.remove();
+      if (coin.parentElement.contains(document.activeElement)) v.badge.focus({ preventScroll: true });
+      coin.parentElement.remove();
     }
     repaint();
   }
@@ -236,7 +238,7 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
         for (const coin of v.coins.querySelectorAll('[data-edition]')) {
           const box = coin.getBoundingClientRect();
           anchors.set(coin.dataset.edition, { x:box.left + box.width/2 - bounds.left, y:box.top + box.height/2 - bounds.top });
-          if (coin.getAnimations().some(a => a.playState === 'running')) repaint();
+          if (coin.parentElement.getAnimations().some(a => a.playState === 'running')) repaint();
         }
       }
     }

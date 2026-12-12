@@ -2,6 +2,8 @@ import { loadPublishedCreator } from './published-creator.mjs';
 import { projectEmblem } from './canopy-emblems.mjs';
 import { editionStory } from './edition-story.mjs';
 import { readCreatorListings } from './vendor/market/supporter-listings.mjs';
+import { editionNumber } from './edition-share.mjs';
+import { NFT, SELLER } from './supporter-connections.mjs';
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const lifetime = 90_000;
@@ -52,7 +54,8 @@ export async function projectInventory(wallet) {
     const keys = profile.record.projects.map(p => p.key);
     const query = new URLSearchParams(window.location.search);
     const requested = query.get('holderOffer');
-    const pinned = query.get('entity')?.startsWith(`decent-project:${wallet}:`) && /^(0|[1-9]\d{0,76})$/.test(requested || '');
+    const pinned = (query.get('entity')?.startsWith(`decent-project:${wallet}:`) ||
+      (editionNumber(query.get('entity')) !== null && query.get('offerMarket') === SELLER)) && /^(0|[1-9]\d{0,76})$/.test(requested || '');
     const profiles = new Map(profile.publicRecords.map(r => [r.wallet,r]));
     const sellerProjects = new Map(profile.publicRecords.map(r => [r.wallet,r.projects.map(p => p.key)]));
     const result = await onBase(conn => readCreatorListings({ ...config, chainId: 8453 }, wallet, keys, {
@@ -80,6 +83,24 @@ const nftAbi = [
   'function creatorOf(uint256) view returns (address)', 'function totalMinted(uint256) view returns (uint256)',
   'function uri(uint256) view returns (string)', 'function balanceOf(address,uint256) view returns (uint256)',
 ];
+
+// An unsold mint may have no graph edges yet. Verify its issuer from Base,
+// never from a query parameter or the wallet that shared it.
+export async function resolveSharedEdition(id, read = onBase) {
+  const tokenId = editionNumber(id);
+  if (tokenId === null) throw Error('Invalid shared Base edition.');
+  const {rows:issuer} = await read(async ({ethers,provider,blockTag}) => {
+    const nft = new ethers.Contract(NFT,nftAbi,provider);
+    const minter = new ethers.Contract('0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD',['function productCreator(uint256) view returns(address)'],provider);
+    const at = {blockTag};
+    const [minted,sidecar] = await Promise.all([nft.totalMinted(tokenId,at),minter.productCreator(tokenId,at)]);
+    if (minted <= 0n) throw Error('This edition has not been minted.');
+    const wallet = sidecar === ethers.ZeroAddress ? await nft.creatorOf(tokenId,at) : sidecar;
+    if (!ethers.isAddress(wallet) || wallet === ethers.ZeroAddress) throw Error('Edition issuer unavailable.');
+    return wallet.toLowerCase();
+  });
+  return {id,issuer,kind:'edition',track:'Editions',name:`Supporter edition #${tokenId}`,status:'active',raised:null,goal:null};
+}
 
 // Multicall3 on Base: all subcalls must succeed. This avoids one RPC round trip
 // per row, including inactive and differently priced reservations of the same NFT.

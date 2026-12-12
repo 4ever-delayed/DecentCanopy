@@ -472,7 +472,7 @@ body {
   display: flex; align-items: center; gap: .2rem; width: max-content; max-width: min(20rem,80vw);
   overflow: auto; padding: .2rem; background: #10251fe8; border-radius: .6rem; pointer-events: auto;
 }
-.sale-resale-rail .creator-sale-coin { position: relative; flex-shrink: 0; transform: none; }
+.sale-resale-rail .orbit-coin-frame { position: relative; flex-shrink: 0; transform: none; }
 .creator-sale-orbit:not(.expanded):not(:focus-within) .sale-resale-rail { display: none; }
 .edition-trades, .sale-terms, .edition-buy { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
 .edition-buy label { font-size: .78rem; }
@@ -481,11 +481,18 @@ body {
 .edition-sell > div:not([hidden]) { margin-block: .4rem; }
 .edition-sell .list-held { max-width: 100%; }
 .creator-sale-coin, .creator-sale-badge { position: absolute; pointer-events: auto; cursor: pointer; }
+.orbit-coin-frame {
+  position: absolute; width: 12px; height: 12px;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(0px - var(--distance))) rotate(var(--back));
+  transition: transform .16s ease-out, width .16s, height .16s;
+}
+.creator-sale-orbit:is(.expanded,:focus-within) .orbit-coin-frame { width: 44px; height: 44px; }
+.orbit-coin-frame .edition-share { top: -4px; right: -5px; width: 23px; height: 23px; pointer-events: auto; }
+.creator-sale-orbit:not(.expanded):not(:focus-within) .edition-share { display: none; }
 .creator-sale-coin {
   display: grid; place-items: center; width: 12px; height: 12px; left: 0; top: 0; padding: 0;
   background: transparent; border: 0; border-radius: 50%; color: #f6ffe9;
-  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(0px - var(--distance))) rotate(var(--back));
-  transition: transform .16s ease-out, width .16s, height .16s;
+  transition: width .16s, height .16s;
 }
 .creator-sale-coin span {
   position: relative; display: grid; place-items: center; width: 9px; height: 9px; box-sizing: border-box;
@@ -581,7 +588,7 @@ button.sale-edition-front { cursor: pointer; }
   .creator-sale-badge { min-height: 36px; min-width: 44px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .creator-sale-coin { transition: none; }
+  .creator-sale-coin, .orbit-coin-frame { transition: none; }
 }
 
 /* ---- Hint bar (bottom) ---- */

@@ -1,9 +1,10 @@
 import { listingPictures, onBase, readOrbit } from './creator-sale-inventory.mjs';
-import { element, saleCard } from './creator-sale-card.mjs';
+import { appendEditionImage, element, saleCard } from './creator-sale-card.mjs';
 import { createSaleOrbits } from './creator-sale-orbits.mjs';
 import { holderControls } from './supporter-list-held.mjs';
 import { NFT } from './supporter-connections.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
+import { shareEdition, sharedOfferIndex } from './edition-share.mjs';
 
 window.CanopyProjectSales = {
   createSaleOrbits,
@@ -11,6 +12,8 @@ window.CanopyProjectSales = {
     const [kind, chain, collection, tokenId] = id.split(':');
     if (kind !== 'supporter-edition' || chain !== '8453' || collection !== NFT || !/^\d+$/.test(tokenId)) return;
     const panel = element('section'), art = element('div',`Edition #${tokenId}`,'sale-edition-front');
+    const share = shareEdition({collection,tokenId});
+    art.append(share);
     target.replaceChildren(panel);
     const refresh = () => window.CanopyProjectSales.edition(target,id,issuer);
     const sell = holderControls(tokenId,issuer,refresh);
@@ -27,10 +30,9 @@ window.CanopyProjectSales = {
           new ethers.Contract(collection,['function uri(uint256) view returns(string)'],provider).uri(tokenId,{blockTag}));
         const pictures = await listingPictures({tokenId,collection,metadataURI},token,model,
           t => window.CanopyRepositoryActivity?.releaseMirror(window.CanopyRepositoryActivityUI?.getData(),t));
-        if (art.isConnected && pictures.length) {
-          const img = element('img'); img.alt = `Edition #${tokenId}`; img.referrerPolicy = 'no-referrer';
-          img.onerror = () => img.replaceWith(`Edition #${tokenId} · artwork unavailable`);
-          img.src = pictures[0].url; art.replaceChildren(img);
+        if (art.isConnected) {
+          art.replaceChildren(share);
+          appendEditionImage(art,pictures.map(p=>p.url),`Edition #${tokenId}`,`Edition #${tokenId} · artwork unavailable`);
         }
       } catch (error) { console.warn('[Canopy edition art]',error.message); }
       if (art.isConnected) ownedBadge(art,collection,tokenId);
@@ -41,10 +43,15 @@ window.CanopyProjectSales = {
       const result = await readOrbit(issuer);
       if (!panel.isConnected) return;
       const rows = result.rows.filter(r=>r.collection.toLowerCase()===collection && r.tokenId===tokenId);
-      if (!rows.length) { fallback('No verified offer for this edition.'); void showUnlistedArt(); return; }
+      const index = sharedOfferIndex(new URLSearchParams(location.search), id, rows);
+      if (index === -1 || !rows.length) {
+        fallback(index === -1 ? 'The shared offer is no longer available. No other offer was selected.' : 'No verified offer for this edition.');
+        void showUnlistedArt(); return;
+      }
       const select = element('select'), slot = element('div');
       select.setAttribute('aria-label','Offers for this edition');
       rows.forEach((r,i) => select.add(new Option(`${r.source} #${r.listingId} · ${window.ethers.formatUnits(r.priceUnits,r.decimals)} ${r.symbol} each`,String(i))));
+      if (index !== null) select.value = String(index);
       panel.replaceChildren(...(rows.length > 1 ? [select] : []),slot);
       const draw = () => {
         const c = saleCard(issuer,rows[Number(select.value)],()=>Date.now()<result.expiresAt,refresh);

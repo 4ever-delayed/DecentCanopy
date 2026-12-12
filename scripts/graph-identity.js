@@ -83,6 +83,7 @@
         })).then(() => {
           if (info.creatorSnapshot && state.source.startsWith('ENS portrait snapshot')) state.ensAvatar = true;
           repaint();
+          if (info.explicit.banner?.length && node.kind === 'creator' && states.get(node.id)?.state === state) changed(node.id);
         });
         state.ready = state.initial.then(() => new Promise(done => {
           jobs[priority ? 'unshift' : 'push']({ node, state, info, locked, done }); drain();
@@ -118,7 +119,11 @@
       }
       if (portraits) {
         section.className = 'creator-identity-art';
-        if (state.banner) addImage(state.banner, 'creator-ens-banner', `${node.name} ENS banner`);
+        if (state.banner) addImage(state.banner, 'creator-ens-banner', `${node.name} · ${state.bannerSource}`);
+        else if (state.notices.includes('Creator profile banner: image unavailable.')) {
+          const notice = container.ownerDocument.createElement('small');
+          notice.textContent = 'The published profile banner could not be loaded.'; section.append(notice);
+        }
         const signed = projectArt.safe(node.creatorRecord?.avatar);
         if (signed) addImage(signed, 'creator-signed-portrait', `${node.name} · profile portrait`);
         else if (!state.ensAvatar) {
