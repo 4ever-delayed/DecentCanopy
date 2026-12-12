@@ -1033,6 +1033,15 @@ price quote**. Creator matches use the contract's `creatorOf`, not token ownersh
 or inferred GitHub repository ownership. A project panel never inherits every
 Supporter DNFT belonging to its steward.
 
+Fresh creator listings do not wait for the scheduled Supporter snapshot to show
+their collectible front. When indexed artwork is missing, the shared sale
+inventory reads the exact Base collection/token URI verified with the listing,
+using public IPFS gateways and Canopy's existing bounded `fetchJSON` reader.
+This feeds the project offer, creator shelf and map orbit together; it never
+substitutes the project's portrait for token artwork. Gateway/metadata failures
+leave artwork explicitly unavailable and do not manufacture a successful image
+or extend the offer's chain-verification lifetime.
+
 ### Owned editions and Jolly's Planning Office
 
 **Why are these trees connected?** In Whole Canopy, open either published creator's **Connections to other creators**. Each path names its evidence and opens the intermediate blips. Shared links, checked purchases, observed holdings and project-attributed payouts are separate reasons. The [map guide](wiki/Creators-and-Archive.md#why-two-creator-trees-connect) explains the scope, freshness and unknown states.

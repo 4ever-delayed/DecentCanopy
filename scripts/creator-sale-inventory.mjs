@@ -154,6 +154,31 @@ export function picturesFor(row, token, model, mirrorFor) {
   return pictures;
 }
 
+export async function listingPictures(row, token, model, mirrorFor,
+  fetchJSON = (...args) => window.CanopyPublicSource.fetchJSON(...args)) {
+  const pictures = picturesFor(row, token, model, mirrorFor);
+  if (pictures.length || !row.metadataURI?.startsWith('ipfs://')) return pictures;
+  // New sidecar editions can be missing from a partial scheduled snapshot.
+  // Read only the URI returned by the verified listing's collection/token.
+  const path = row.metadataURI.slice(7).replace(/^ipfs\//, '')
+    .replace(/\{id\}/g, BigInt(row.tokenId).toString(16).padStart(64, '0'));
+  let error;
+  for (const gateway of ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/']) {
+    try {
+      const metadata = await fetchJSON(gateway + path, { timeoutMs: 12000, maxBytes: 2_000_000 });
+      if (!metadata || Array.isArray(metadata) || !model.mediaUrl(metadata.image)) {
+        throw new Error('Token metadata has no public image URL');
+      }
+      return picturesFor(row, {
+        chainId: 8453, contract: row.collection, tokenId: row.tokenId,
+        metadataUri: row.metadataURI, metadataStatus: 'ok', image: metadata.image,
+      }, model, mirrorFor);
+    } catch (cause) { error = cause; }
+  }
+  console.warn('[Canopy edition artwork]', row.collection, row.tokenId, error);
+  return pictures;
+}
+
 const orbitCache = new Map();
 // A listing or delisting by this wallet makes both cached views stale at once.
 export function forgetInventory(wallet) {
@@ -177,12 +202,17 @@ async function loadOrbit(wallet) {
   const mirrorFor = token => window.CanopyRepositoryActivity?.releaseMirror(window.CanopyRepositoryActivityUI?.getData(), token);
   const legacy = candidates.length ? await onBase(conn => officialRows(wallet, candidates, model, baseBatch(conn, model.CHAINS[8453]), mirrorFor)) : null;
   const expiresAt = Math.min(projects.expiresAt, legacy?.expiresAt ?? Infinity);
+  const artwork = new Map();
+  const rows = await Promise.all(projects.rows.map(async row => {
+    const key = `${row.collection.toLowerCase()}:${row.tokenId}:${row.metadataURI}`;
+    if (!artwork.has(key)) artwork.set(key, listingPictures(row,
+      snapshot.tokens.find(t => t.tokenId === row.tokenId && t.chainId === 8453 && same(t.contract, row.collection)),
+      model, mirrorFor));
+    return { ...row,
+      projectImage: model.httpsUrl(projects.record.projects.find(p => p.key === row.projectKey)?.image),
+      pictures: await artwork.get(key) };
+  }));
   if (expiresAt <= Date.now()) throw new Error('Sale verification expired; check again');
-  const rows = projects.rows.map(row => ({ ...row,
-    projectImage: model.httpsUrl(projects.record.projects.find(p => p.key === row.projectKey)?.image),
-    pictures: picturesFor(row,
-    snapshot.tokens.find(t => t.tokenId === row.tokenId && t.chainId === 8453 && same(t.contract, row.collection)),
-    model, mirrorFor) }));
   const all = [...rows, ...(legacy?.rows || []).map(row => {
     const emblem = projectEmblem(row);
     const matches = emblem && projects.record.projects.filter(p => p.repositories?.some(repo => model.normalizeRepo(repo) === emblem.project));

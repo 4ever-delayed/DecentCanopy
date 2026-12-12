@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import model from '../scripts/supporter-dnft-model.js';
-import { officialRows, expiry, picturesFor } from '../scripts/creator-sale-inventory.mjs';
+import { officialRows, expiry, picturesFor, listingPictures } from '../scripts/creator-sale-inventory.mjs';
 import { orbitSlots, orbitWallet } from '../scripts/creator-sale-orbits.mjs';
 import { canopySupporters, projectEmblem } from '../scripts/canopy-emblems.mjs';
 
@@ -83,4 +83,52 @@ test('collectible art is bound to the live token URI; missing fronts do not borr
   assert.equal(projectEmblem(identified), big, 'project identity is independent of listing and price');
   assert.notEqual(picturesFor(identified, null, model, noMirror)[0].url, big.icon);
   assert.equal(projectEmblem({ ...identified, metadataURI: 'ipfs://unknown' }), null);
+});
+
+test('a newly listed edition loads its own metadata without waiting for the scheduled snapshot', async () => {
+  const row = { tokenId: '85', collection: chain.nft, metadataURI: 'ipfs://new-edition' };
+  const requests = [];
+  const fetchJSON = async (url, options) => {
+    requests.push([url, options]);
+    return { image: 'https://gateway.pinata.cloud/ipfs/collectible-front' };
+  };
+  const pictures = await listingPictures(row, null, model, () => null, fetchJSON);
+  assert.deepEqual(pictures, [
+    { url: 'https://gateway.pinata.cloud/ipfs/collectible-front', label: 'Image referenced by token metadata' },
+  ]);
+  assert.deepEqual(requests, [['https://gateway.pinata.cloud/ipfs/new-edition', { timeoutMs: 12000, maxBytes: 2_000_000 }]]);
+  const mismatched = { ...token, tokenId: '85', image: 'https://example.org/old.png' };
+  assert.deepEqual(await listingPictures(row, mismatched, model, () => null, fetchJSON), pictures);
+  assert.equal(requests.length, 2, 'mismatched metadata does not suppress the live URI read');
+  const matching = { ...mismatched, metadataUri: row.metadataURI };
+  assert.deepEqual(await listingPictures(row, matching, model, () => null, () => assert.fail('already indexed')), [
+    { url: matching.image, label: 'Image referenced by token metadata' },
+  ]);
+});
+
+test('new-edition artwork tries the other public gateway and expands ERC-1155 token IDs', async () => {
+  const row = { tokenId: '85', collection: chain.nft, metadataURI: 'ipfs://series/{id}.json' };
+  const requests = [];
+  const pictures = await listingPictures(row, null, model, () => null, async url => {
+    requests.push(url);
+    if (requests.length === 1) throw new Error('Gateway unavailable');
+    return { image: 'ipfs://collectible-front' };
+  });
+  const path = `series/${'55'.padStart(64, '0')}.json`;
+  assert.deepEqual(requests, [`https://gateway.pinata.cloud/ipfs/${path}`, `https://ipfs.io/ipfs/${path}`]);
+  assert.equal(pictures[0].url, 'https://ipfs.io/ipfs/collectible-front');
+});
+
+test('unavailable or unsafe metadata leaves an explicit missing-artwork state, never a project portrait', async t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  const row = { tokenId: '85', collection: chain.nft, metadataURI: 'ipfs://new-edition',
+    projectImage: 'https://example.org/project.png' };
+  for (const read of [
+    async () => { throw new Error('Gateway unavailable'); },
+    async () => ({ image: 'javascript:alert(1)' }),
+    async () => [],
+  ]) {
+    assert.deepEqual(await listingPictures(row, null, model, () => null, read), []);
+  }
+  assert.equal(warning.mock.callCount(), 3);
 });
