@@ -586,6 +586,19 @@
     entriesEl = document.getElementById('payroll-entries');
     if (!panel || !entriesEl) return;
 
+    const outlook = panel.querySelector('#marketing-outlook');
+    outlook?.addEventListener('toggle', async function loadOutlook() {
+      if (!outlook.open) return;
+      outlook.removeEventListener('toggle', loadOutlook);
+      try {
+        const { mountMarketingOutlook } = await import('./marketing-outlook.mjs');
+        mountMarketingOutlook(outlook);
+      } catch (error) {
+        outlook.querySelector('[data-outlook-results]').textContent = `Marketing model unavailable: ${error.message}. Close and reopen to retry.`;
+        outlook.addEventListener('toggle', loadOutlook);
+      }
+    });
+
     openButton?.addEventListener('click', openPanel);
     treeButton?.addEventListener('click', openPanel);
     closeButton?.addEventListener('click', closePanel);

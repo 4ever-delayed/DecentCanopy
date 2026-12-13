@@ -19,6 +19,14 @@ UI gating is not contract authorization. The shared router enforces its roles:
 
 The workspace intentionally does not offer global role grants, token allowlist changes or router pause controls. Those affect other repositories sharing the router.
 
+### Marketing outlook
+
+Open **Admin trees → Marketing outlook · the first 1,000**. This read-only planner works without a worker, wallet signature or analytics feed. Its one-year target is 1,000 creators each selling three complete 100-copy sets at 10 USDC, not 1,000 registrations. The response selector varies creator retention, sellout, partial demand, buyer conversion and annual purchases per unique buyer. Counts are scenario assumptions, not measured Canopy conversion rates.
+
+The audience estimate includes first-sale purchases of unsuccessful projects, not just the 300,000 winning copies. It rounds required people up. Creators who do not reach three releases are modeled with one; “other sets” use an average fill, not a probability that each set sold out. Changing resale frequency changes the fee and holder-outcome chart, **not** the audience needed for first sales. No Agency mint gift or inventory sales are assumed.
+
+The audience map adds behavioral personas and five candidate outreach regions. These are unvalidated hypotheses, not observed demographics or market sizing: marker sizes are equal, and the planner has no age, income, identity or location analytics. Compare small outreach cohorts using paid conversions, repeat support and completed trades; do not treat listings or wallet connections as demand.
+
 ## Allocations and deposits
 
 Configured shared [router on BaseScan](https://basescan.org/address/0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5):

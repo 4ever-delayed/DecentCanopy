@@ -30,7 +30,7 @@
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
     <link rel="stylesheet" href="styles/spiral.css?v=contract-passports-1" />
     <link rel="stylesheet" href="styles/decent-head.css?v=20261212-radio-avatar" />
-    <link rel="stylesheet" href="styles/payroll.css?v=20261203-campaign-payroll" />
+    <link rel="stylesheet" href="styles/payroll.css?v=20261213-marketing-outlook" />
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
@@ -904,6 +904,26 @@
         <p class="fp-status" data-cc-status role="status" aria-live="polite">⏳ Loading campaigns…</p>
         <div class="cc-cards" data-cc-offers></div>
       </section>
+      <details id="marketing-outlook" class="admin-section">
+        <summary>🌱 Marketing outlook · the first 1,000</summary>
+        <p class="payroll-kicker">One-year planning scenarios · not live analytics</p>
+        <h3>1,000 creators who each sell out three 100-copy sets</h3>
+        <div class="outlook-controls">
+          <label>Audience response <select data-response>
+            <option value="cautious">Cautious</option><option value="working" selected>Working case</option><option value="strong">Strong community</option>
+          </select></label>
+          <label>Copies resold once <select data-resale>
+            <option value="0">None</option><option value="10" selected>10%</option><option value="33">33%</option>
+          </select></label>
+        </div>
+        <div data-outlook-audience></div>
+        <div data-outlook-results><p class="payroll-description">Opening the market model…</p></div>
+        <details class="outlook-info"><summary>ⓘ Assumptions &amp; what to measure</summary>
+          <p data-outlook-assumptions></p>
+          <p>Each first sale is $10 from the creator: $9 to them, $1 to DA. No Agency mint gift, self-buys or giveaways. One buyer may support several projects. Buyers and creators can overlap; don’t add the funnels. These are total audiences, not net-new signups. Gas, outside-market sales and operating costs are excluded.</p>
+          <p>Test this with 20 launching creators in two existing communities before buying broad reach. At 30 and 90 days, compare paid sell-through, buyer conversion and repeat purchases by referral source. Follow the same creators for a year to measure three-set completion.</p>
+        </details>
+      </details>
       <details class="admin-section">
         <summary>Fund allocations &amp; reward deposits</summary>
         <p class="payroll-description">Named balances on the shared Settlement Router, not new contracts. Creating a fund does not enable a reward or change queue routing.</p>
@@ -1211,7 +1231,7 @@
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
     <script src="scripts/decent-head.js?v=20261206-wallet-reannounce"></script>
     <script src="scripts/canopy-radio.js?v=20261212-radio-avatar"></script>
-    <script src="scripts/payroll-admin.js"></script>
+    <script src="scripts/payroll-admin.js?v=20261213-marketing-outlook"></script>
     <script src="scripts/router-admin.js"></script>
     <script>
       // Close details panel button wired here before spiral.js so it works
