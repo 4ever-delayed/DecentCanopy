@@ -168,6 +168,25 @@
 
 .admin-section summary { cursor: pointer; color: #a7f3d0; font-weight: 700; }
 .admin-section[open] > * + * { margin-top: 0.75rem; }
+#marketing-outlook { background: linear-gradient(145deg, #102d2b, #101c30 65%); color: #e6f4f0; }
+#marketing-outlook h3 { margin-bottom: 0; font-size: 1.05rem; }
+.outlook-controls { display: flex; flex-wrap: wrap; gap: .55rem 1rem; }
+.outlook-controls label { display: grid; gap: .2rem; color: #d3e4e6; font-size: .8rem; }
+.outlook-controls select { padding: .35rem; border: 1px solid #688588; border-radius: .45rem; color: #effaf4; background: #142a32; font: inherit; }
+.outlook-headline { display: grid; padding: .85rem; border-left: 3px solid #88dfb7; background: #173a38; border-radius: .45rem; }
+.outlook-headline strong { color: #b7ffda; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1.2; }
+.outlook-headline span, .outlook-info, #marketing-outlook figure p, .outlook-takeaway, .outlook-next { font-size: .83rem; line-height: 1.45; }
+#marketing-outlook figure { margin: 1rem 0; }
+#marketing-outlook figcaption { margin-bottom: .45rem; font-weight: 700; }
+#marketing-outlook figcaption small { color: #bfced4; font-weight: 400; }
+.outlook-line { display: grid; grid-template-columns: 1fr auto; gap: .13rem .5rem; margin-top: .32rem; font-size: .8rem; }
+.outlook-line i { grid-column: span 2; height: .42rem; border-radius: 1rem; background: linear-gradient(to right,#89e8ba var(--width),#2c4150 var(--width)); }
+.outlook-stack { display: flex; overflow: hidden; height: .85rem; border-radius: 1rem; }
+.outlook-color-0 { background: #80dbc2; } .outlook-color-1 { background: #eeb666; } .outlook-color-2 { background: #a0aff0; }
+.outlook-legend { display: flex; flex-wrap: wrap; gap: .2rem .85rem; margin-top: .4rem; font-size: .76rem; }
+.outlook-legend i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .25rem; }
+#marketing-outlook figure p { margin: .35rem 0; color: #c4d4d7; }
+.outlook-next { color: #b6f0d7; }
 .admin-form, .admin-links { display: grid; gap: 0.6rem; }
 .admin-form label { display: grid; gap: 0.3rem; color: #cbd5e1; font-size: 0.8rem; }
 .admin-form input {
