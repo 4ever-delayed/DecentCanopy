@@ -110,6 +110,9 @@ try {
     }, { owner, nft, project, mint });
     const dialog = page.getByRole('dialog'), action = kind => dialog.locator(`[data-tree-action="${kind}"]`), field = key => dialog.locator(`[data-tree-field="${key}"]`);
     const click = async kind => { await action(kind).click(); await page.waitForFunction(() => !document.querySelector('dialog[aria-busy=true]')); };
+    const geometry = await dialog.evaluate(el => ({ width: el.getBoundingClientRect().width, titleHeight: el.querySelector('h2').getBoundingClientRect().height }));
+    assert.ok(geometry.width >= (width > 700 ? 900 : 340), `ENS editor is too narrow at viewport ${width}: ${geometry.width}`);
+    assert.ok(geometry.titleHeight <= 56, `ENS heading wraps beyond two lines: ${geometry.titleHeight}`);
     assert.match(await dialog.locator('[data-tree-names]').innerText(), /other.alice.eth/);
     await click('wallet');
     assert.match(await dialog.locator('.tree-owner').innerText(), /can edit records/);
