@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T23:06:00.128Z",
+  "updatedAt": "2026-12-13T23:54:29.376Z",
   "creators": [
     {
       "record": {
@@ -147,9 +147,9 @@
         "version": 2,
         "consent": true,
         "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
-        "revision": 5,
-        "previousCid": "bafkreidg4mvcyqxrqkolbgidtu5fsofige2otttdbkdupj2fxgzcv5phn4",
-        "updatedAt": "2026-12-12T23:05:36.006Z",
+        "revision": 6,
+        "previousCid": "bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa",
+        "updatedAt": "2026-12-13T23:53:54.848Z",
         "name": "Withinthevacuum",
         "bio": "Contemplation of Nature · Science · Art · Music",
         "website": "https://www.withinthevacuum.com/",
@@ -165,7 +165,10 @@
             "status": "active",
             "archiveId": "",
             "wallet": "",
-            "related": []
+            "related": [],
+            "repositories": [
+              "https://github.com/withinthevacuum/w8w-mandala-algorithm"
+            ]
           }
         ],
         "funds": [],
@@ -192,13 +195,21 @@
         ],
         "rabbitHole": true
       },
-      "cid": "bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x405bb3cdf23833bb27bad6629b7cd4f01688235f\",\"revision\":5,\"previousCid\":\"bafkreidg4mvcyqxrqkolbgidtu5fsofige2otttdbkdupj2fxgzcv5phn4\",\"updatedAt\":\"2026-12-12T23:05:36.006Z\",\"name\":\"Withinthevacuum\",\"bio\":\"Contemplation of Nature · Science · Art · Music\",\"website\":\"https://www.withinthevacuum.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi\",\"location\":null,\"projects\":[{\"key\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"name\":\"W8W Mandala Algorithm\",\"description\":\"The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\\n\\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\\n\\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\\n\\nOne origin. Infinite expressions. Everything connected.\",\"website\":\"https://www.withinthevacuum.com/\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e\",\"date\":\"2026-12-11\",\"projectKey\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc\",\"date\":\"2026-12-12\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
-      "signature": "0xa6ff62377989bb71d1655958c02b6df4c3fb8e0d190ef947202ea8d8b585a95f435564fd1aa46bc8bd5bc6e04c6858a022b6f38991c2218b4723cf40aa656f941b",
-      "publishedAt": "2026-12-12T23:06:00.128Z"
+      "cid": "bafkreihzatmofqr2y7wwew47sfu6tyw4bomy32r32rcb2hhehou2vmbbhy",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x405bb3cdf23833bb27bad6629b7cd4f01688235f\",\"revision\":6,\"previousCid\":\"bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa\",\"updatedAt\":\"2026-12-13T23:53:54.848Z\",\"name\":\"Withinthevacuum\",\"bio\":\"Contemplation of Nature · Science · Art · Music\",\"website\":\"https://www.withinthevacuum.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi\",\"location\":null,\"projects\":[{\"key\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"name\":\"W8W Mandala Algorithm\",\"description\":\"The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\\n\\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\\n\\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\\n\\nOne origin. Infinite expressions. Everything connected.\",\"website\":\"https://www.withinthevacuum.com/\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/withinthevacuum/w8w-mandala-algorithm\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e\",\"date\":\"2026-12-11\",\"projectKey\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc\",\"date\":\"2026-12-12\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0xc18608f26820b5c04bed58a8dde47d40b291a96cde5afa428fcff57be4eaecf27e3e031f607a362c014d9331fb7c2620e8c35dd236ccff82aee1a2aa5f0b88051b",
+      "publishedAt": "2026-12-13T23:54:29.376Z"
     }
   ],
   "publications": [
+    {
+      "id": "dd064df0e31533ad727a",
+      "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+      "status": "published",
+      "cid": "bafkreihzatmofqr2y7wwew47sfu6tyw4bomy32r32rcb2hhehou2vmbbhy",
+      "revision": 6,
+      "updatedAt": "2026-12-13T23:54:29.835Z"
+    },
     {
       "id": "7abc44697b4fd3cf5312",
       "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
