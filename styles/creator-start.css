@@ -121,8 +121,9 @@
 .ens-home a, .ens-home a:visited { color:#f0d79c; font-weight:600; text-decoration:none; border-bottom:1px dotted currentColor; }
 .ens-home a:hover, .ens-home a:focus-visible { color:#fff3cf; border-bottom-style:solid; }
 .ens-home-breathe { vertical-align:-2px; margin:0 1px; }
-.ens-project-tree { width:min(1040px, calc(100vw - 26px)); }
+dialog.ens-project-tree { width:min(1040px, calc(100vw - 26px)); max-width:calc(100vw - 26px); }
 .ens-project-tree .ens-home-head { flex-wrap:wrap; padding-left:0; }
+.ens-project-tree .ens-home-head h2 { flex:1 1 240px; overflow-wrap:normal; }
 .tree-roadmap { display:flex; flex-wrap:wrap; gap:12px 32px; padding-left:24px; color:#f0d79c; }
 .ens-project-tree [data-tree-plan] { overflow-wrap:anywhere; }
 .tree-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
