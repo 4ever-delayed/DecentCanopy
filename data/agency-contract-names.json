@@ -16,7 +16,6 @@
     "watch-party-escrow.decentbusking": "0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e",
     "requests-v05.djuke": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
     "sponsored-playlist.djuke": "0x093d2dbccba612d2b2ad9b620ca4d0a03d98fe11",
-    "longform-checkout.djuke": "0xa4c397a308c52f8746e4ee8ad4626dea8c4fb48e",
     "longform-escrow.djuke": "0x3465fd98c2572febdc0c4eaf9ad0f9878349a2d1",
     "campaigns.dvert": "0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f",
     "paid-queue.dvert": "0x3a771295af7f15b68c53251683916b65440ed8d3",
@@ -42,6 +41,7 @@
     "subscriptions.decentsubscriptions": "0x71b6d4e7d6f71a50d7c1638058a13c5655dcaeae"
   },
   "legacy": {
+    "legacy-longform-checkout.djuke": "0xa4c397a308c52f8746e4ee8ad4626dea8c4fb48e",
     "legacy-requests-v01.djuke": "0x153ef59a57c9a88cbb7822252b5d9d0b11e48f0e",
     "legacy-requests-v02.djuke": "0x333aa353d6fc70ae79cf91ce090645cd740fef59",
     "legacy-requests-v03.djuke": "0x5d07489163febcdb39c9f579ccc36dff5a067ff9",
