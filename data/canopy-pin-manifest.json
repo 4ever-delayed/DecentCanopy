@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-13T01:03:30.089Z",
+  "generatedAt": "2026-12-13T06:53:16.222Z",
   "entryCount": 205,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-13T01:03:19.405Z",
+      "attemptedAt": "2026-12-13T06:53:06.019Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-13T01:03:19.405Z",
+      "attemptedAt": "2026-12-13T06:53:06.019Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-13T01:03:19.405Z"
+      "attemptedAt": "2026-12-13T06:53:06.019Z"
     }
   },
   "apps": {
@@ -3818,24 +3818,6 @@
       ]
     },
     {
-      "cid": "bafybeibmhckopjfhtfz5wrxrm5n374e2x677gri44qsytm6ysncuvx6szu",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeibxcfbzj2y3t5gdcjim3v6wzj4ylypn74wmynpjgtuqknjb4k3odm",
       "kinds": [
         "ens-avatar",
@@ -4609,6 +4591,24 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeihsp2qfqfmynsvrywautdvr3raogjz5wxk3s32hckgpkvaqmus6he",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
