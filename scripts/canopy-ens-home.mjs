@@ -5,6 +5,7 @@ import { walletHtml } from './wallet-display.mjs';
 import { SUPPORTER_LIST, SUPPORTER_EDITIONS, SUPPORTER_KEYS, listNote, supporterRecords } from './supporter-ens-lists.mjs';
 
 const BASE_HEX = '0x2105';
+const AGENCY_ROOT = 'decentagency.eth';
 const ZERO = /^0x0{40}$/i;
 const NAME = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+eth$/;
 const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
@@ -191,10 +192,10 @@ export async function ensRootChoices(wallet, names, { ethers, provider = ensGift
   const primary = await provider.lookupAddress(wallet).catch(() => '');
   // A project at seeds.jolly.eth also suggests jolly.eth as a root.
   const withParents = name => name.split('.').slice(0, -1).map((_, i, labels) => labels.slice(i).join('.') + '.eth');
-  const candidates = [...new Set([...names, primary].map(lower).filter(validEnsName).flatMap(withParents))];
+  const candidates = [...new Set([...names, primary, AGENCY_ROOT].map(lower).filter(validEnsName).flatMap(withParents))];
   const checks = await Promise.all(candidates.map(name => ensNameControl(name, wallet, { ethers, provider }).catch(() => null)));
-  // Default to the wallet's primary name, then the shortest root (jolly.eth before seeds.jolly.eth).
-  const rank = check => [check.name === lower(primary) ? 0 : 1, check.name.split('.').length];
+  // Agency projects default to the Agency root only for its owner; personal choices keep their order.
+  const rank = check => [check.name === AGENCY_ROOT ? -1 : check.name === lower(primary) ? 0 : 1, check.name.split('.').length];
   return checks.filter(check => check?.controls)
     .sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
 }
@@ -217,7 +218,7 @@ const ensLink = name => `<a href="https://app.ens.domains/${encodeURIComponent(n
 const short = value => value.length > 60 ? `${value.slice(0, 57)}…` : value;
 
 // entries: [{ key, kind: 'creator'|'project', title, ens, fields }] (fields feed desiredEnsRecords). focusKey opens one project; onLinked(key, name) saves the new name to Canopy.
-export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLinked = () => {}, offer = false, agencyLists = false }) {
+export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLinked = () => {}, offer = false, agencyLists = false, agencyTree = false, agencyProject = false }) {
   const doc = win.document, ethers = win.ethers;
   wallet = lower(wallet);
   if (!ethers || !wallet) return Promise.resolve(null);
@@ -235,9 +236,11 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         <p>💾 Edit your project any time: changes wait here until you save them all with one transaction.</p>
         <p>👥 Supporter lists add the wallets (and ENS names) that hold or once held your project’s editions, and which editions exist. They only ever grow: nothing already on your name is removed.</p>
         <p><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ ENS dashboard ↗</a></p></div>
+      ${agencyTree ? '<button type="button" class="toolbar-btn" data-open-tree>⬡ Review Agency projects &amp; contracts</button>' : ''}
       <div data-ens-body><p class="ens-home-wait">🔎 Reading your ENS names…</p></div>
       <p class="ens-home-status" data-ens-status role="status" aria-live="polite"></p></div>`;
     const $ = selector => dialog.querySelector(selector);
+    $('[data-open-tree]')?.addEventListener('click',()=>openAgencyTree(win));
     const say = text => { $('[data-ens-status]').textContent = text; };
     let signer = null, busy = false, linked = null;
     const signerFor = async () => (signer ||= await mainnetSigner(win, wallet));
@@ -265,7 +268,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
     function subnameView(entry, roots) {
       $('[data-ens-title]').textContent = `Give ${entry.title} an ENS home`;
       $('[data-ens-body]').innerHTML = `<form class="ens-home-name" data-ens-subname>
-        <div class="ens-home-input"><input data-ens-label maxlength="63" autocomplete="off" spellcheck="false" aria-label="Subname" value="${escapeHtml(subnameLabel(entry.title))}">
+        <div class="ens-home-input"><input data-ens-label maxlength="63" autocomplete="off" spellcheck="false" aria-label="Subname" value="${agencyProject?'':escapeHtml(subnameLabel(entry.title))}">
           <span>.</span>${roots.length > 1 ? `<select data-ens-root aria-label="Your ENS name">${roots.map(r => `<option>${escapeHtml(r.name)}</option>`).join('')}</select>`
             : `<strong data-ens-root-name>${escapeHtml(roots[0].name)}</strong>`}</div>
         <p class="ens-home-preview" data-ens-preview></p>
@@ -282,6 +285,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         if (!parent.controls) throw new Error(`This wallet no longer manages ${parent.name}`);
         const child = await ensNameControl(name, wallet, { ethers });
         if (child.owner && !child.controls) throw new Error(`${name} already belongs to someone else; try another`);
+        if (!child.owner && child.resolver) throw new Error(`${name} already has a resolver; review it in ENS Manager`);
         if (!child.owner) {
           say('🔁 Switch your wallet to Ethereum, then approve the transaction…');
           const hash = await send(await signerFor(), subnameTransaction(ethers, parent, label, wallet));
@@ -289,6 +293,10 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         } else say(`✅ ${name} is already yours`);
         linked = { key: entry.key, name };
         entry.ens = name;
+        if (agencyProject) {
+          $('[data-ens-body]').replaceChildren(); say(`✅ ${name} · link this name in the project's signed Canopy record.`);
+          return;
+        }
         await changesView([entry], { fresh: !child.owner });
       }); };
       input.focus();
@@ -375,8 +383,10 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
       if (agencyLists) entries = win.CanopyOfficeProjects.agencySupporterEntries(await win.DecentENS.loadPublication());
       const focus = focusKey ? entries.find(entry => entry.key === focusKey) : null;
       if (focus && !focus.ens) {
-        const roots = await ensRootChoices(wallet, entries.map(entry => entry.ens), { ethers });
+        const roots = agencyProject ? [await ensNameControl(AGENCY_ROOT,wallet,{ethers})].filter(parent=>parent.controls) :
+          await ensRootChoices(wallet, entries.map(entry => entry.ens), { ethers });
         if (!roots.length) {
+          if (agencyProject) { $('[data-ens-body]').textContent=`Connect the wallet that owns ${AGENCY_ROOT} to create a project name. The Canopy steward and ENS owner can be different wallets.`; return; }
           if (offer) { dialog.close(); return; }
           $('[data-ens-body]').innerHTML = `<p class="ens-home-note">🪪 Add your own .eth name to your creator profile to give projects subnames.</p>
             <p><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ Get a .eth name ↗</a></p>`;
@@ -467,10 +477,26 @@ export async function ensPendingCount(wallet, entries, { ethers, provider, lists
     const live = await readEnsRecords(control, { ethers, provider });
     return ensRecordChanges(await wantedRecords(entry, live, { ethers, lists }), live).length;
   }));
-  return counts.reduce((a, b) => a + b, 0);
+  return counts.reduce((a, b) => a + b, entries.filter(entry=>entry.kind==='project' && !entry.ens).length);
+}
+
+async function openAgencyTree(win) {
+  const dialog=win.document.createElement('dialog');
+  dialog.className='inviter-prompt ens-home'; dialog.setAttribute('aria-label','Agency ENS tree');
+  dialog.innerHTML='<div class="inviter-card"><section class="ens-home-tree">Reading Agency names…</section><button class="toolbar-btn" type="button" data-tree-close>Done</button></div>';
+  const root=dialog.querySelector('section');
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.oncancel=event=>{ if (root.querySelector('[aria-busy=true]')) event.preventDefault(); };
+  dialog.onclose=()=>dialog.remove();
+  win.document.body.append(dialog); dialog.showModal();
+  try { await (await import('./agency-contract-names.mjs')).mountAgencyTree(root); }
+  catch (error) { root.textContent=`Agency tree unavailable: ${error.message}`; }
 }
 
 if (typeof document !== 'undefined') {
+  // This limits notifications, never registration authority. Every write checks the live parent owner.
+  const agencyViewer = async wallet => wallet===window.CanopyPlanningOffice?.JOLLY ||
+    wallet===lower((await window.DecentENS.loadPublication()).owner);
   const entriesFor = (wallet, key) => {
     const all = window.DecentCreators?.ensEntries?.(wallet) || [];
     return key ? all.filter(entry => entry.key === key) : all;
@@ -479,19 +505,40 @@ if (typeof document !== 'undefined') {
     button.dataset.ensMounted = 'true';
     const wallet = button.dataset.ensHome;
     if (wallet !== lower(window.decentCanopyWallet?.address)) return;
-    ensPendingCount(wallet, entriesFor(wallet, button.dataset.ensProject), { ethers: window.ethers }).then(count => {
+    const key=button.dataset.ensProject;
+    const agency = async () => {
+      if (key || !await agencyViewer(wallet)) return {pending:0,unavailable:0};
+      const {agencyTree}=await import('./agency-contract-names.mjs');
+      return agencyTree();
+    };
+    const parts = new Map();
+    const paint = () => {
+      if (!button.isConnected || wallet!==lower(window.decentCanopyWallet?.address)) return;
+      const count=[...parts.values()].reduce((sum,part)=>sum+part.pending,0);
+      const partial=[...parts.values()].some(part=>part.unavailable), loading=parts.size<2;
       const dot = button.querySelector('[data-ens-pending]');
-      if (dot) { dot.hidden = !count; dot.textContent = count ? String(count) : ''; }
-      if (count) button.title = `${count} ENS update${count === 1 ? '' : 's'} ready to save`;
-    }, () => {});
+      if (dot) { dot.hidden = !count && !partial && !loading; dot.textContent = count ? `${count}${partial||loading?'+':''}` : partial?'?':loading?'…':''; }
+      button.title = `${count} ENS update${count === 1 ? '' : 's'} to review${partial?' · some checks unavailable':''}${loading?' · checking…':''}`;
+      button.setAttribute('aria-label',button.title);
+    };
+    paint();
+    [ensPendingCount(wallet, entriesFor(wallet,key), { ethers: window.ethers }).then(pending=>({pending})),agency()]
+      .forEach((read,i)=>read.then(value=>parts.set(i,value),error=>{
+        console.warn('[ENS home] Pending check unavailable.',error);
+        parts.set(i,{pending:0,unavailable:1});
+      }).then(paint));
   });
-  document.addEventListener('click', event => {
+  document.addEventListener('click', async event => {
     const button = event.target.closest('[data-ens-home]');
     if (!button || button.dataset.ensHome !== lower(window.decentCanopyWallet?.address)) return;
     const wallet = button.dataset.ensHome, key = button.dataset.ensProject || '';
-    openEnsHome({ wallet, entries: entriesFor(wallet), focusKey: key,
+    let agencyTree=false;
+    try { agencyTree=!key && await agencyViewer(wallet); }
+    catch (error) { console.warn('[ENS home] Agency identity unavailable.',error); }
+    if (wallet!==lower(window.decentCanopyWallet?.address)) return;
+    openEnsHome({ wallet, entries: entriesFor(wallet), focusKey: key, agencyTree,
       onLinked: (projectKey, name) => window.DecentCreators?.linkProjectEns?.(projectKey, name) })
-      .then(() => { button.removeAttribute('data-ens-mounted'); mount(button.parentElement); });
+      .then(() => { if (button.parentElement) {button.removeAttribute('data-ens-mounted'); mount(button.parentElement);} });
   });
   // ?ens-delegate=<wallet>&ens-names=a.eth,b.eth opens the owner's approval once their wallet is connected.
   let delegateAsked = false;
@@ -503,6 +550,7 @@ if (typeof document !== 'undefined') {
   };
   window.addEventListener('decentcanopy:ready', askDelegate);
   window.addEventListener('decentcanopy:wallet-change', askDelegate);
+  if (new URL(location.href).searchParams.get('ens-tree')==='agency') void openAgencyTree(window);
   if (new URL(location.href).searchParams.get('ens-supporters') === 'agency') {
     let opened = false;
     const review = () => {

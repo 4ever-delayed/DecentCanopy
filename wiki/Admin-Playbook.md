@@ -84,6 +84,8 @@ For an existing **Canopy referral**, select **Manage**. Its two prize rows say w
 
 **🪪 .eth name gifts (optional).** A new offer may tick **Also offer each #79 recipient a .eth name**, with a maximum price per name (default 0.01 ETH). This is locked once the offer is published, and the terms gain the gift sentence. Each #79 recipient then sees a card in their campaign. They can check a name (5+ characters, available, no premium, within the cap), pick it, or say **No thanks**. Declining is final. For a one-off gift on a published, paused or closed **referral** offer, use **Manage → 🪪 Gift a .eth name to**: choose a referrer (🔗) or newcomer (🌱), then either enter a name (it is approved at once) or leave it blank so they pick. There is no need to wait for the offer to end. Until the worker advertises `canopyEnsGift: canopy-ens-gift-v1`, the option is preview-only. Pinner offers do not take .eth gifts.
 
+**Finishing a referral round:** **Close offer** permanently stops new joins and claims, but an existing recipient can still pick their name and the steward can register it. **Do not archive** while a recipient is choosing: archived campaigns no longer accept name choices. A successor offer can run with a different referrer list and slot count; the gift stays with the original campaign.
+
 Under **Payroll → 🪪 .eth name gifts**:
 - **Approve · register** registers the name on **Ethereum mainnet** from the steward wallet. It takes two transactions about a minute apart (commit, then register, at the quoted price plus 10% headroom, capped; the excess is refunded). After each one, the wallet returns to Base to record the step. Keep about 0.004 ETH per name on mainnet in the steward wallet.
 - **↻ Ask for another** sends a pick back with a reason.
