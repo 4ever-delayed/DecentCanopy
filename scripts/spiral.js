@@ -253,7 +253,7 @@
       changed: id => {
         if (selectedNode?.id === id && detailsPanel.classList.contains('open')) {
           if (isProjectPanel(selectedNode)) window.CanopyProjectArt.mount(detailsContentEl, selectedNode);
-          else if (selectedNode.linkedIdentity || !['contract','repository'].includes(selectedNode.kind)) graphIdentity.mount(detailsContentEl, selectedNode);
+          else if (!['contract','repository'].includes(selectedNode.kind)) graphIdentity.mount(detailsContentEl, selectedNode);
         }
         scheduleRender();
       }
@@ -2643,13 +2643,13 @@
     }
     if (isCreatorMode && node.contract) {
       const ui = window.CanopyLedgerThreads, graph = {projects:allProjects,associations:allAssociations};
-      detailsContentEl.innerHTML = `<article class="weave-panel"><header>${ui.glyph()}<h2 class="details-title">${escHtml(node.name)}</h2></header>
+      detailsContentEl.innerHTML = `<article class="weave-panel">${ui.passport(node,graph)}
         <div class="details-links"><a href="https://basescan.org/address/${escAttr(node.contract.address)}" target="_blank" rel="noopener noreferrer">View address on BaseScan ↗</a></div>
         <h3>Linked projects</h3>${ui.section(node,graph)}
         <h3>Repositories documenting this contract</h3>${ui.section(node,graph,'repo-contract')}
         <h3>Creator receipts</h3><div data-ledger-receipts>${ui.receipts(node,graph)}</div>
         <small>A project link is not control of this contract. Router permissions are not GitHub access.</small></article>`;
-      if (node.linkedIdentity) graphIdentity?.mount(detailsContentEl,node);
+      window.CanopyProjectArt.mount(detailsContentEl,node);
       detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden','false'); return;
     }
     if (node.kind === 'repository' && node.github && !node.agencyDetails) {

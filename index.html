@@ -28,7 +28,7 @@
     <title>DecentCanopy | Fractal Project Constellation</title>
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
-    <link rel="stylesheet" href="styles/spiral.css?v=20261212-edition-share" />
+    <link rel="stylesheet" href="styles/spiral.css?v=contract-passports-1" />
     <link rel="stylesheet" href="styles/decent-head.css?v=20261212-radio-avatar" />
     <link rel="stylesheet" href="styles/payroll.css?v=20261203-campaign-payroll" />
     <link rel="stylesheet" href="styles/participation.css" />
@@ -670,6 +670,12 @@
             <p id="ledger-thread-status" role="status">Checking the public receipt reader…</p>
             <button id="ledger-thread-check" class="toolbar-btn" type="button">Check receipts</button>
             <button id="ledger-thread-replay" class="toolbar-btn" type="button" disabled>Replay checked history</button>
+            <details id="agency-contract-names"><summary>Agency contract names</summary>
+              <label>Proposed ENS subname <select aria-label="Proposed ENS subname"></select></label>
+              <output aria-live="polite"></output>
+              <button type="button" class="toolbar-btn" disabled>Check name on ENS</button>
+              <a class="toolbar-btn" target="_blank" rel="noopener noreferrer">Open parent in ENS Manager ↗</a>
+            </details>
           </section>
           <section id="repository-activity-controls" class="repository-activity-controls" hidden aria-label="Public repository activity">
             <h3>Build activity · last 7 days</h3>
@@ -1230,8 +1236,9 @@
     <script src="scripts/canopy-globe.js"></script>
     <script src="scripts/creator-records.js?v=20261211-creator-banner"></script>
     <script src="scripts/base-inventory.js"></script>
-    <script src="scripts/ledger-weave.js?v=20261211-agency-ledgers"></script>
-    <script src="scripts/ledger-thread-ui.js?v=20261211-agency-ledgers"></script>
+    <script src="scripts/ledger-weave.js?v=contract-passports-1"></script>
+    <script src="scripts/ledger-thread-ui.js?v=contract-passports-1"></script>
+    <script type="module" src="scripts/agency-contract-names.mjs?v=contract-passports-1"></script>
     <script src="scripts/github-repositories.js"></script>
     <script src="scripts/github-connection.js"></script>
     <script src="scripts/creator-images.js"></script>
@@ -1259,7 +1266,7 @@
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261212-agency-supporters"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js?v=20261212-edition-share"></script>
+    <script src="scripts/spiral.js?v=contract-passports-1"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>

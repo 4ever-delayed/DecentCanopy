@@ -8,6 +8,8 @@
   const signer = '0x807061df657a7697c04045da7d16d941861caabc';
   const BUSKING = R.projectId(signer,'cd695985-650e-472e-8f3b-64cbb9a7f682'), CANOPY = R.projectId(signer,'0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6');
   const busSource = 'https://github.com/TheJollyLaMa/DecentBusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/';
+  const watchParty = '0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e';
+  const watchPartyBus = 'https://github.com/TheJollyLaMa/DecentBusking/blob/5b9e77b3fc04e5b91bfec65c3adea98672b42815/';
   const campaignFunds = 'https://github.com/TheJollyLaMa/DecentBusking/blob/cea0e04bf2f155172907139b771111697e8c2dd5/js/settlement-funds.mjs';
   const sources = {
     bus: busSource + 'js/creator-earnings.mjs', canopy: 'https://github.com/TheJollyLaMa/DecentCanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/payroll-assets.json',
@@ -78,6 +80,12 @@
     }
     for (const n of graph.projects.filter(n => n.kind === 'project')) {
       const p = n.officeProject;
+      if (p?.id === 'decent-busking' || p?.id === 'dmtv') {
+        const radio = p.id === 'decent-busking';
+        contract(n,watchParty,radio ? 'Watch-party booking escrow' : 'Watch-party scheduler in the Busking DMTv player',
+          provenance('deployment',radio ? 'Busking worker configuration' : 'DMTv scheduler uses the configured escrow',
+            watchPartyBus + (radio ? 'discord-bot/.env.example#L112' : 'js/dmtv.mjs#L311')), 'Watch-party escrow');
+      }
       const row = cards.get(p?.id);
       if (row && (p.repoURL || '') === (row.repo ? `https://github.com/${row.repo}` : '')) {
         catalogNodes.set(p.id,n);

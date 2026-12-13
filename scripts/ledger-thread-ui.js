@@ -20,7 +20,20 @@
     return {edges,fresh};
   }
   const e = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const nav = (n,label) => `<button type="button" class="related-entity" data-related-node="${e(n.id)}">${e(label || n.name)}</button>`;
+  const contractLabel = n => n.contract?.chainId === 8453 ?
+    `<agency-contract-label address="${e(n.contract.address)}">${e(n.name)}</agency-contract-label>` : e(n.name);
+  const nav = (n,label) => `<button type="button" class="related-entity" data-related-node="${e(n.id)}">${label ? e(label) : contractLabel(n)}</button>`;
+  function passport(node,graph) {
+    const ids = new Set(graph.associations.filter(a=>a.type==='contract-link' && a.target===node.id).map(a=>a.source));
+    const projects = graph.projects.filter(n=>n.kind==='project' && ids.has(n.id));
+    return `<header class="contract-passport"><img class="contract-banner" data-contract-banner hidden alt="">
+      <div class="contract-heading"><span class="contract-mark" aria-hidden="true">⬡<img data-contract-avatar hidden alt=""></span><div>
+      <small>Base · smart contract</small><h2 class="details-title">${contractLabel(node)}</h2></div></div>
+      <small data-contract-caption>Contract artwork not verified · network pattern</small>
+      ${projects.length ? `<nav class="contract-projects" aria-label="Connected projects">${projects.map(p=>
+        `<button type="button" data-related-node="${e(p.id)}" aria-label="Open connected project: ${e(p.name)}"><span>
+        <img hidden alt="" data-project-avatar data-art-for="${e(p.id)}"></span>${e(p.name)}</button>`).join('')}</nav>` : ''}</header>`;
+  }
   const link = (url,label) => /^https:\/\//.test(url) ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : '';
   const glyph = () => '<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/Ens_Eth_Breathe-still.png"><img src="assets/Ens_Eth_Breathe.gif" alt="" width="36" height="36"></picture>';
   function mergeEdges(archived,live) {
@@ -47,7 +60,7 @@
     archiveNote=`Published project receipts checked through ${snapshot.checkedAt.slice(0,10)} UTC (limited history${snapshot.remaining?', additional hints pending':''}).`;
   }
   const currentEdges=()=>mergeEdges(archived,edges);
-  const api = { observe, glyph, start, section, sources, receipts, updateReceipts, marks, pulses: playing, snapshot:() => latest ? structuredClone(latest) : null,
+  const api = { observe, glyph, start, section, sources, receipts, passport, updateReceipts, marks, pulses: playing, snapshot:() => latest ? structuredClone(latest) : null,
     installHistory, mergeEdges, historical:()=>archived, historyNote:()=>archiveNote, edges:currentEdges, notice:coverage, revision:() => revision, refresh:() => refresh?.(),
     expiresAt:() => latest ? Math.min(Date.parse(latest.checkedAt)+FRESH, latest.coverage.blockTime*1000+240000) : 0 };
   const canMove = () => !document.hidden && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,7 +157,7 @@
     return `<small class="weave-status" role="status">${e(coverage())}${rows.length>24?` Showing the newest 24 of ${rows.length} receipts.`:''}</small>`+(rows.length?`<ul class="weave-receipts">${rows.slice(0,24).map(row=>{
       const asset=W.assets[row.asset], amount=asset ? `${root.ethers.formatUnits(row.amount,asset[1])} ${asset[0]}` : '';
       const route=[byId.get(row.projectId),byId.get(W.cid(row.address)),byId.get(`decent-creator:${row.wallet}`)].filter(Boolean);
-      return `<li><strong>${e(row.label)}${amount?' · '+e(amount):''}</strong><span>${route.map(n=>n.id===node.id?e(n.name):nav(n)).join(' → ')}</span>
+      return `<li><strong>${e(row.label)}${amount?' · '+e(amount):''}</strong><span>${route.map(n=>n.id===node.id?contractLabel(n):nav(n)).join(' → ')}</span>
         <small>${link(row.url,`Base receipt · log ${row.logIndex}`)} · ${link(row.source,'How identified')}</small></li>`;
     }).join('')}</ul>`:'');
   }

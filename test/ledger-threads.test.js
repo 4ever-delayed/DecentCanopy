@@ -78,6 +78,16 @@ test('only an unambiguous linked contract gets a project or creator ENS identity
   assert.equal(project(attach(r,'second')).linkedIdentity.ens,'artist.eth');
   assert.equal(project(attach(attach(r,'music'),'second')).linkedIdentity,undefined);
 });
+test('watch-party passport links the player and radio, without turning a project link into a payment',()=>{
+  const projects=['dmtv','decent-busking','unrelated'].map(id=>({id:`office-project:${id}`,name:id,kind:'project',officeProject:{id}}));
+  const g=W.project({projects,associations:[]});
+  const active=require('../data/agency-contract-names.json').current['watch-party-escrow.decentbusking'];
+  const node=g.projects.find(n=>n.id===W.cid(active)), html=UI.passport(node,g);
+  assert.equal(node.contract.reader,false);
+  assert.deepEqual(g.associations.filter(a=>a.target===node.id).map(a=>a.type),['contract-link','contract-link']);
+  assert.match(html,/data-art-for="office-project:dmtv"/); assert.match(html,/data-art-for="office-project:decent-busking"/);
+  assert.doesNotMatch(html,/office-project:unrelated/);
+});
 
 test('log scans use bounded larger chunks and subdivide provider range-limit errors',async () => {
   const {wallet,watch}=await account(), {rpc,now,pay}=fixture();
