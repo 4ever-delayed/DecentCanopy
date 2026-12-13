@@ -1,5 +1,6 @@
 import { catalogRequests, contractRequest, directoryRequest, editionRequests, indexedChildren, indexerEndpoint, prepareTreeStep, readTreeName,
-  releaseTreeLink, scopedProjects, verifiedEdition, withinProject } from './ens-project-tree.mjs';
+  releaseTreeLink, scopedProjects, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261213-project-art';
+import { PROJECT_ART_RECORD, readProjectArt, projectArtUri } from './vendor/busking/project-art.mjs';
 import { validEnsName } from './canopy-ens-home.mjs';
 import { ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { DIRECTORY_KEY, DIRECTORY_ROOT, REVIEWED_DIRECTORY, validateDirectory } from './agency-ens-directory.mjs';
@@ -36,7 +37,7 @@ export async function projectTreeEntries(win, { wallet, entries, focusKey = '', 
   return projects;
 }
 
-export async function openProjectEnsTree({ win = window, wallet = '', entries = [], focusKey = '', agencyTree = false, edition, version = '', link } = {}) {
+export async function openProjectEnsTree({ win = window, wallet = '', entries = [], focusKey = '', agencyTree = false, edition, version = '', link, assets = '' } = {}) {
   const doc = win.document, eth = win.ethers;
   if (!eth) throw Error('Wait for the wallet tools to finish loading.');
   if (link) {
@@ -44,7 +45,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     if (!release) throw Error('Not an ENS project-tree link.');
     entries = [{ key: release.name, kind: 'project', ens: release.name, title: release.name,
       fields: {}, repositories: release.repo ? [`https://github.com/${release.repo}`] : [] }];
-    focusKey = release.name; edition = release.edition; version = release.version;
+    focusKey = release.name; edition = release.edition; version = release.version; assets = release.assets || '';
   }
   const dialog = doc.createElement('dialog');
   dialog.className = 'inviter-prompt ens-home ens-project-tree';
@@ -145,6 +146,10 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
         ${field('com.github', 'Source · owner/repository', records['com.github'] || proposed.repository || repo)}
         ${field('description', 'Short description', records.description || proposed.description || fields.description || '', 'maxlength="1200"')}
       </details>
+      <label>Project art &amp; style manifest · immutable IPFS URI<input data-tree-field="${PROJECT_ART_RECORD}"
+        value="${esc(assets || records[PROJECT_ART_RECORD] || '')}" placeholder="ipfs://..." maxlength="2048"></label>
+      <small>Created in DVert Studio from your ENS art or selected project folder. Each version review includes this pointer; old version children keep their previous pointers. Artwork credits are not a copyright license.</small>
+      ${root ? button('art-record', 'Review project art record') : ''}
       <div class="participation-actions">${button('find', 'Find child by name')}${button('review', 'Review contract changes')}</div>
       </form>
       ${root ? `<section class="tree-release"><h3>Supporter release</h3>
@@ -157,9 +162,14 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     say(current.owner ? 'Live ownership and records read. No transaction requested.' : 'Proposed name only. Review before registering.');
   }
   function formRecords() {
-    return Object.fromEntries(['display', 'description', 'avatar', 'header', 'url', 'com.github'].map(key => [key, input(key)]).filter(([, value]) => value));
+    return Object.fromEntries(['display', 'description', 'avatar', 'header', 'url', 'com.github', PROJECT_ART_RECORD].map(key => [key, input(key)]).filter(([, value]) => value));
   }
   async function verifyPlan(readProvider) {
+    for (const uri of new Set(requests.map(row => row.records[PROJECT_ART_RECORD]).filter(Boolean))) {
+      const manifest = await readProjectArt(uri, win.fetch.bind(win));
+      if (manifest.project.ens && manifest.project.ens !== selected.project) throw Error('This art library belongs to a different ENS project.');
+      if (!manifest.assets.length || manifest.assets.some(asset => !asset.name)) throw Error('Publish a nonempty art library with every artwork contributor named first.');
+    }
     if (requests.some(row => row.edition)) {
       if (!requests.every(row => !row.edition || lower(row.edition.collection) === lower(edition?.collection) &&
         String(row.edition.tokenId) === String(edition?.tokenId))) throw Error('Saved edition proof does not match the requested edition.');
@@ -319,7 +329,12 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       addNode(selected.p, selected.project, name); rememberName(selected.project, name);
       await select(nodes.get(`${selected.project}:${eth.namehash(name)}`)); return;
     }
-    if (kind === 'edition') {
+    if (kind === 'art-record') {
+      if (selected.name !== selected.project) throw Error('Select the project root to update its art library.');
+      const uri = projectArtUri(input(PROJECT_ART_RECORD), { ipfsOnly: true });
+      requests = [{ project: selected.project, name: selected.project, records: { [PROJECT_ART_RECORD]: uri } }];
+      edition = undefined;
+    } else if (kind === 'edition') {
       edition = await verifiedEdition(eth, { collection: input('collection'), tokenId: input('token'), mintHash: lower(input('mint')),
         ...(edition?.metadataURI ? { metadataURI: edition.metadataURI } : {}), confirmations: edition?.confirmations || 1 });
       version = input('version');

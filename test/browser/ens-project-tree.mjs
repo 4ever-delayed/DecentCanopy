@@ -4,7 +4,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const root = new URL('../../', import.meta.url), origin = 'https://canopy.test';
 const owner = '0x' + '1'.repeat(40), nft = '0x' + '3'.repeat(40);
 const project = 'garden.alice.eth', mint = '0x' + 'a'.repeat(64);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 844 } }), errors = [];
@@ -83,6 +83,10 @@ try {
       } };
       const original = window.fetch;
       window.fetch = async (url, options) => {
+        if (String(url).endsWith('/ipfs/baf' + 'b'.repeat(55))) return Response.json({
+          format: 'decent-project-art', version: 1, project: { ens: project }, release: 'v0.2.0', style: 'Gold logos, green forest.',
+          assets: [{ uri: uri + '/logo.png', name: 'Artist', label: 'Logo' }],
+        });
         if (String(url).startsWith('https://gateway.pinata.cloud/ipfs/'))
           return original('/data/agency-ens-directory.json');
         if (String(url).startsWith('https://index.example/')) {
@@ -145,10 +149,16 @@ try {
     await click('resume'); await click('send');
     assert.match(await dialog.locator('[data-tree-status]').innerText(), /No transaction needed/);
     assert.equal(await dialog.locator('[data-tree-pending]').innerText(), '');
-    for (let step = 0; step < 3; step++) { await click('edition'); await click('send'); }
+    for (let step = 0; step < 3; step++) {
+      await field('eth.decentagency.assets').fill('ipfs://baf' + 'b'.repeat(55));
+      await click('edition'); await click('send');
+    }
     await click('edition');
     assert.match(await dialog.locator('[data-tree-status]').innerText(), /No transaction needed/);
     assert.equal(await page.evaluate(() => fixture.txs.length), 5);
+    assert.deepEqual(await page.evaluate(project => [project, `supporter.${project}`, `v0-2-0.supporter.${project}`]
+      .map(name => fixture.states.get(ethers.namehash(name)).records['eth.decentagency.assets']), project),
+      Array(3).fill('ipfs://baf' + 'b'.repeat(55)));
     assert.match(await dialog.locator('[data-tree-names]').innerText(), /v0-2-0.supporter.garden.alice.eth/);
     await click('children');
     await field('indexer').fill('https://index.example/private-test-key'); await click('indexer'); await click('children');
