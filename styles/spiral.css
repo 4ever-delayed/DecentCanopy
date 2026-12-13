@@ -25,6 +25,20 @@
 .weave-evidence > summary { color:var(--weave-link,#71e6d0); font-size:.85rem; cursor:pointer; }
 .weave-panel header { display:flex; align-items:center; gap:.7rem; }
 .weave-panel picture img { border-radius:50%; }
+.weave-panel .contract-passport { position:relative; isolation:isolate; display:grid; overflow:hidden; padding:1rem; gap:.7rem; border-radius:.9rem; color:#f1fff8; background:repeating-linear-gradient(60deg,transparent 0 19px,#85cfac12 20px 21px),#11352e; }
+.contract-passport .contract-banner { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; }
+.contract-passport::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg,#08251ff0,#102a24b0); }
+.contract-heading,.contract-projects,.contract-projects button { display:flex; align-items:center; gap:.5rem; min-width:0; }
+.contract-heading .details-title { color:#f1fff8; font-size:1.2rem; }
+.contract-mark { position:relative; flex:none; display:grid; place-items:center; width:2.8rem; height:2.8rem; background:#bddfc7; color:#123626; font-size:2rem; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.contract-mark img,.contract-projects img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.contract-projects { flex-wrap:wrap; }
+.contract-projects button { border:1px solid #91ba9f; border-radius:2rem; color:#effff4; background:#143a2f; padding:.15rem .6rem .15rem .15rem; cursor:pointer; }
+.contract-projects button:focus-visible { outline:2px solid #ffe4a0; }
+.contract-projects button span { position:relative; display:grid; place-items:center; width:1.8rem; height:1.8rem; overflow:hidden; border-radius:50%; }
+agency-contract-label,#agency-contract-names output { overflow-wrap:anywhere; }
+#agency-contract-names :is(label,output) { display:block; margin-block:.5rem; }
+#agency-contract-names select { max-width:100%; }
 
 :root {
   --bg: #0f172a;

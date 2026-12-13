@@ -419,6 +419,24 @@ Canopy already pins successful Pages deployments and performs a scheduled daily 
 
 No resolver delegation, contract deployment, private-key storage, IPNS pointer change, or ENS transaction is performed by these controls.
 
+### Recognizable Base contracts
+
+Open **Map key → Contract threads · Base → Agency contract names**. The [catalog](../data/agency-contract-names.json)
+contains candidates, not 49 completed registrations. **Check name on ENS** checks Ethereum mainnet name control, the
+Base address record (coin type 2147492101), and contract code on Base. Creation and setting the Base record are separate,
+owner-reviewed mainnet wallet actions. The project steward retains the name. The tool will not replace a conflicting
+address. It does not set a reverse name or control what BaseScan displays.
+
+Contract panels show a hexagon and the linked projects' portraits. A verified contract subname can supply its **own**
+avatar and banner. A missing banner leaves the contract pattern in place; project portraits identify connections,
+not owners, verified transfers, or a substitute contract identity. Ledger links and receipt routes keep the
+existing description unless the Base record matches.
+
+The [watch-party escrow panel](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=evm-contract%3A8453%3A0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e&focus=1&details=1)
+connects the Busking DMTv scheduler and DecentBusking to their shared escrow. Its [ENS record](https://etherscan.io/tx/0x0e0add3dadb40cc55e71284e9174ed05711e3a69115aca38ae59fe0cd684958c)
+points to the [replacement](https://basescan.org/address/0xB3dcFF996EB00E0b59b05D9748e75A7B6CD4B90e#code).
+The [old escrow](https://basescan.org/address/0x0B8D553157cCe9cCc596f9433d72Eb09C23F092A) is historical only and excluded from registration.
+
 References: [ENS decentralized websites](https://docs.ens.domains/dweb/intro), [resolver writes](https://docs.ens.domains/resolvers/writing), [Public Resolver](https://docs.ens.domains/resolvers/public), and [community Alchemix/Gelato renewal example](https://github.com/The-Wary-One/self-repaying-ens).
 
 ## Rabbit Hole meeting rooms
