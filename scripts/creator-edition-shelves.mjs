@@ -9,6 +9,7 @@ import { editionStory } from './edition-story.mjs';
 import { officialEmblem, openProjectCheckout, projectBuyerSupported, purchasedEditionIds } from './creator-sale-checkout.mjs';
 import { openEmblemOffer } from './canopy-emblem-checkout.mjs';
 import { shareEdition } from './edition-share.mjs';
+import { economicsButton } from './supporter-economics.mjs';
 
 const lower = value => typeof value === 'string' ? value.toLowerCase() : '';
 const ipfs = uri => typeof uri === 'string' ? uri.replace(/^https:\/\/(?:ipfs\.io|gateway\.pinata\.cloud)\/ipfs\//, 'ipfs://') : '';
@@ -166,7 +167,10 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     actions.append(nav); trade.append(offers, holderControls(edition.tokenId, edition.issuer), note);
     let art = artwork(name, fronts, isHeld ? [] : backs);
     const frame = element('div','','shelf-art-frame');
-    frame.append(art,shareEdition({collection:edition.collection,tokenId:edition.tokenId})); tile.append(frame, trade, title, version);
+    frame.append(art,shareEdition({collection:edition.collection,tokenId:edition.tokenId}),economicsButton(edition, () => {
+      const result = states.get(edition.issuer)?.result;
+      return fresh(result) ? result.rows.find(row => matchesEdition(row,edition)) : null;
+    })); tile.append(frame, trade, title, version);
     ownedBadge(art, edition.collection, edition.tokenId);
     if (isHeld && !fronts.some(Boolean) && edition.metadataURI) {
       void listingPictures(edition, token, model, mirrorFor).then(pics => {
