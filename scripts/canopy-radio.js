@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   // Immutable product commit; relative imports share this exact pin.
-  const WIDGET_URL = 'https://cdn.jsdelivr.net/gh/A-Decent-Agency/DBuskRadio@1fe9ed0c2afc61552328fdda10d0f199bc3eaee9/widget.js';
+  const WIDGET_URL = 'https://cdn.jsdelivr.net/gh/A-Decent-Agency/DBuskRadio@f6e024e0224b0e0abfde3aad97ec9bd6adfc931f/widget.js';
   const DBUSK_URL = 'https://thejollylama.github.io/DecentBusking/';
   const DBUSK_AVATAR = 'assets/ens-projects/decentbusking-avatar.webp';
 

@@ -61,14 +61,17 @@ immutable DecentHead workflow pins, validation and remaining steward gates.
 ### Standalone DBusk radio host
 
 The header mounts **DBusk.decentagency.eth** from
-[DBuskRadio PR #1](https://github.com/A-Decent-Agency/DBuskRadio/pull/1),
-pinned to merged product commit **`1fe9ed0c2afc61552328fdda10d0f199bc3eaee9`**
+[DBuskRadio](https://github.com/A-Decent-Agency/DBuskRadio),
+pinned to tested product commit **`f6e024e0224b0e0abfde3aad97ec9bd6adfc931f`**
 through `scripts/canopy-radio.js`. This is an immutable commit artifact,
 **not a tag or release**. The ES module closure is
-`widget.js → widget/radio-widget.js → js/radio-client.mjs`; all relative imports
-stay on the same CDN commit, not mutable main. The product's byte-identical
-runtime freeze is DecentBusking `2c80b287730f0dd6496520b89fd76debaa6e6b9b`,
-including the per-recording asynchronous playback handoff guard.
+`widget.js → widget/radio-widget.js → js/radio-client.mjs + js/radio-broadcast.mjs`;
+all relative imports stay on the same CDN commit, not mutable main. The product
+adapts DecentBusking `ec323e693b03f418b35463ec90252862cf55c29a` to use the same
+continuous HLS broadcast as the main radio, with complete songs and producer
+gong gaps. Normal-speed playback catches up only inside known gong padding.
+The original extraction is preserved separately by the product's provenance
+manifest. No second radio engine, wallet request or live-room seat is introduced.
 
 Canopy restores the origin/main compact shell: original header/toolbar offsets,
 colors, spacing, play/pause, 🎼 WQXR / 🎸 DecentBusking station-switch button,
