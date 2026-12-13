@@ -102,7 +102,7 @@ function transactionCard(s) {
   const client=s.client,m=client.manifest,j=client.session, step=client.nextStep(), terms=m.version===2?m:j.listTerms;
   let result='';
   if(j.completed.mint) result+=`<div class="mint-receipts">✦ #${esc(j.tokenId)} ${receipt(j.completed.mint.hash,'Mint receipt')}${j.completed.list?' · '+receipt(j.completed.list.hash,'Listing #'+j.listingId):''}</div>`+
-    action('arrival','See your project enter the canopy',true);
+    action('arrival','See your project enter the canopy',true)+action('ens-tree','Review project ENS & version children',true);
   if(j.lastRevertedHash) result+=`<p>Your earlier transaction reverted. ${receipt(j.lastRevertedHash,'View receipt')}</p>`;
   if(j.pending) {
     title.textContent='Check your receipt';
@@ -248,6 +248,13 @@ async function act(s,key) {
       await locked(async()=>{ await currentProject(s.owner,s.key); await s.w.check(); await client.execute(); });
     } else if(key==='arrival') {
       await client.verifyProgress(); if(!j.completed.mint) throw Error('No verified mint receipt.'); return enterCanopy(s);
+    } else if(key==='ens-tree') {
+      await client.verifyProgress();
+      if(!j.completed.mint || !window.CanopyEnsHome?.tree) throw Error('A verified mint and the Canopy ENS tools are required.');
+      const edition = {collection:m.collection,tokenId:String(j.tokenId),mintHash:j.completed.mint.hash,metadataURI:m.metadataURI};
+      const tree = await window.CanopyEnsHome.tree({wallet:s.owner,focusKey:s.key,edition});
+      dialog.close();
+      return tree;
     } else if(key==='archive'||key==='revise') return stage(s,key);
     else if(key==='new'||key==='revise-confirm') {
       await locked(async()=>{

@@ -829,7 +829,8 @@
     const identity = DecentCreatorRecords.creatorIdentity(r), projectKeys = r.projects.map(p => p.key);
     return [{ key: 'creator', kind: 'creator', title: r.name, ens: identity.ens, supporters: { wallet: r.wallet, projectKeys },
       fields: { description: r.bio, website: r.website, fallbackUrl: panelUrl(r.wallet), image: r.avatar, banner: identity.header, wallet: r.wallet } },
-    ...r.projects.map(p => ({ key: p.key, kind: 'project', title: p.name, ens: p.ens || '', fields: projectEnsFields(r, p),
+    ...r.projects.map(p => ({ key: p.key, kind: 'project', title: p.name, ens: window.DecentENS?.nameFor(r.wallet, p) || p.ens || '', fields: projectEnsFields(r, p),
+      repositories: p.repositories || [],
       supporters: { wallet: r.wallet, key: p.key, projectKeys } }))];
   }
   const projectRow = key => [...byId('creator-projects').children].find(row => row.dataset.key === key);
@@ -952,6 +953,12 @@
       });
     });
     form.addEventListener('click', event => {
+      if (event.target.closest('[data-creator-ens-tree]')) {
+        if (!window.CanopyEnsHome?.tree) { status('ENS tools are still loading.', true); return; }
+        window.CanopyEnsHome.tree({ wallet: editingWallet })
+          .catch(error => status(`ENS setup unavailable: ${error.message}`, true));
+        return;
+      }
       const upload = event.target.closest('[data-image-upload]');
       if (upload) { upload.closest('[data-image-picker]').querySelector('[data-image-file]').click(); return; }
       const ensHome = event.target.closest('[data-ens-editor]');

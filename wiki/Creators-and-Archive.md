@@ -357,6 +357,60 @@ Project editors accept an optional ASCII `.eth` name, including subnames. It is 
 
 **🔑 Shared editing.** When a project's name is owned by another wallet (for example an agency name under `decentagency.eth` managed from a personal wallet), the popup shows it as 🔒 and offers **🔗 Copy approval link**. Opening that link with the owner wallet lists the names; ticking them and saving sends one Ethereum transaction to the resolver's per-name `approve(node, delegate, true)`. The delegate can then save records from Canopy, but cannot transfer, renew or make subnames. Untick and save to remove access. Ownership never moves.
 
+**Project and contract trees.** Both toolbar ENS buttons offer **Finish ENS setup · projects & contracts**.
+The Creator profile editor also has **Finish ENS setup · all my projects** beside Creator ENS.
+It reviews published projects; publish a new project before opening this creator-wide view.
+The creator view groups all its known project names and their children; a project view is restricted
+to that project's names and descendants. Exact published Agency project associations are included,
+not inferred from similar titles. Catalog entries are proposals, never registration proof.
+Select a name to read current ownership, Base address and identity records. Add/find a child,
+or edit an existing contract's readable name, artwork and source records. Use a stable role such as
+`requests.djuke.decentagency.eth`, then a child such as `v2.requests.djuke.decentagency.eth`.
+No historical names are renamed or deleted automatically.
+
+Known names and locally added hints work without an indexer. **Find other children** accepts an
+HTTPS ENS subgraph endpoint (including the user's own Graph key); it is stored only in this tab's
+session storage and queried directly from the browser. No credential is sent through Canopy.
+Discovery is paginated, per parent, with explicit index-block and unavailable states. Expand each
+branch to discover deeper children. Unknown label hashes stay visible and read-only. This is not
+complete enumeration of offchain names or ENSv2. Live Ethereum ownership and record checks,
+not indexer claims, authorize every proposed transaction.
+
+After a **confirmed Base mint**, the mint card offers **Review project ENS & version children**.
+Choose an explicit version: `v0.2.0` proposes `v0-2-0.supporter.<project>.eth` beneath the stable
+`supporter.<project>.eth` role. The version references the existing collection and token ID; a
+Supporter mint is not a new contract deployment. The role's current-version text and the project,
+role and version edition lists are reviewed together; older edition IDs are preserved.
+The panel also accepts a project-scoped handoff from a versioned release kit after mint verification.
+These public links require twelve Base confirmations and matching onchain metadata.
+The matching DecentHead kit change is prepared separately; existing pinned callers have not adopted it.
+
+Creating missing children needs their parent owner; a resolver delegate can only save existing
+records. **Choose ENS wallet** can connect or switch to that owner without changing the creator
+or project scope being reviewed. Creation steps precede grouped resolver saves. Every step shows exact old/new values and
+a capped Ethereum fee quote, rechecks authority and records before signing, and retains unknown
+wallet outcomes for receipt recovery instead of resending. Base contract bytecode is checked.
+This tree does not write project payment addresses or website contenthashes.
+Contract address changes can affect transfers addressed to that contract name.
+
+Agency project roots offer **Review all known contract identities** to load a project's approved
+catalog records together, rather than retyping each contract. Each name creation remains a separate
+owner-confirmed Ethereum transaction; record saves are grouped by resolver. After a receipt confirms,
+the next required step gets a fresh review, never an automatic signature. The fee is a maximum for
+that next transaction, not a whole-plan gas budget. **Resume remaining steps** restores the reviewed
+plan after closing or reloading; unknown outcomes must be reconciled first.
+
+In the creator-wide Agency tree, **Agency directory · finish last** publishes the existing byte-verified
+IPFS snapshot to `eth.decentagency.directory` on `decentagency.eth`. It requires all listed contract
+names, Base addresses and identity texts to match, rechecks them immediately before signing, and
+never includes private or locally added branches. The frozen URI and SHA-256 are in
+[`REVIEWED_DIRECTORY`](../scripts/agency-ens-directory.mjs); a changed catalog must be pinned and
+byte-verified before updating that reference. This root text update does not move the website.
+
+Reuse: the tree adapts Canopy's existing ENS ownership/subname helpers, Base reader and edition-list
+format; versioned release handoffs adapt DecentHead's existing prepare/verify flow. The directory
+is a scoped source of proposed names, not an onchain index or a source of payment authority.
+
 **Agency supporter records.** [Review the Agency batch](https://thejollylama.github.io/DecentCanopy/?ens-supporters=agency) with the name owner or an approved resolver delegate. It proposes only `SupporterTokenEditions` and `SupporterList` for the published Agency project names, their catalogued aliases and the Agency parent. The two OutReach session releases (#83 and #84) belong to DecentOutReach, not the DReach widget. W8W #85 belongs to its own creator. This batch never changes an address, avatar, website, token URI or name owner.
 
 The six-hour Base index tracks positive ERC-1155 receipts, not payments. Gifts count, past holders stay, and creator/platform wallets are excluded. The panel also checks recent blocks when the Base reader is available. The resolver does **not** receive a transaction on every sale: reopen the review and save accumulated changes on Ethereum (one transaction per resolver). A missing BaseScan image is separate: check the token's `uri(id)` and its metadata's `image`; if both retrieve the right bytes, sign into BaseScan and use **⋯ → Refresh Metadata** on that token. No remint or ENS update is needed to refresh a thumbnail.
@@ -429,9 +483,9 @@ Base address record (coin type 2147492101), and contract code on Base. Creation 
 owner-reviewed mainnet wallet actions. The project steward retains the name. The tool will not replace a conflicting
 address. It does not set a reverse name or control what BaseScan displays.
 
-The Agency wallet and Canopy steward also see current contract work on the **creator panel → 🪪 ENS home → Review Agency projects & contracts**. The
+The Agency wallet and Canopy steward also see current contract work on the **creator panel → 🪪 ENS home → Finish ENS setup**. The
 [Agency ENS tree](https://thejollylama.github.io/DecentCanopy/?ens-tree=agency) groups current candidates by project; unavailable reads are not counted as missing. Legacy proposals remain in the map key.
-Choose **Create a project subname** with the wallet that owns `decentagency.eth` to create a project parent. The root owner's project-name picker
+Use **Set up project ENS home** for a project without a linked name, with the wallet that owns `decentagency.eth` to create a project parent. The root owner's project-name picker
 also offers `decentagency.eth` even if it is not their personal primary. If a different wallet signs the creator project, enter the new ENS name in its
 project editor and sign the Canopy update with that creator wallet. Neither a catalog entry nor a steward badge delegates ENS ownership.
 
