@@ -440,6 +440,32 @@ avatar and banner. A missing banner leaves the contract pattern in place; projec
 not owners, verified transfers, or a substitute contract identity. Ledger links and receipt routes keep the
 existing description unless the Base record matches.
 
+**Portable Agency directory.** The Ethereum ENS text record `eth.decentagency.directory` on `decentagency.eth`
+points to a version-1 `decent-ens-directory` JSON document on IPFS, independently of the root website's `contenthash`.
+The [directory builder](../scripts/build-agency-ens-directory.mjs) reuses the existing public project publication,
+current contract catalog and deployment/reference inventory. Its [generated directory](../data/agency-ens-directory.json)
+includes canonical parents, project aliases, contract roles, approved project artwork, repositories and source-backed
+cross-project references. The watch-party contract has a DMTv parent and a Busking connection; these are distinct.
+`node scripts/build-agency-ens-directory.mjs` prepares a new snapshot only: it neither pins nor signs.
+The existing Pages/IPFS publication pipeline includes it; the ENS pointer can use
+`ipfs://<verified-site-CID>/data/agency-ens-directory.json` after a byte-checked readback.
+The directory distinguishes the immediate ENS `parent` from its owning `project`, so a deeper contract/version
+child can preserve both relationships. Historical and future children are not created by generating the file.
+
+Contract passports read that root record, validate the document, and match the contract name and Base address against
+the existing app catalog before displaying directory links. Missing publication, gateway failure and mismatched
+addresses remain explicit. The bounded reader caches for three minutes. Other dapps can use the same document, but
+they must implement a reader; this is not whole-ecosystem automatic synchronization. No directory value changes a
+checkout destination, transaction approval, contract admin role, signed creator record or payment evidence.
+
+An approved registration operation can set `display`, `description`, `avatar`, `header`, `url`, `com.github` and the
+Base address on each contract name, then publish the directory pointer last. Project artwork is explicitly reused,
+not inherited by ENS. Existing project records, website contenthashes, aliases and name ownership remain unchanged.
+No Ethereum payment address, reverse record, operator approval, wrapping or fuse lock is added by this operation.
+Deeper descendants remain possible under the same parent-control rules; root renewal still matters.
+Future revisions should retain historical deployment references and use explicit versioned children for replacement
+contracts. An updated directory is discovery metadata, not permission to silently retarget an app's contract.
+
 The [watch-party escrow panel](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=evm-contract%3A8453%3A0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e&focus=1&details=1)
 connects the Busking DMTv scheduler and DecentBusking to their shared escrow. Its preferred name is `watch-party-escrow.dmtv.decentagency.eth`.
 Until that name verifies, Canopy may display the former [Busking alias](https://etherscan.io/tx/0x0e0add3dadb40cc55e71284e9174ed05711e3a69115aca38ae59fe0cd684958c)

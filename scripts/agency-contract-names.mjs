@@ -1,5 +1,6 @@
 import { ensNameControl, openEnsHome, subnameTransaction } from './canopy-ens-home.mjs';
 import { ENS_MAINNET, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
+import { readEnsDirectory, renderContractDirectory } from './agency-ens-directory.mjs';
 
 export const BASE_COIN = 0x80000000 + 8453;
 const abi = ['function addr(bytes32,uint256) view returns(bytes)', 'function setAddr(bytes32,uint256,bytes)'];
@@ -32,6 +33,13 @@ async function baseRecord(child,provider) {
   return lower(await new window.ethers.Contract(child.resolver,abi,provider).addr(child.node,BASE_COIN));
 }
 const checks = new Map();
+let directoryCache;
+async function directory() {
+  if (directoryCache?.until > Date.now()) return directoryCache.promise;
+  const promise = mainnet().then(provider => readEnsDirectory(window.ethers, provider));
+  directoryCache = { until: Date.now() + 180000, promise };
+  return promise;
+}
 async function verified(row) {
   const cached = checks.get(row.name);
   if (cached?.until > Date.now()) return cached.promise;
@@ -224,6 +232,16 @@ async function showContractArt(hero,name) {
     }
   } catch (error) { caption.textContent = 'Verified Base name · artwork unavailable'; caption.title = error.message; }
 }
+async function showDirectory(hero, row) {
+  let target = hero.querySelector('.contract-directory');
+  if (!target) {
+    target = hero.ownerDocument.createElement('div');
+    target.className = 'contract-directory'; hero.append(target);
+  }
+  target.textContent = 'Checking ENS identity directory…';
+  try { renderContractDirectory(target, await directory(), row.name, row.address); }
+  catch (error) { target.textContent = `Identity directory unavailable: ${error.message}`; }
+}
 if (typeof window !== 'undefined') {
   const visible = new IntersectionObserver(entries=>{
     for (const {target,isIntersecting} of entries) if (isIntersecting) { visible.unobserve(target); void target.check(); }
@@ -241,7 +259,7 @@ if (typeof window !== 'undefined') {
           (this.shadowRoot || this.attachShadow({mode:'open'})).textContent = display;
           this.title = `${display===row.name?'Forward ENS record checked':'Previous verified name; preferred name: '+row.name} for Base ${row.address}`;
           const hero = this.closest('.contract-passport');
-          if (hero) await showContractArt(hero,display);
+          if (hero) await Promise.all([showContractArt(hero,display), showDirectory(hero,row)]);
         }
       } catch (error) { this.title = `ENS check unavailable: ${error.message}`; }
     }
