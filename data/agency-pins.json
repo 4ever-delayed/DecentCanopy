@@ -4,6 +4,52 @@
   "provider": "Pinata",
   "pins": [
     {
+      "cid": "bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
+      "label": "DBuskRadio broadcast continuity site for dbusk.decentagency.eth",
+      "uri": "ipfs://bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
+      "status": "pinned",
+      "source": {
+        "repo": "A-Decent-Agency/DBuskRadio",
+        "commit": "d6ef59b97aa79a59a010f394f137ee6855b6afb9"
+      },
+      "fileCount": 13,
+      "confirmationBlock": 26621073,
+      "ensTransactions": [
+        "0x734b9a0d4b402b0812ad82bd2f71fc848b141dd9fd4468dbe292d238817d3975"
+      ]
+    },
+    {
+      "cid": "bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
+      "label": "DecentVoyager broadcast continuity site for voyager.decentagency.eth",
+      "uri": "ipfs://bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
+      "status": "pinned",
+      "source": {
+        "repo": "TheJollyLaMa/DecentVoyager",
+        "commit": "7b1d2362397d481e07d5cad0ea54f9747ed71a99"
+      },
+      "fileCount": 178,
+      "confirmationBlock": 26621074,
+      "ensTransactions": [
+        "0x6909d76a4c6eb30d87d21e2bc5504c015a1449710d70cf50eed27a8fe5bd5c91"
+      ]
+    },
+    {
+      "cid": "bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
+      "label": "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth",
+      "uri": "ipfs://bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
+      "status": "pinned",
+      "source": {
+        "repo": "TheJollyLaMa/DecentCanopy",
+        "commit": "526f3360363971c3a32f7829cd7b9b318dab3a84"
+      },
+      "fileCount": 448,
+      "confirmationBlock": 26621076,
+      "ensTransactions": [
+        "0xffd627e9686ceb4792c086b946a0519dd18f90ea1d4f26d61f839bf017ffa81a",
+        "0xdada6c318b23386b9684c58b79a638a81c1e1c652789de9171e9906a79961276"
+      ]
+    },
+    {
       "cid": "bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
       "label": "Base Supporter #83, #84 and #85: original metadata and artwork",
       "uri": "ipfs://bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
