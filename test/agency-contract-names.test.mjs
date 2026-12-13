@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { registrationPlan } from '../scripts/agency-contract-names.mjs';
+import { readAgencyTree, registrationPlan } from '../scripts/agency-contract-names.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 const require = createRequire(import.meta.url), eth = require('../relay/node_modules/ethers');
 const catalog = require('../data/agency-contract-names.json');
@@ -29,4 +29,28 @@ test('new child remains steward-owned; only the Base record is written and verif
 test('review refuses address collisions, other owners, unexpected resolvers and absent Base code',()=>{
   for (const args of [{record:account},{account:address},{child:{...child,owner:address}},
     {child:{...child,resolver:address}},{child:{...child,resolver:''},record:address},{code:'0x'}]) assert.throws(()=>plan(args));
+});
+test('toolbar queue checks canonical names, not old aliases, and separates conflicts and failed reads from verified names',async()=>{
+  const multi=new eth.Interface(['function aggregate3((address,bool,bytes)[]) view returns((bool,bytes)[])']);
+  const read=new eth.Interface(['function owner(bytes32) view returns(address)','function resolver(bytes32) view returns(address)','function addr(bytes32,uint256) view returns(bytes)']);
+  const names=['watch-party-escrow.dmtv','seller-listings.decentmarket','creator-minter.decentmarket','nft-v03.decentmarket','sales-escrow.decentmarket'];
+  const rows=names.map(key=>({name:`${key}.${catalog.namespace}`,group:'current',address:catalog.current[key]}));
+  const provider={getBlockNumber:async()=>123,async call({data,blockTag}){
+    assert.equal(blockTag,123);
+    const [calls]=multi.decodeFunctionData('aggregate3',data);
+    return multi.encodeFunctionResult('aggregate3',[calls.map(([,allowFailure,bytes])=>{
+      assert.equal(allowFailure,true);
+      const {name,args}=read.parseTransaction({data:bytes}), i=rows.findIndex(row=>eth.namehash(row.name)===args[0]);
+      assert.notEqual(i,-1);
+      if (name==='addr') {
+        assert.equal(args[1],2147492101n);
+        if (i===4) return [false,'0x'];
+        return [true,read.encodeFunctionResult(name,[['0x',rows[1].address,'0x',account][i]])];
+      }
+      return [true,read.encodeFunctionResult(name,[!i?eth.ZeroAddress:name==='owner'?account:ENS_MAINNET.publicResolver])];
+    })]);
+  }};
+  const tree=await readAgencyTree([...rows,{group:'legacy'}],eth,provider);
+  assert.deepEqual(tree.items.map(row=>row.state),['Create name','Verified','Set Base address','Conflicting Base record','Unavailable']);
+  assert.deepEqual([tree.pending,tree.unavailable],[3,1]);
 });

@@ -81,7 +81,7 @@ test('only an unambiguous linked contract gets a project or creator ENS identity
 test('watch-party passport links the player and radio, without turning a project link into a payment',()=>{
   const projects=['dmtv','decent-busking','unrelated'].map(id=>({id:`office-project:${id}`,name:id,kind:'project',officeProject:{id}}));
   const g=W.project({projects,associations:[]});
-  const active=require('../data/agency-contract-names.json').current['watch-party-escrow.decentbusking'];
+  const active=require('../data/agency-contract-names.json').current['watch-party-escrow.dmtv'];
   const node=g.projects.find(n=>n.id===W.cid(active)), html=UI.passport(node,g);
   assert.equal(node.contract.reader,false);
   assert.deepEqual(g.associations.filter(a=>a.target===node.id).map(a=>a.type),['contract-link','contract-link']);

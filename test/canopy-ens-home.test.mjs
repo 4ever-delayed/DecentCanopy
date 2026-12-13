@@ -86,17 +86,21 @@ test('an IPFS website becomes the ENS contenthash, matching CIDv0 and v1 spellin
   assert.deepEqual([args[0], args[1]], [node, ipfsContenthash(v0)]);
 });
 
-test('root choices default to the primary name, then the shortest root, never a sibling project', async () => {
+test('only the Agency root owner gets the Agency default, otherwise personal roots retain their order', async () => {
   const registry = new ethers.Interface(['function owner(bytes32) view returns (address)', 'function resolver(bytes32) view returns (address)']);
+  let agencyOwner=OTHER;
   const provider = { lookupAddress: async () => '', async call({ data }) {
-    const { name } = registry.parseTransaction({ data });
-    return registry.encodeFunctionResult(name, [name === 'owner' ? WALLET : ENS_MAINNET.publicResolver]);
+    const { name,args } = registry.parseTransaction({ data });
+    const owner = args[0]===ethers.namehash('decentagency.eth') ? agencyOwner : WALLET;
+    return registry.encodeFunctionResult(name, [name === 'owner' ? owner : ENS_MAINNET.publicResolver]);
   } };
   const names = ['artfi.jolly.eth', 'hut.party.jolly.eth'];
   assert.deepEqual((await ensRootChoices(WALLET, names, { ethers, provider })).map(r => r.name),
     ['jolly.eth', 'artfi.jolly.eth', 'party.jolly.eth', 'hut.party.jolly.eth']);
   provider.lookupAddress = async () => 'party.jolly.eth';
   assert.equal((await ensRootChoices(WALLET, names, { ethers, provider }))[0].name, 'party.jolly.eth');
+  agencyOwner=WALLET;
+  assert.equal((await ensRootChoices(WALLET, names, { ethers, provider }))[0].name,'decentagency.eth');
 });
 
 test('a resolver delegate edits records but never counts as the owner', async () => {
@@ -170,9 +174,9 @@ test('the pending count includes supporter list changes for names the wallet can
   const seen = [];
   const lists = async (scope, live) => { seen.push([scope.key, live[SUPPORTER_LIST]]); return { [SUPPORTER_LIST]: `${OTHER},${WALLET}` }; };
   const entries = [{ key: 'seeds', ens: 'seeds.jolly.eth', fields: {}, supporters: { wallet: WALLET, key: 'seeds', projectKeys: ['seeds'] } },
-    { key: 'draft', ens: 'draft.jolly.eth', fields: {} }, { key: 'none', ens: '', fields: {}, supporters: { wallet: WALLET, projectKeys: [] } }];
-  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(WALLET), lists }), 1);
+    { key: 'draft', ens: 'draft.jolly.eth', fields: {} }, { key: 'none', kind:'project', ens: '', fields: {}, supporters: { wallet: WALLET, projectKeys: [] } }];
+  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(WALLET), lists }), 2);
   assert.deepEqual(seen, [['seeds', OTHER]], 'the live text is read from ENS before merging');
-  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(ethers.getAddress(OTHER)), lists }), 0);
+  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(ethers.getAddress(OTHER)), lists }), 1);
   assert.equal(seen.length, 1, 'a name someone else owns is never checked for lists');
 });
