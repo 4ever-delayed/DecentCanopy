@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
-    <link rel="stylesheet" href="styles/creator-start.css?v=20261213-agency-tree" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20261213-project-trees" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261212-one-click-release",
@@ -74,9 +74,9 @@
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
         "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=20261210-ens-intros",
         "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261212-for-you",
-        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261213-agency-tree",
-        "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261213-ens-directory",
-        "./scripts/agency-ens-directory.mjs":"./scripts/agency-ens-directory.mjs?v=20261213-ens-directory",
+        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261213-project-trees",
+        "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261213-finish-ens",
+        "./scripts/agency-ens-directory.mjs":"./scripts/agency-ens-directory.mjs?v=20261213-finish-ens",
         "./scripts/supporter-ens-lists.mjs":"./scripts/supporter-ens-lists.mjs?v=20261212-agency-supporters",
         "./scripts/supporter-holders.mjs":"./scripts/supporter-holders.mjs?v=20261212-agency-supporters",
         "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=20261212-for-you"
@@ -360,6 +360,7 @@
         <legend>Creator profile</legend>
         <label>Creator ENS (optional)<input id="creator-ens-name" placeholder="yourname.eth" maxlength="255" autocomplete="off" /></label>
         <small id="creator-ens-status" role="status"></small>
+        <button type="button" class="toolbar-btn" data-creator-ens-tree>🌳 Finish ENS setup · all my projects</button>
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
         <label>Website (HTTPS, optional) <input id="creator-website" type="url" /></label>
@@ -1282,11 +1283,11 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=agency-passport-1"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261211-keep-one"></script>
-    <script src="scripts/decent-creators.js?v=20261216-dreach-holder"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261213-ens-tree"></script>
+    <script src="scripts/decent-creators.js?v=20261216-ens-tree"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=20261213-ens-home"></script>
-    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261213-agency-tree"></script>
+    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261213-project-trees"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
     <script src="scripts/spiral.js?v=contract-passports-1"></script>

@@ -236,11 +236,10 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         <p>💾 Edit your project any time: changes wait here until you save them all with one transaction.</p>
         <p>👥 Supporter lists add the wallets (and ENS names) that hold or once held your project’s editions, and which editions exist. They only ever grow: nothing already on your name is removed.</p>
         <p><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ ENS dashboard ↗</a></p></div>
-      ${agencyTree ? '<button type="button" class="toolbar-btn" data-open-tree>⬡ Review Agency projects &amp; contracts</button>' : ''}
+      ${!agencyLists && !agencyProject ? '<button type="button" class="toolbar-btn" data-project-tree>🌳 Finish ENS setup · projects &amp; contracts</button>' : ''}
       <div data-ens-body><p class="ens-home-wait">🔎 Reading your ENS names…</p></div>
       <p class="ens-home-status" data-ens-status role="status" aria-live="polite"></p></div>`;
     const $ = selector => dialog.querySelector(selector);
-    $('[data-open-tree]')?.addEventListener('click',()=>openAgencyTree(win));
     const say = text => { $('[data-ens-status]').textContent = text; };
     let signer = null, busy = false, linked = null;
     const signerFor = async () => (signer ||= await mainnetSigner(win, wallet));
@@ -264,6 +263,10 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
       catch (error) { say(`⚠️ ${error.shortMessage || error.message}`); if (/wallet|chain|network/i.test(error.message)) signer = null; }
       finally { busy = false; dialog.querySelectorAll('button, input, select').forEach(node => { node.disabled = false; }); }
     };
+    $('[data-project-tree]')?.addEventListener('click', event => run(event.currentTarget, async () => {
+      const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs');
+      await openProjectEnsTree({ win, wallet, entries, focusKey, agencyTree });
+    }));
 
     function subnameView(entry, roots) {
       $('[data-ens-title]').textContent = `Give ${entry.title} an ENS home`;
@@ -481,16 +484,14 @@ export async function ensPendingCount(wallet, entries, { ethers, provider, lists
 }
 
 async function openAgencyTree(win) {
-  const dialog=win.document.createElement('dialog');
-  dialog.className='inviter-prompt ens-home'; dialog.setAttribute('aria-label','Agency ENS tree');
-  dialog.innerHTML='<div class="inviter-card"><section class="ens-home-tree">Reading Agency names…</section><button class="toolbar-btn" type="button" data-tree-close>Done</button></div>';
-  const root=dialog.querySelector('section');
-  dialog.querySelector('button').onclick=()=>dialog.close();
-  dialog.oncancel=event=>{ if (root.querySelector('[aria-busy=true]')) event.preventDefault(); };
-  dialog.onclose=()=>dialog.remove();
-  win.document.body.append(dialog); dialog.showModal();
-  try { await (await import('./agency-contract-names.mjs')).mountAgencyTree(root); }
-  catch (error) { root.textContent=`Agency tree unavailable: ${error.message}`; }
+  try {
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs');
+    const wallet = lower(win.decentCanopyWallet?.address);
+    return await openProjectEnsTree({ win, wallet, entries: win.DecentCreators?.ensEntries?.(wallet) || [], agencyTree: true });
+  } catch (error) {
+    console.warn('[ENS tree] Agency setup unavailable.', error);
+    win.alert(`Agency ENS setup unavailable: ${error.message}`);
+  }
 }
 
 if (typeof document !== 'undefined') {
@@ -507,9 +508,17 @@ if (typeof document !== 'undefined') {
     if (wallet !== lower(window.decentCanopyWallet?.address)) return;
     const key=button.dataset.ensProject;
     const agency = async () => {
-      if (key || !await agencyViewer(wallet)) return {pending:0,unavailable:0};
+      if (!await agencyViewer(wallet)) return {pending:0,unavailable:0};
       const {agencyTree}=await import('./agency-contract-names.mjs');
-      return agencyTree();
+      const tree = await agencyTree();
+      if (!key) return tree;
+      const id = window.CanopyOfficeProjects?.signedCatalogId(wallet, key);
+      const publication = await window.DecentENS.loadPublication();
+      const names = new Set([...entriesFor(wallet,key).map(entry=>entry.ens),
+        ...(publication.projects.find(project=>project.id===id)?.names || [])]);
+      const rows = tree.items.filter(row=>[...names].some(name=>name && row.name.endsWith(`.${name}`)));
+      return { pending:rows.filter(row=>row.state!=='Verified' && row.state!=='Unavailable').length,
+        unavailable:rows.filter(row=>row.state==='Unavailable').length };
     };
     const parts = new Map();
     const paint = () => {
@@ -568,5 +577,22 @@ if (typeof document !== 'undefined') {
     window.addEventListener('decentcanopy:wallet-change', review);
     review();
   }
-  window.CanopyEnsHome = { open: openEnsHome, mount, delegate: openEnsDelegate };
+  const tree = async (options = {}) => {
+    const wallet = lower(options.wallet || window.decentCanopyWallet?.address);
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs');
+    return openProjectEnsTree({ wallet, entries: entriesFor(wallet), agencyTree: await agencyViewer(wallet), ...options });
+  };
+  window.addEventListener('decentcanopy:ens-tree-refresh', () => {
+    document.querySelectorAll('[data-ens-home]').forEach(button=>button.removeAttribute('data-ens-mounted'));
+    mount(document);
+  });
+  if (new URL(location.href).searchParams.get('ens-tree') === 'project') {
+    import('./ens-project-tree-ui.mjs').then(({ openProjectEnsTree }) => openProjectEnsTree({ link: location.search }))
+      .catch(error => {
+        console.warn('[ENS tree] Review link unavailable.', error);
+        const status = document.getElementById('wallet-status-message');
+        if (status) status.textContent = `ENS tree review unavailable: ${error.message}`;
+      });
+  }
+  window.CanopyEnsHome = { open: openEnsHome, mount, delegate: openEnsDelegate, tree };
 }

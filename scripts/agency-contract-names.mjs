@@ -1,6 +1,7 @@
 import { ensNameControl, openEnsHome, subnameTransaction } from './canopy-ens-home.mjs';
 import { ENS_MAINNET, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
-import { readEnsDirectory, renderContractDirectory } from './agency-ens-directory.mjs';
+import { readAgencyTree, readEnsDirectory, renderContractDirectory } from './agency-ens-directory.mjs';
+export { readAgencyTree } from './agency-ens-directory.mjs';
 
 export const BASE_COIN = 0x80000000 + 8453;
 const abi = ['function addr(bytes32,uint256) view returns(bytes)', 'function setAddr(bytes32,uint256,bytes)'];
@@ -52,34 +53,6 @@ async function verified(row) {
   return promise;
 }
 
-// Two batched registry/resolver reads, not one RPC per toolbar badge per contract.
-export async function readAgencyTree(rows,eth,provider) {
-  const list = [...rows].filter(row=>row.group==='current');
-  const multi = new eth.Contract('0xcA11bde05977b3631167028862bE2a173976CA11',
-    ['function aggregate3((address,bool,bytes)[]) view returns((bool,bytes)[])'],provider);
-  const iface = new eth.Interface([...abi,'function resolver(bytes32) view returns(address)','function owner(bytes32) view returns(address)']);
-  const blockTag = await provider.getBlockNumber();
-  const batch = async specs => {
-    if (!specs.length) return [];
-    const result = await multi.aggregate3(specs.map(([to,fn,args])=>[to,true,iface.encodeFunctionData(fn,args)]),{blockTag});
-    return result.map(([ok,bytes],i)=>ok && bytes!=='0x' ? lower(iface.decodeFunctionResult(specs[i][1],bytes)[0]) : null);
-  };
-  const nodes = list.map(row=>eth.namehash(row.name));
-  const registry = await batch(nodes.flatMap(node=>['owner','resolver'].map(fn=>[ENS_MAINNET.registry,fn,[node]])));
-  const records = await batch(nodes.map((node,i)=>[registry[2*i+1] && registry[2*i+1]!==eth.ZeroAddress ?
-    registry[2*i+1] : ENS_MAINNET.publicResolver,'addr',[node,BASE_COIN]]));
-  const items = list.map((row,i)=>{
-    const owner=registry[2*i],resolver=registry[2*i+1],record=records[i];
-    const state = !owner || !resolver || record===null ? 'Unavailable'
-      : record!=='0x' && record!==row.address ? 'Conflicting Base record'
-      : owner===eth.ZeroAddress && resolver===eth.ZeroAddress ? 'Create name'
-      : owner===eth.ZeroAddress || resolver===eth.ZeroAddress ? 'Review ownership or resolver'
-      : record===row.address ? 'Verified' : 'Set Base address';
-    return {...row,state};
-  });
-  return {items,pending:items.filter(row=>row.state!=='Verified' && row.state!=='Unavailable').length,
-    unavailable:items.filter(row=>row.state==='Unavailable').length};
-}
 let treeCache;
 export async function agencyTree(fresh=false) {
   if (!fresh && treeCache?.until>Date.now()) return treeCache.promise;

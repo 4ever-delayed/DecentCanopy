@@ -2,6 +2,10 @@ import { ENS_MAINNET } from './vendor/busking/ens-name-gift.mjs';
 
 export const DIRECTORY_KEY = 'eth.decentagency.directory';
 export const DIRECTORY_ROOT = 'decentagency.eth';
+export const REVIEWED_DIRECTORY = Object.freeze({
+  uri: 'ipfs://bafybeiao2usk2s7arkzur6n7miing4cnxvkqcauo726i2om6apilz2tbeq/data/agency-ens-directory.json',
+  sha256: '0xcc325502fdbda0fe36b88c579ec7c88d9d4c9da51fe878f3b2a0d33e0709c3d2',
+});
 const NAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+decentagency\.eth$/;
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 const REPO = /^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i;
@@ -50,6 +54,49 @@ export function contractIdentity(directory, name, address) {
   check(entry.address === address.toLowerCase(), 'published address differs from the app catalog');
   return entry;
 }
+
+// Fixed-block batches for toolbar badges and the optional full identity publication gate.
+export async function readAgencyTree(rows, eth, provider, identities = new Map()) {
+  const list = [...rows].filter(row => row.group === 'current');
+  const multi = new eth.Contract('0xcA11bde05977b3631167028862bE2a173976CA11',
+    ['function aggregate3((address,bool,bytes)[]) view returns((bool,bytes)[])'], provider);
+  const iface = new eth.Interface(['function addr(bytes32,uint256) view returns(bytes)',
+    'function resolver(bytes32) view returns(address)', 'function owner(bytes32) view returns(address)',
+    'function text(bytes32,string) view returns(string)']);
+  const blockTag = await provider.getBlockNumber();
+  const batch = async specs => {
+    if (!specs.length) return [];
+    const result = await multi.aggregate3(specs.map(([to, fn, args]) => [to, true, iface.encodeFunctionData(fn, args)]), { blockTag });
+    return result.map(([ok, bytes], i) => {
+      if (!ok || bytes === '0x') return null;
+      const value = iface.decodeFunctionResult(specs[i][1], bytes)[0];
+      return specs[i][1] === 'text' ? value : value.toLowerCase();
+    });
+  };
+  const nodes = list.map(row => eth.namehash(row.name));
+  const registry = await batch(nodes.flatMap(node => ['owner', 'resolver'].map(fn => [ENS_MAINNET.registry, fn, [node]])));
+  const resolverFor = i => registry[2 * i + 1] && registry[2 * i + 1] !== eth.ZeroAddress ? registry[2 * i + 1] : ENS_MAINNET.publicResolver;
+  const records = await batch(nodes.map((node, i) => [resolverFor(i), 'addr', [node, 0x80000000 + 8453]]));
+  const texts = list.flatMap((row, i) => Object.entries(identities.get(row.name) || {}).map(([key, value]) => ({ i, key, value })));
+  const liveTexts = await batch(texts.map(({ i, key }) => [resolverFor(i), 'text', [nodes[i], key]]));
+  const items = list.map((row, i) => {
+    const owner = registry[2 * i], resolver = registry[2 * i + 1], record = records[i];
+    let state = !owner || !resolver || record === null ? 'Unavailable'
+      : record !== '0x' && record !== row.address ? 'Conflicting Base record'
+      : owner === eth.ZeroAddress && resolver === eth.ZeroAddress ? 'Create name'
+      : owner === eth.ZeroAddress || resolver === eth.ZeroAddress ? 'Review ownership or resolver'
+      : record === row.address ? 'Verified' : 'Set Base address';
+    if (state === 'Verified') {
+      const indices = texts.flatMap((text, j) => text.i === i ? [j] : []);
+      if (indices.some(j => liveTexts[j] === null)) state = 'Unavailable';
+      else if (indices.some(j => liveTexts[j] !== texts[j].value)) state = 'Update identity records';
+    }
+    return { ...row, state };
+  });
+  return { items, pending: items.filter(row => row.state !== 'Verified' && row.state !== 'Unavailable').length,
+    unavailable: items.filter(row => row.state === 'Unavailable').length };
+}
+
 export async function readEnsDirectory(eth, provider, fetchImpl = fetch) {
   check(BigInt(await provider.send('eth_chainId', [])) === 1n, 'Ethereum mainnet is required');
   const node = eth.namehash(DIRECTORY_ROOT);
@@ -59,6 +106,11 @@ export async function readEnsDirectory(eth, provider, fetchImpl = fetch) {
   const resolver = new eth.Contract(address, ['function text(bytes32,string) view returns(string)'], provider);
   const uri = await resolver.text(node, DIRECTORY_KEY);
   if (!uri) return { state: 'unpublished' };
+  const { gateway, directory } = await loadDirectoryDocument(uri, fetchImpl);
+  return { state: 'published', uri, gateway, directory };
+}
+
+export async function loadDirectoryDocument(uri, fetchImpl = fetch) {
   const gateway = directoryGateway(uri);
   const response = await fetchImpl(gateway, { signal: AbortSignal.timeout(10000), credentials: 'omit', redirect: 'error' });
   check(response.ok, `IPFS HTTP ${response.status}`);
@@ -77,7 +129,7 @@ export async function readEnsDirectory(eth, provider, fetchImpl = fetch) {
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   const directory = validateDirectory(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
-  return { state: 'published', uri, gateway, directory };
+  return { bytes, gateway, directory };
 }
 
 export function renderContractDirectory(target, result, name, address) {

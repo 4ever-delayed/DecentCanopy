@@ -121,3 +121,36 @@
 .ens-home a, .ens-home a:visited { color:#f0d79c; font-weight:600; text-decoration:none; border-bottom:1px dotted currentColor; }
 .ens-home a:hover, .ens-home a:focus-visible { color:#fff3cf; border-bottom-style:solid; }
 .ens-home-breathe { vertical-align:-2px; margin:0 1px; }
+.ens-project-tree { width:min(1040px, calc(100vw - 26px)); }
+.ens-project-tree .ens-home-head { flex-wrap:wrap; padding-left:0; }
+.tree-roadmap { display:flex; flex-wrap:wrap; gap:12px 32px; padding-left:24px; color:#f0d79c; }
+.ens-project-tree [data-tree-plan] { overflow-wrap:anywhere; }
+.tree-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+.tree-layout > *, .tree-fields, .tree-release { min-width:0; }
+.tree-layout > nav, .tree-layout > section { max-height:60vh; overflow:auto; }
+.tree-layout h3 { font-size:1rem; margin:.7rem 0; }
+.tree-branches, .tree-branches ul { list-style:none; margin:0; padding-left:12px; border-left:1px solid #6b8b74; }
+.tree-branches ul:empty { display:none; }
+.tree-name { display:flex; align-items:start; gap:8px; width:100%; text-align:left; margin:5px 0; padding:9px;
+  border:1px solid transparent; border-radius:10px; background:#102e24; color:#f0d79c; font:inherit; overflow-wrap:anywhere; }
+.tree-name[aria-current] { border-color:#f0d79c; background:#244838; }
+.tree-name small, .tree-owner small, .tree-discovery small, .tree-diff small { display:block; color:#cedcce; font-size:.78rem; }
+.tree-fields, .tree-release { display:grid; gap:12px; margin-top:16px; }
+.ens-project-tree label { display:grid; gap:5px; font-size:.85rem; }
+.ens-project-tree input { width:100%; box-sizing:border-box; min-width:0; padding:9px; border:1px solid #759b83;
+  border-radius:9px; background:#0b231e; color:#fff3cf; font:inherit; }
+.ens-project-tree details { border:1px solid #557b65; border-radius:12px; padding:12px; }
+.ens-project-tree summary { cursor:pointer; color:#f0d79c; }
+.ens-project-tree details label { margin:12px 0; }
+.tree-release { border-top:1px solid #759b83; padding-top:14px; }
+.tree-diff { list-style:none; padding:0; }
+.tree-diff li { display:grid; gap:5px; padding:9px 0; border-bottom:1px solid #557b65; }
+.tree-diff span { overflow-wrap:anywhere; font-size:.85rem; }
+.ens-project-tree [data-tree-review]:empty, .ens-project-tree [data-tree-pending]:empty { display:none; }
+.ens-project-tree [data-tree-pending] { padding:14px; border:1px solid #f0d79c; border-radius:12px; }
+@media(max-width:700px) {
+  .tree-layout { grid-template-columns:minmax(0,1fr); }
+  .tree-layout > nav { max-height:35vh; }
+  .tree-layout > section { max-height:none; overflow:visible; }
+  .tree-branches ul { padding-left:8px; }
+}

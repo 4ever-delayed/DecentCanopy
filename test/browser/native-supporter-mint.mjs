@@ -71,6 +71,7 @@ try{
         return original(url,opts);
       };
       await import('/scripts/supporter-mint-cards.mjs'); await import('/scripts/creator-grove.mjs');
+      window.CanopyEnsHome = { tree: async options => { window.ensHandoff = options; } };
     },{cid,artCid});
   }
   const card=page.locator('#canopy-mint-cards'), action=k=>card.locator(`[data-mint-action="${k}"]`), field=k=>card.locator(`[data-field="${k}"]`);
@@ -104,7 +105,7 @@ try{
       assert.equal(await field('image').inputValue(),artUrl);assert.deepEqual(await txs(),[]);
     }
     await click('plan');await field('list').fill('3');await field('price').fill('1.234567');
-    assert.equal(await field('drop').count(),0);assert.equal(await card.getByText(/give away|airdrop/i).count(),0);
+    assert.equal(await field('drop').count(),0);assert.equal(await card.getByText(/give away|airdrop/i).filter({visible:true}).count(),0);
     assert.match(await card.locator('[data-mint-balance]').innerText(),/7 stay in your wallet/);
     await card.getByText('Royalty & optional Agency gift',{exact:true}).click();
     if(!upload){
@@ -119,7 +120,7 @@ try{
       await gift.check();await field('list').fill('10');
       assert.match(await card.locator('[data-mint-balance]').innerText(),/at most 9 · 1 go to the Agency/);
       await field('list').press('Tab');assert.equal(await field('list').inputValue(),'9');
-      assert.match(await card.locator('[data-mint-balance]').innerText(),/🎁 1 to the Agency · 9 for sale · 0 stay/);
+      assert.match(await card.locator('[data-mint-balance]').innerText(),/🎁 1 to the Agency · 🏷 9 for sale · 👛 0 stay/);
       await gift.uncheck();await field('list').fill('3');await field('list').press('Tab');
     }else{
       await field('royalty').fill('5.01');await click('review');await status(/0\.00 to 5\.00%/);
@@ -181,7 +182,7 @@ try{
   assert.match(await card.innerText(),/3.27% creator royalty/);assert.deepEqual(await txs(),[]);
   assert.equal(await page.evaluate(()=>window.communityPins||0),0);
   await change({reject:true});await send();await status(/rejected/);assert.equal((await read()).pending,null);assert.deepEqual(await txs(),[]);
-  await send();await action('reconcile').waitFor();assert.equal(await action('arrival').count(),0);
+  await send();await action('reconcile').waitFor();assert.equal(await action('arrival').count(),0);assert.equal(await action('ens-tree').count(),0);
   await click('reconcile');assert.equal((await read()).completed.mint,undefined);
   assert.equal(await page.evaluate(()=>window.fixture.royalty),327);
   await change({confirmations:2});await click('reconcile');await action('arrival').waitFor();assert.equal((await read()).tokenId,'17');
@@ -210,6 +211,13 @@ try{
   assert.equal(claim.searchParams.get('canopyCampaign'),firstProject);assert.equal(claim.searchParams.get('listingId'),'0');
   assert.equal(claim.searchParams.get('mintTxHash'),(await read()).completed.mint.hash);assert.equal(claim.searchParams.get('projectKey'),key);
   await arrival.getByRole('button',{name:'Return to my series'}).click();await click('restore');
+  const beforeEns = await txs();
+  await click('ens-tree');
+  const handoff = await page.evaluate(() => window.ensHandoff);
+  assert.equal(handoff.wallet,owner);assert.equal(handoff.focusKey,key);assert.equal(handoff.edition.tokenId,'17');
+  assert.equal(handoff.edition.mintHash,(await read()).completed.mint.hash);
+  assert.deepEqual(await txs(),beforeEns,'opening ENS review never signs another Base transaction');
+  await page.getByRole('button',{name:'Mint',exact:true}).click();await click('restore');
   await click('archive');await click('new');await card.getByRole('heading',{name:'Design your edition'}).waitFor();assert.equal(await read(),null);
   assert.equal(await page.evaluate(k=>Object.keys(localStorage).filter(n=>n.startsWith(k+':archive:')).length,journal),1);
   assert.deepEqual(errors,[]);console.log('PASS: artwork upload, keep/list split without new gifts, finishing previously reserved gifts, single review, Desktop and community saves, exact-byte verification, retry, separate mint consent, two-confirmation receipts and reload recovery. Offline fixtures only.');
