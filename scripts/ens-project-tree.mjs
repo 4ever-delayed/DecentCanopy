@@ -3,10 +3,11 @@ import { ENS_MAINNET } from './vendor/busking/ens-name-gift.mjs';
 import { withBase } from './creator-history-reader.mjs';
 import { parseEditions, formatEditions, SUPPORTER_EDITIONS, MAX_BYTES } from './supporter-ens-lists.mjs';
 import { DIRECTORY_KEY, DIRECTORY_ROOT, REVIEWED_DIRECTORY, directoryGateway, loadDirectoryDocument, readAgencyTree, validateDirectory } from './agency-ens-directory.mjs';
+import { PROJECT_ART_RECORD, projectArtUri } from './vendor/busking/project-art.mjs';
 
 export const BASE_COIN = 0x80000000 + 8453;
 export const TREE_TEXTS = ['display', 'description', 'avatar', 'header', 'url', 'com.github',
-  'eth.decentagency.project', 'eth.decentagency.version', 'eth.decentagency.current', SUPPORTER_EDITIONS, DIRECTORY_KEY];
+  'eth.decentagency.project', 'eth.decentagency.version', 'eth.decentagency.current', SUPPORTER_EDITIONS, DIRECTORY_KEY, PROJECT_ART_RECORD];
 export const TREE_ABI = [
   'function addr(bytes32,uint256) view returns(bytes)',
   'function text(bytes32,string) view returns(string)',
@@ -93,7 +94,7 @@ function textRecords(fields, project) {
     }
     if (key === 'com.github') check(/^[\w.-]+\/[\w.-]+$/.test(value), 'Use owner/repository for the GitHub record.');
     if (key === DIRECTORY_KEY) { check(project === DIRECTORY_ROOT, 'The Agency directory belongs on its root.'); directoryGateway(value); }
-    records[key] = value;
+    records[key] = key === PROJECT_ART_RECORD ? projectArtUri(value, { ipfsOnly: true }) : value;
   }
   return records;
 }
@@ -150,7 +151,8 @@ export function editionRequests(project, version, edition, fields = {}) {
     { ...fields, display: `${identity} ${version}`, 'eth.decentagency.version': version });
   role.records['eth.decentagency.current'] = child.name;
   role.records['eth.decentagency.version'] = version;
-  const projectRecords = { project, name: project, records: {} };
+  const projectRecords = { project, name: project, records: fields[PROJECT_ART_RECORD]
+    ? { [PROJECT_ART_RECORD]: projectArtUri(fields[PROJECT_ART_RECORD], { ipfsOnly: true }) } : {} };
   return [role, child, projectRecords].map(row => ({ ...row, edition: { collection: edition.collection, tokenId: edition.tokenId } }));
 }
 
@@ -261,5 +263,6 @@ export function releaseTreeLink(search) {
   }
   const repo = params.get('ens-repo') || '';
   check(!repo || /^[\w.-]+\/[\w.-]+$/.test(repo), 'Invalid release repository.');
-  return { name, version, edition, repo };
+  const assets = params.get('ens-assets');
+  return { name, version, edition, repo, ...(assets ? { assets: projectArtUri(assets, { ipfsOnly: true }) } : {}) };
 }

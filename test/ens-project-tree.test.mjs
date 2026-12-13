@@ -7,6 +7,7 @@ import { addEdition, catalogRequests, contractRequest, directoryRequest, edition
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 import { SUPPORTER_EDITIONS } from '../scripts/supporter-ens-lists.mjs';
 import { DIRECTORY_KEY, REVIEWED_DIRECTORY } from '../scripts/agency-ens-directory.mjs';
+import { PROJECT_ART_RECORD } from '../scripts/vendor/busking/project-art.mjs';
 
 const ACCOUNT = '0x' + '1'.repeat(40), OTHER = '0x' + '2'.repeat(40), NFT = '0x' + '3'.repeat(40);
 const PROJECT = 'garden.alice.eth', ROLE = `supporter.${PROJECT}`, CHILD = `v0-2-0.${ROLE}`;
@@ -94,6 +95,24 @@ test('foreign child, delegate-only parent, stale/unavailable text, and missing B
   await assert.rejects(prepareTreeStep(eth, requests, ACCOUNT, readers({}, { failText: SUPPORTER_EDITIONS })), /Live text read failed/);
   await assert.rejects(prepareTreeStep(eth, requests, ACCOUNT, readers({}, { code: '0x' })), /bytecode/);
   assert.throws(() => addEdition('custom owner text', NFT, '85'), /cannot be safely merged/);
+});
+
+test('edition art pointer updates the project and current role while retaining an earlier version', async () => {
+  const requests = editionRequests(PROJECT, 'v0.2.0', { collection: NFT, tokenId: '85' }, { [PROJECT_ART_RECORD]: URI });
+  assert.equal(requests.every(row => row.records[PROJECT_ART_RECORD] === URI), true);
+  const older = `v0-1-0.${ROLE}`, previous = 'ipfs://QmSrWH6EcmXsPfjfTa99G3D2xCqgXWSyLK6o5B1m7Smu3A';
+  const r = readers({ [ROLE]: own(), [CHILD]: own(), [older]: own({ [PROJECT_ART_RECORD]: previous }) });
+  const step = await prepareTreeStep(eth, requests, ACCOUNT, r);
+  assert.equal(step.changes.filter(change => change.key === PROJECT_ART_RECORD).length, 3);
+  assert.equal(step.changes.some(change => change.name === older), false);
+  assert.equal(r.states.get(eth.namehash(older)).records[PROJECT_ART_RECORD], previous);
+  const direct = await prepareTreeStep(eth, [{ project: PROJECT, name: PROJECT, records: { [PROJECT_ART_RECORD]: URI } }], ACCOUNT, r);
+  const calls = resolver.decodeFunctionData('multicall', direct.tx.data)[0].map(data => resolver.parseTransaction({ data }));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, 'setText', 'art publication does not change payment addresses or contenthash');
+  assert.equal(releaseTreeLink(`?ens-tree=project&ens-name=${PROJECT}&ens-assets=${encodeURIComponent(URI)}`).assets, URI);
+  assert.throws(() => editionRequests(PROJECT, 'v2', { collection: NFT, tokenId: '85' },
+    { [PROJECT_ART_RECORD]: 'https://example.com/mutable.json' }), /immutable IPFS/);
 });
 
 test('record previews include only the resolver that the actual transaction will write', async () => {

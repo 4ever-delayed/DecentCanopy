@@ -1,5 +1,32 @@
 # Project artwork
 
+## Reusable art and style libraries
+
+DVert Studio can read the project's ENS avatar/header and a portable library from
+the **`eth.decentagency.assets`** text record. Its value is an immutable
+`ipfs://CID` (or IPFS JSON path), not a comma-separated list of image hashes.
+The `decent-project-art` version-1 manifest holds project identity, an optional
+release label, style guidance and individually credited image URIs. Source images
+may include IPFS directory paths. An ENS name or manifest is not a copyright license.
+
+Build the library in Busking's **Project art & style** panel: load ENS art or choose
+a local art folder, review selected files and credits, then pin the library publicly.
+Follow **Review ENS art record in Canopy** to inspect and approve only the text-record
+change. The manifest must be readable, nonempty, credited and associated with this
+project (or generic). Other project records and payment addresses are preserved.
+
+After a confirmed Supporter re-version mint, **Review project ENS & version
+children** preloads the current art pointer. Replace it with the new library CID if
+the artwork changed. The existing reviewed resolver transaction updates the project,
+current role and new version child together; previous version children retain their
+old art pointers. Base minting and Ethereum ENS updates are separate approvals.
+Nothing is published automatically or claimed synchronized in the background.
+
+The schema is vendored unchanged from DecentBusking `js/project-art.mjs` into
+`scripts/vendor/busking/project-art.mjs`. Reuse is through the existing
+`editionRequests` / `prepareTreeStep` flow, including live authority and confirmed
+Base mint checks. Run both repositories' affected artwork/ENS tests when changing it.
+
 The project avatar, wide banner, creator's portrait and collectible are different images. An Office entry can have editorial artwork, but it is not a creator publication, mint authorization or evidence of ownership.
 
 **Start from ENS:** enter the project's `.eth` name in **Project ENS**, or the
