@@ -2,7 +2,12 @@
   "version": 1,
   "chainId": 8453,
   "from": 66548000,
-  "through": 69548707,
-  "blockHash": "0x44c76c991afd78d6960562bc99cb1d4a6c284f7b47496a00702a2bcec5bea4fd",
-  "hints": []
+  "through": 69663914,
+  "blockHash": "0x1eee20af3f2ce4733f39cffb3ea05b51789cde2beb5325c8f1c54dfaf59fe36b",
+  "hints": [
+    {
+      "buyer": "0x807061df657a7697c04045da7d16d941861caabc",
+      "tx": "0x02743db53916cbab57c13b73dbd95d79f5508ea213aa103a7bc749412b60fd4e"
+    }
+  ]
 }
