@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ethers as eth } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { addEdition, catalogRequests, contractRequest, directoryRequest, editionRequests, indexedChildren, prepareTreeStep, releaseTreeLink,
-  scopedProjects, TREE_ABI, verifiedEdition, versionLabel } from '../scripts/ens-project-tree.mjs';
+import { addEdition, catalogRequests, checkedTreeBatch, contractRequest, directoryRequest, editionRequests, indexedChildren, prepareTreeBatch,
+  prepareTreeStep, releaseTreeLink, scopedProjects, TREE_ABI, treeBatchCapability, verifiedEdition, versionLabel } from '../scripts/ens-project-tree.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 import { SUPPORTER_EDITIONS } from '../scripts/supporter-ens-lists.mjs';
 import { DIRECTORY_KEY, REVIEWED_DIRECTORY } from '../scripts/agency-ens-directory.mjs';
@@ -140,6 +140,90 @@ test('a whole approved project creates missing names first, batches its identiti
   assert.equal(step.changes.filter(c => c.key === 'avatar').length, 5);
   assert.ok(step.changes.every(c => c.name.endsWith(`.${project}`)));
   await assert.rejects(prepareTreeStep(eth, [...requests, contractRequest(PROJECT, PROJECT, 'other', NFT)], ACCOUNT, r), /one project/);
+});
+
+test('atomic plans order wrapped parents before children, merge orphaned edition records, and share resolver writes across selected projects', async () => {
+  const other = 'other.alice.eth', otherRole = `requests.${other}`;
+  const edition = editionRequests(PROJECT, 'v0.2.0', { collection: NFT, tokenId: '85' });
+  const r = readers({ [ROLE]: own({ [SUPPORTER_EDITIONS]: `eip155:8453/erc1155:${NFT}/12` },
+    { owner: '', resolver: '', address: OTHER }), [other]: own(), [otherRole]: own() }, { wrapped: true });
+  const rows = [edition[1], edition[0], edition[2], contractRequest(other, other, 'requests', NFT, { display: 'Other requests' })];
+  const batch = await prepareTreeBatch(eth, rows, ACCOUNT, r);
+  assert.deepEqual(batch.names.map(row => row.name), [ROLE, CHILD]);
+  assert.equal(batch.calls.length, 3);
+  assert.deepEqual(batch.calls.slice(0, 2).map(call => call.to), [ENS_MAINNET.nameWrapper, ENS_MAINNET.nameWrapper]);
+  const create = new eth.Interface(['function setSubnodeRecord(bytes32,string,address,address,uint64,uint32,uint64)']);
+  assert.equal(create.decodeFunctionData('setSubnodeRecord', batch.calls[1].data)[0], eth.namehash(ROLE));
+  const writes = resolver.decodeFunctionData('multicall', batch.calls[2].data)[0].map(data => resolver.parseTransaction({ data }));
+  assert.ok(writes.some(call => call.name === 'setText' && call.args[0] === eth.namehash(ROLE) &&
+    call.args[1] === SUPPORTER_EDITIONS && call.args[2] === `eip155:8453/erc1155:${NFT}/12,85`));
+  assert.ok(writes.some(call => call.name === 'setText' && call.args[0] === eth.namehash(otherRole) && call.args[2] === 'Other requests'));
+  assert.ok(writes.every(call => call.name !== 'setAddr' || call.args[0] !== eth.namehash(PROJECT)));
+  assert.equal(batch.changes.find(change => change.name === ROLE && change.key === 'Base address').current, OTHER);
+  assert.equal(batch.calls.every(call => call.value === '0x0'), true);
+  const childOnly = await prepareTreeBatch(eth, [edition[1]], ACCOUNT, readers());
+  assert.deepEqual(childOnly.names.map(row => row.name), [ROLE, CHILD]);
+  assert.equal(childOnly.changes.some(change => change.name === ROLE && change.key !== 'owner'), false, 'Unselected parents get no identity edits');
+});
+
+test('batch planning retains scope, live parent ownership, bytecode, merge and directory guards', async () => {
+  const row = contractRequest(PROJECT, PROJECT, 'requests', NFT);
+  await assert.rejects(prepareTreeBatch(eth, [row], ACCOUNT, readers({ [PROJECT]: own({}, { owner: OTHER }) }, { delegate: true })), /parent owner/);
+  await assert.rejects(prepareTreeBatch(eth, [row], ACCOUNT, readers({}, { code: '0x' })), /bytecode/);
+  await assert.rejects(prepareTreeBatch(eth, [{ ...row, name: 'outside.alice.eth' }], ACCOUNT, readers()), /outside/);
+  await assert.rejects(prepareTreeBatch(eth, [row, row], ACCOUNT, readers()), /Duplicate/);
+  await assert.rejects(prepareTreeBatch(eth, [{ ...row, name: PROJECT }], ACCOUNT, readers()), /payment address/);
+  await assert.rejects(prepareTreeBatch(eth, [{ project: PROJECT, name: PROJECT, records: { [DIRECTORY_KEY]: REVIEWED_DIRECTORY.uri } }],
+    ACCOUNT, readers()), /directory separately/);
+  await assert.rejects(prepareTreeBatch(eth, editionRequests(PROJECT, 'v2', { collection: NFT, tokenId: '85' }), ACCOUNT,
+    readers({ [ROLE]: own({ [SUPPORTER_EDITIONS]: 'legacy text' }, { owner: '', resolver: '' }) })), /safely merged/);
+});
+
+test('batch capability is chain-specific, ready still requires setup, and RPC failures are not silently downgraded', async () => {
+  for (const status of ['supported', 'ready', 'unsupported']) assert.equal(await treeBatchCapability({ request: async request => {
+    assert.deepEqual(request, { method: 'wallet_getCapabilities', params: [ACCOUNT, ['0x1']] });
+    return { '0x1': { atomic: { status } } };
+  } }, ACCOUNT), status);
+  assert.equal(await treeBatchCapability({ request: async () => ({ '0x2105': { atomic: { status: 'supported' } } }) }, ACCOUNT), 'unavailable');
+  assert.equal(await treeBatchCapability({ request: async () => { throw Object.assign(Error('Unknown method'), { code: -32601 }); } }, ACCOUNT), 'unavailable');
+  await assert.rejects(treeBatchCapability({ request: async () => { throw Error('Network unavailable'); } }, ACCOUNT), /Network unavailable/);
+  await assert.rejects(treeBatchCapability({ request: async () => ({ '0x1': { atomic: { status: 'maybe' } } }) }, ACCOUNT), /unknown/);
+});
+
+test('native batch confirmation binds filtered ENS events to canonical Ethereum receipts, not the outer smart-account sender', async () => {
+  const name = `requests.${PROJECT}`, node = eth.namehash(name), id = '0x' + 'c'.repeat(64), blockHash = '0x' + 'b'.repeat(64);
+  const events = new eth.Interface([
+    'event NewOwner(bytes32 indexed node,bytes32 indexed label,address owner)',
+    'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
+    'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)',
+  ]);
+  const log = (address, event, args) => ({ address, ...events.encodeEventLog(events.getEvent(event), args) });
+  const logs = [log(ENS_MAINNET.registry, 'NewOwner', [eth.namehash(PROJECT), eth.id('requests'), ACCOUNT]),
+    log(ENS_MAINNET.publicResolver, 'AddressChanged', [node, 2147492101n, NFT]),
+    log(ENS_MAINNET.publicResolver, 'TextChanged', [node, 'display', 'display', 'Requests'])];
+  const entry = { id, calls: [{}, {}], changes: [
+    { name, key: 'owner', value: ACCOUNT, wrapped: false },
+    { name, resolver: ENS_MAINNET.publicResolver, key: 'Base address', value: NFT },
+    { name, resolver: ENS_MAINNET.publicResolver, key: 'display', value: 'Requests' },
+  ] };
+  const receipt = { hash: HASH, blockHash, blockNumber: 123, status: 1, logs };
+  const provider = { send: async () => '0x1', getTransaction: async () => { throw Error('Outer sender must not be assumed'); },
+    getTransactionReceipt: async () => receipt };
+  const result = { id, chainId: '0x1', atomic: true, status: 200,
+    receipts: [{ transactionHash: HASH, blockHash, blockNumber: '0x7b', status: '0x1', logs }] };
+  assert.equal(await checkedTreeBatch(eth, entry, result, provider), 'confirmed');
+  assert.equal(await checkedTreeBatch(eth, entry, { ...result, status: 100, receipts: [] }, provider), 'pending');
+  assert.equal(await checkedTreeBatch(eth, entry, { ...result, status: 400, receipts: [] }, provider), 'failed');
+  for (const patch of [{ id: HASH }, { chainId: '0x2105' }, { atomic: false }, { status: 600 }, { receipts: [] }])
+    await assert.rejects(checkedTreeBatch(eth, entry, { ...result, ...patch }, provider));
+  await assert.rejects(checkedTreeBatch(eth, entry, { ...result, receipts: [{ ...result.receipts[0], blockHash: HASH }] }, provider), /differs from Ethereum/);
+  await assert.rejects(checkedTreeBatch(eth, entry, { ...result, receipts: [{ ...result.receipts[0], logs: logs.slice(1) }] }, provider), /every reviewed/);
+  const forged = log(ENS_MAINNET.publicResolver, 'TextChanged', [node, 'display', 'display', 'Forged']);
+  await assert.rejects(checkedTreeBatch(eth, entry, { ...result, receipts: [{ ...result.receipts[0], logs: [forged] }] }, provider), /logs do not match/);
+  await assert.rejects(checkedTreeBatch(eth, entry, { ...result, status: 500 }, provider), /conflicts/);
+  receipt.logs = [];
+  assert.equal(await checkedTreeBatch(eth, entry, { ...result, status: 500,
+    receipts: [{ ...result.receipts[0], status: '0x0', logs: [] }] }, provider), 'reverted', 'A reverted user operation can have a successful outer receipt');
 });
 
 test('directory publication verifies pinned bytes and every contract identity before preparing only the root pointer', async () => {

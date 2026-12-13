@@ -28,19 +28,41 @@ try {
         'function resolver(bytes32) view returns(address)',
         'function setSubnodeRecord(bytes32,bytes32,address,address,uint64)',
         'function isApprovedForAll(address,address) view returns(bool)', 'function isApprovedFor(address,bytes32,address) view returns(bool)',
-        'function uri(uint256) view returns(string)', 'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)']);
+        'function uri(uint256) view returns(string)', 'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)',
+        'event NewOwner(bytes32 indexed node,bytes32 indexed label,address owner)',
+        'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
+        'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)']);
       const states = new Map([project, 'other.alice.eth'].map(name => [eth.namehash(name), { owner, resolver, address: '0x', records: {} }]));
-      const f = window.fixture = { states, txs: [], complete: true, chain: '0x2105', queries: [] };
+      const f = window.fixture = { states, txs: [], complete: true, chain: '0x2105', queries: [],
+        batchRequests: [], batches: new Map(), walletMethods: [], capability: 'unsupported', estimate: 100000n };
+      const blockHash = '0x' + 'b'.repeat(64);
+      const log = (address, name, args) => ({ address, ...iface.encodeEventLog(iface.getEvent(name), args) });
+      function applyCall(tx) {
+        const parsed = iface.parseTransaction(tx), logs = [];
+        if (tx.to.toLowerCase() === registry) {
+          const [parent, label, childOwner, childResolver] = parsed.args;
+          states.set(eth.keccak256(eth.concat([parent, label])), { owner: childOwner.toLowerCase(), resolver: childResolver.toLowerCase(), address: '0x', records: {} });
+          logs.push(log(registry, 'NewOwner', [parent, label, childOwner]));
+        } else for (const data of parsed.args[0]) {
+          const { name, args } = iface.parseTransaction({ data }), state = states.get(args[0]);
+          if (name === 'setText') {
+            state.records[args[1]] = args[2]; logs.push(log(tx.to, 'TextChanged', [args[0], args[1], args[1], args[2]]));
+          } else {
+            state.address = args[2]; logs.push(log(tx.to, 'AddressChanged', [...args]));
+          }
+        }
+        return logs;
+      }
       const uri = 'ipfs://baf' + 'a'.repeat(55);
       const api = network => ({
         send: async () => network === 8453 ? '0x2105' : '0x1', destroy() {},
-        getBlockNumber: async () => 200, getCode: async () => '0x6000', estimateGas: async () => 100000n,
+        getBlockNumber: async () => 200, getCode: async () => '0x6000', estimateGas: async () => f.estimate,
         getFeeData: async () => ({ maxFeePerGas: 150000000n, maxPriorityFeePerGas: 7n }),
         getNetwork: async () => ({ chainId: 1n }),
         getTransaction: async hash => f.txs.find(tx => tx.hash === hash),
         getTransactionReceipt: async hash => hash === mint ? { hash, status: 1, blockNumber: 100,
           logs: [{ address: nft, ...iface.encodeEventLog(iface.getEvent('TransferSingle'), [owner, eth.ZeroAddress, owner, 85n, 100n]) }] } :
-          f.complete ? { hash, status: f.badStatus ? null : 1, blockNumber: 180 } : null,
+          f.complete ? { hash, status: f.badStatus ? null : 1, blockNumber: 180, blockHash, logs: f.txs.find(tx => tx.hash === hash)?.logs || [] } : null,
         async call({ data }) {
           const { name, args } = iface.parseTransaction({ data }), state = states.get(args[0]) || {};
           if (name === 'aggregate3') return iface.encodeFunctionResult(name,
@@ -55,16 +77,7 @@ try {
           async sendTransaction(tx) {
             if (f.reject) { f.reject = false; throw Object.assign(Error('Wallet rejected'), { code: 'ACTION_REJECTED' }); }
             const hash = '0x' + (f.txs.length + 1).toString(16).padStart(64, '0');
-            f.txs.push({ ...tx, hash, from: owner, value: 0n, chainId: 1n });
-            const parsed = iface.parseTransaction(tx);
-            if (tx.to.toLowerCase() === registry) {
-              const [parent, label, childOwner, childResolver] = parsed.args;
-              states.set(eth.keccak256(eth.concat([parent, label])), { owner: childOwner.toLowerCase(), resolver: childResolver.toLowerCase(), address: '0x', records: {} });
-            } else for (const data of parsed.args[0]) {
-              const { name, args } = iface.parseTransaction({ data }), state = states.get(args[0]);
-              if (name === 'setText') state.records[args[1]] = args[2];
-              else state.address = args[2];
-            }
+            f.txs.push({ ...tx, hash, from: owner, value: 0n, chainId: 1n, logs: applyCall(tx) });
             return { hash, wait: async () => { if (!f.complete) throw Error('Receipt connection unavailable'); return { hash, status: 1 }; } };
           },
         }; },
@@ -77,8 +90,34 @@ try {
         window.dispatchEvent(new CustomEvent('decentcanopy:wallet-change'));
       } };
       window.ethereum = { request: async ({ method, params }) => {
+        f.walletMethods.push(method);
         if (method === 'eth_chainId') return f.chain;
         if (method === 'wallet_switchEthereumChain') { f.chain = params[0].chainId; return null; }
+        if (method === 'wallet_getCapabilities') return { '0x1': { atomic: { status: f.capability } } };
+        if (method === 'wallet_sendCalls') {
+          const request = params[0]; f.batchRequests.push(request);
+          const journal = JSON.parse(localStorage.getItem(`canopy:ens-tree:batch-pending:${owner}`));
+          if (journal?.id !== request.id || !journal.projects.every(project =>
+            JSON.parse(localStorage.getItem(`canopy:ens-tree:pending:${owner}:${project}`))?.batchId === request.id))
+            throw Error('Batch was not durably journaled before submission');
+          if (request.version !== '2.0.0' || request.chainId !== '0x1' || request.from !== owner ||
+            request.atomicRequired !== true || request.calls.some(call => call.value !== '0x0')) throw Error('Unsafe wallet batch request');
+          if (f.batchReject) { f.batchReject = false; throw Object.assign(Error('Wallet rejected batch'), { code: 4001 }); }
+          if (f.batchTooLarge) { f.batchTooLarge = false; throw Object.assign(Error('Bundle too large'), { code: 5740 }); }
+          const hash = '0x' + (1000 + f.batchRequests.length).toString(16).padStart(64, '0'), logs = request.calls.flatMap(applyCall);
+          f.txs.push({ hash, from: '0x' + '9'.repeat(40), to: '0x' + '8'.repeat(40), data: '0x1234', value: 0n, chainId: 1n, logs });
+          f.batches.set(request.id, { id: request.id, version: '2.0.0', chainId: '0x1', atomic: true, status: 200,
+            receipts: [{ transactionHash: hash, blockHash, blockNumber: '0xb4', gasUsed: '0x186a0', status: '0x1', logs }] });
+          if (f.batchResponseLost) { f.batchResponseLost = false; throw Error('Wallet response connection lost'); }
+          return { id: request.id };
+        }
+        if (method === 'wallet_getCallsStatus') {
+          const result = f.batches.get(params[0]);
+          if (!result) throw Object.assign(Error('Unknown bundle ID'), { code: 5730 });
+          return { ...result, atomic: !f.nonAtomic, receipts: result.receipts.map(row => ({
+            ...row, logs: f.incompleteLogs ? row.logs.slice(1) : row.logs,
+          })) };
+        }
         throw Error(`Unexpected wallet method ${method}`);
       } };
       const original = window.fetch;
@@ -110,6 +149,8 @@ try {
         states.set(eth.namehash('decentagency.eth'), { owner, resolver, address: '0x', records: {} });
         await openProjectEnsTree({ wallet: owner, entries: [], agencyTree: true });
       };
+      window.openAgencyProjectFixture = name => openProjectEnsTree({ wallet: owner, agencyTree: true, focusKey: 'agency-project',
+        entries: [{ key: 'agency-project', kind: 'project', title: 'Agency project', ens: name, fields: {} }] });
       await window.openTreeFixture('');
     }, { owner, nft, project, mint });
     const dialog = page.getByRole('dialog'), action = kind => dialog.locator(`[data-tree-action="${kind}"]`), field = key => dialog.locator(`[data-tree-field="${key}"]`);
@@ -208,7 +249,102 @@ try {
     }), true);
     assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
     assert.deepEqual(errors, []);
+    const settle = () => page.waitForFunction(() => !document.querySelector('dialog[aria-busy=true]'));
+    const all = dialog.locator('[data-tree-check-all]'), include = name => dialog.getByRole('checkbox', { name: `Include ${name}`, exact: true });
+    const selectedNames = await page.evaluate(async () => {
+      const directory = await (await fetch('/data/agency-ens-directory.json')).json();
+      const market = directory.contracts.filter(row => row.project === 'decentmarket.decentagency.eth');
+      const names = [market[0].name, market[1].name, 'watch-party-escrow.dmtv.decentagency.eth'];
+      for (const name of names.slice(0, 2)) fixture.states.delete(ethers.namehash(name));
+      fixture.states.get(ethers.namehash(names[2])).records.display = 'Before selected update';
+      fixture.unticked = market[2].name;
+      fixture.states.get(ethers.namehash(fixture.unticked)).records.display = 'Leave this unticked identity alone';
+      return names;
+    });
+    await all.check(); await settle();
+    assert.match(await dialog.locator('[data-tree-count]').innerText(), /^37 selected/);
+    await include(selectedNames[0]).uncheck(); await settle();
+    assert.equal(await dialog.getByRole('checkbox', { name: 'Select prepared changes for decentmarket.decentagency.eth', exact: true })
+      .evaluate(el => el.indeterminate), true);
+    assert.equal(await dialog.getByRole('checkbox', { name: 'Select prepared changes for decentagency.eth', exact: true }).isDisabled(), true);
+    await all.check(); await settle(); await all.uncheck(); await settle();
+    for (const name of selectedNames) { await include(name).check(); await settle(); }
+    await page.evaluate(() => { fixture.capability = 'ready'; });
+    await click('batch-review');
+    assert.match(await dialog.locator('[data-tree-review]').innerText(), /Wallet setup required/);
+    assert.equal(await action('batch-send').count(), 0);
+    await page.evaluate(() => { fixture.capability = 'unsupported'; });
+    await click('batch-review');
+    assert.match(await dialog.locator('[data-tree-review]').innerText(), /does not currently offer atomic batching/);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 0);
+    await page.evaluate(() => { fixture.capability = 'supported'; }); await click('batch-review');
+    await page.evaluate(() => { fixture.capability = 'ready'; }); await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /support changed/);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 0);
+    await page.evaluate(() => { fixture.capability = 'supported'; }); await click('batch-review');
+    await page.evaluate(() => { fixture.states.get(ethers.namehash('decentmarket.decentagency.eth')).owner = '0x' + '2'.repeat(40); });
+    await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /parent owner/);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 0);
+    await page.evaluate(owner => { fixture.states.get(ethers.namehash('decentmarket.decentagency.eth')).owner = owner; }, owner);
+    await click('batch-review');
+    await page.evaluate(owner => {
+      void navigator.locks.request(`canopy:ens-tree:pending:${owner}:decentmarket.decentagency.eth`, async () => {
+        fixture.lockHeld = true; await new Promise(resolve => { fixture.releaseLock = resolve; });
+      });
+    }, owner);
+    await page.waitForFunction(() => fixture.lockHeld); await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /overlapping ENS request/);
+    await page.evaluate(() => fixture.releaseLock());
+    await page.evaluate(() => { fixture.batchReject = true; }); await click('batch-review'); await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /Wallet rejected batch/);
+    assert.equal(await action('batch-status').count(), 0);
+    assert.equal(await page.evaluate(() => fixture.txs.length), 12);
+    await page.evaluate(() => { fixture.batchTooLarge = true; }); await click('batch-review'); await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /Split the selection/);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 2, 'No automatic split/retry');
+    assert.equal(await action('batch-status').count(), 0);
+    await click('close'); await page.evaluate(() => openAgencyProjectFixture('decentmarket.decentagency.eth'));
+    assert.doesNotMatch(await dialog.locator('[data-tree-names]').innerText(), /dmtv\.decentagency/);
+    await all.check(); await settle();
+    assert.match(await dialog.locator('[data-tree-count]').innerText(), /^5 selected/);
+    await all.uncheck(); await settle();
+    await click('close'); await page.evaluate(() => openAgencyFixture());
+    assert.match(await dialog.locator('[data-tree-count]').innerText(), /^3 selected/, 'Restore creator selection, not the project selection');
+    await page.evaluate(() => { fixture.batchResponseLost = true; }); await click('batch-review'); await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-pending]').innerText(), /previous batch first/);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 3);
+    assert.equal(await page.evaluate(() => fixture.txs.length), 13, 'All creation and record calls used one wallet request');
+    await click('batch-review');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /previous Ethereum request/);
+    await click('close'); await page.evaluate(() => openAgencyFixture());
+    await page.evaluate(() => { fixture.nonAtomic = true; }); await click('batch-status');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /complete atomic outcome/);
+    assert.equal(await action('batch-status').count(), 1);
+    await page.evaluate(() => { fixture.nonAtomic = false; fixture.incompleteLogs = true; }); await click('batch-status');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /every reviewed ENS change/);
+    await page.evaluate(() => { fixture.incompleteLogs = false; }); await click('batch-status');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /All selected ENS changes now match/);
+    assert.equal(await action('batch-status').count(), 0);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 3, 'Recovery never resends');
+    assert.equal(await page.evaluate(() => fixture.states.get(ethers.namehash(fixture.unticked)).records.display), 'Leave this unticked identity alone');
+    assert.equal(await page.evaluate(() => fixture.walletMethods.some(method => /upgrade|7702|sendTransaction/.test(method))), false);
+    await page.evaluate(name => {
+      fixture.states.get(ethers.namehash(name)).records.display = 'Before direct update';
+      fixture.capability = 'unsupported'; fixture.estimate = 16777217n;
+    }, selectedNames[0]);
+    await include(selectedNames[0]).check(); await settle(); await click('batch-review');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /16,777,216 gas limit/);
+    assert.equal(await page.evaluate(() => fixture.txs.length), 13);
+    await page.evaluate(() => { fixture.estimate = 16000000n; }); await click('batch-review');
+    assert.match(await dialog.locator('[data-tree-review]').innerText(), /One ordinary transaction is enough/);
+    await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /All selected ENS changes now match/);
+    assert.equal(await page.evaluate(() => fixture.txs.at(-1).gasLimit), 16777216n);
+    assert.equal(await page.evaluate(() => fixture.batchRequests.length), 3);
+    assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+    assert.deepEqual(errors, []);
     await click('close'); await page.close();
   }
-  console.log('PASS: desktop/mobile creator and project trees; grouped Agency identities; guarded directory publication; resumable steps; version children; stale ownership; wallet rejection; receipt recovery; own-indexer discovery. Offline fixtures only.');
+  console.log('PASS: desktop/mobile scoped checkbox batches; parent-first creation; exact ENS event recovery after response loss; capability and overlap guards; rejection and explicit split; direct-transaction gas cap; existing single-step, directory, mint/art and indexer flows. Offline fixtures only.');
 } finally { await browser.close(); }

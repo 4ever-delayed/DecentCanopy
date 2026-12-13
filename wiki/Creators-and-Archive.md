@@ -385,7 +385,47 @@ The panel also accepts a project-scoped handoff from a versioned release kit aft
 These public links require twelve Base confirmations and matching onchain metadata.
 The matching DecentHead kit change is prepared separately; existing pinned callers have not adopted it.
 
-Creating missing children needs their parent owner; a resolver delegate can only save existing
+**Checkbox batches.** Tick individual prepared identities, a project's checkbox for its prepared
+children, or **Select all prepared identities** in the scoped tree. Approved catalog identities are
+ready to select; custom contract edits use **Add contract edits to batch**. A reviewed release/art
+plan can instead be added in full, retaining its mint proof and project-art checks. Unknown labels
+and names without prepared edits stay read-only until their edits are prepared. Selections are
+saved locally per wallet and view; checking a box never signs or sends anything.
+
+**Review selected batch** shows every proposed owner/address/text change, including required
+missing parents. Creation is ordered parent-first, followed by resolver multicalls; stale resolver
+storage is read before creating a name so existing edition lists are still preserved. Only the
+selected identities get record writes. The approved Agency directory cannot be mixed into a batch:
+its pinned bytes and all live identities must still verify in the separate final publication step.
+
+Canopy uses EIP-5792 `wallet_sendCalls` with `atomicRequired: true` only when the connected account
+reports Ethereum `atomic.status: supported`. **`ready` means an upgrade still needs user approval**,
+not that batching is enabled; Canopy stops with setup instructions and does not request an upgrade,
+deploy a helper, transfer existing names, or grant operator approvals. If the selection is already
+one resolver transaction, an ordinary wallet transaction works without batch support.
+There is one Canopy wallet request per approved batch, not a promise that every wallet uses exactly
+one confirmation screen or one onchain transaction. Wallet-native batches get their final gas/fee
+quote in the wallet; the app does not invent a maximum fee from independent call estimates.
+Ethereum's per-transaction gas cap is 16,777,216. An explicit wallet "bundle too large" rejection asks
+the user to untick identities and review a smaller batch, never silently splitting or resending it.
+
+Batch journals are written before submission, with an app-generated ID for response-loss recovery.
+Account-wide and overlapping project locks prevent competing batch submissions; project markers also
+block the older single-step flow. Rechecking uses the saved batch ID. Confirmation requires matching
+Ethereum receipts and ENS events for every reviewed change, rather than assuming an ERC-4337
+transaction's outer sender/target is the name owner/resolver. Non-atomic, partial, mismatched and
+unknown outcomes remain pending. Confirmed batches re-read the live state; nothing else is signed
+automatically. Keep the same browser/storage and wallet available until recovery is complete.
+
+The batch planner adapts this repository's `prepareTreeStep`, `subnameTransaction`, strict record
+reads, and existing receipt journal. Searches of the local Head, Market and Busking source/worktrees
+found no reusable EIP-5792 client; Market's NFT-admin batch cannot preserve ENS parent/resolver
+authority. The receiving-app model and browser fixtures cover checkbox scope, ordered creation,
+edition preservation, capability gates, oversized rejection, response-loss recovery and exact event
+verification. These are offline acceptance fixtures, not proof of an actual wallet's UI or a live
+ENS registration.
+
+**Single-step alternative.** Creating missing children needs their parent owner; a resolver delegate can only save existing
 records. **Choose ENS wallet** can connect or switch to that owner without changing the creator
 or project scope being reviewed. Creation steps precede grouped resolver saves. Every step shows exact old/new values and
 a capped Ethereum fee quote, rechecks authority and records before signing, and retains unknown
@@ -393,7 +433,7 @@ wallet outcomes for receipt recovery instead of resending. Base contract bytecod
 This tree does not write project payment addresses or website contenthashes.
 Contract address changes can affect transfers addressed to that contract name.
 
-Agency project roots offer **Review all known contract identities** to load a project's approved
+Agency project roots offer **Review known identities step by step** to load a project's approved
 catalog records together, rather than retyping each contract. Each name creation remains a separate
 owner-confirmed Ethereum transaction; record saves are grouped by resolver. After a receipt confirms,
 the next required step gets a fresh review, never an automatic signature. The fee is a maximum for

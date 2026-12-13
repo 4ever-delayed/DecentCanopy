@@ -185,6 +185,10 @@ export async function verifiedEdition(eth, edition, base = work => withBase(eth,
 
 export async function readTreeName(eth, name, account, provider) {
   const control = await ensNameControl(name, account, { ethers: eth, provider });
+  return readTreeRecords(eth, control, provider);
+}
+
+async function readTreeRecords(eth, control, provider) {
   if (!control.resolver) return { ...control, address: '0x', records: {} };
   const resolver = new eth.Contract(control.resolver, TREE_ABI, provider);
   const [address, values] = await Promise.all([resolver.addr(control.node, BASE_COIN),
@@ -193,11 +197,9 @@ export async function readTreeName(eth, name, account, provider) {
   return { ...control, address: lower(address), records: Object.fromEntries(TREE_TEXTS.map((key, i) => [key, values[i]])) };
 }
 
-// One necessary wallet transaction at a time: missing parents first, then one resolver multicall.
-export async function prepareTreeStep(eth, requests, account, { provider, base = work => withBase(eth, work) }) {
+async function treeRequestStates(eth, requests, account, { provider, base = work => withBase(eth, work) }) {
   check(ADDRESS.test(account), 'Connect the ENS owner or record delegate wallet.');
-  check(requests.length > 0 && requests.length <= 64 && requests.every(row => row.project === requests[0].project),
-    'Review one project at a time, with at most 64 names.');
+  check(Array.isArray(requests) && requests.length > 0 && requests.length <= 64, 'Select between 1 and 64 ENS names.');
   check(BigInt(await provider.send('eth_chainId', [])) === 1n, 'ENS reads must use Ethereum mainnet.');
   check(new Set(requests.map(row => row.name)).size === requests.length, 'Duplicate ENS changes.');
   for (const row of requests) {
@@ -215,6 +217,29 @@ export async function prepareTreeStep(eth, requests, account, { provider, base =
     check(current.owner ? current.editsRecords && current.resolver : requests[i].name !== requests[i].project && !current.resolver,
       `This wallet cannot manage ${requests[i].name}. Create the project home or check its owner and resolver first.`);
   }
+  return states;
+}
+
+function recordCalls(eth, row, current, groups, changes) {
+  const iface = new eth.Interface(TREE_ABI), wanted = { ...row.records };
+  if (row.edition) wanted[SUPPORTER_EDITIONS] = addEdition(current.records[SUPPORTER_EDITIONS], row.edition.collection, row.edition.tokenId);
+  const calls = groups.get(current.resolver) || [];
+  if (row.address && row.address !== current.address) {
+    changes.push({ name: row.name, resolver: current.resolver, key: 'Base address', current: current.address, value: row.address });
+    calls.push(iface.encodeFunctionData('setAddr', [current.node, BASE_COIN, row.address]));
+  }
+  for (const [key, value] of Object.entries(wanted)) if (value && value !== (current.records[key] || '')) {
+    changes.push({ name: row.name, resolver: current.resolver, key, current: current.records[key] || '', value });
+    calls.push(iface.encodeFunctionData('setText', [current.node, key, value]));
+  }
+  groups.set(current.resolver, calls);
+}
+
+// One necessary wallet transaction at a time: missing parents first, then one resolver multicall.
+export async function prepareTreeStep(eth, requests, account, options) {
+  check(requests.length > 0 && requests.length <= 64 && requests.every(row => row.project === requests[0].project),
+    'Review one project at a time, with at most 64 names.');
+  const states = await treeRequestStates(eth, requests, account, options), { provider } = options;
   const iface = new eth.Interface(TREE_ABI), groups = new Map(), changes = [];
   for (let i = 0; i < requests.length; i++) {
     const row = requests[i], current = states[i];
@@ -227,23 +252,147 @@ export async function prepareTreeStep(eth, requests, account, { provider, base =
         tx: subnameTransaction(eth, parent, row.name.split('.')[0], account) };
     }
     check(current.editsRecords && current.resolver, `This wallet cannot save records on ${row.name}.`);
-    const wanted = { ...row.records };
-    if (row.edition) wanted[SUPPORTER_EDITIONS] = addEdition(current.records[SUPPORTER_EDITIONS], row.edition.collection, row.edition.tokenId);
-    const calls = groups.get(current.resolver) || [];
-    if (row.address && row.address !== current.address) {
-      changes.push({ name: row.name, resolver: current.resolver, key: 'Base address', current: current.address, value: row.address });
-      calls.push(iface.encodeFunctionData('setAddr', [current.node, BASE_COIN, row.address]));
-    }
-    for (const [key, value] of Object.entries(wanted)) if (value && value !== (current.records[key] || '')) {
-      changes.push({ name: row.name, resolver: current.resolver, key, current: current.records[key] || '', value });
-      calls.push(iface.encodeFunctionData('setText', [current.node, key, value]));
-    }
-    groups.set(current.resolver, calls);
+    recordCalls(eth, row, current, groups, changes);
   }
   const group = [...groups].find(([, calls]) => calls.length);
   if (!group) return { kind: 'done', changes: [] };
   return { kind: 'records', changes: changes.filter(change => change.resolver === group[0]),
     tx: { to: group[0], data: iface.encodeFunctionData('multicall', [group[1]]) } };
+}
+
+export const ETH_TRANSACTION_GAS_LIMIT = 16777216n;
+
+export async function prepareTreeBatch(eth, requests, account, options) {
+  check(!requests.some(row => DIRECTORY_KEY in row.records), 'Publish the verified Agency directory separately, after all identity batches.');
+  const states = await treeRequestStates(eth, requests, account, options);
+  const live = new Map(requests.map((row, i) => [row.name, states[i]])), planned = new Map();
+  const calls = [], changes = [], names = [], groups = new Map();
+  async function ensureName(name, project) {
+    if (planned.has(name)) return planned.get(name);
+    let current = live.get(name);
+    if (!current) {
+      current = await ensNameControl(name, account, { ethers: eth, provider: options.provider });
+      live.set(name, current);
+    }
+    if (current.owner) return current;
+    check(name !== project, 'Create or link the project ENS home first.');
+    check(!current.resolver, 'This unowned name already has a resolver. Review it in ENS Manager.');
+    const parent = await ensureName(name.split('.').slice(1).join('.'), project);
+    check(parent.controls, 'Only the live parent owner can create this child; a record delegate cannot.');
+    check(names.length < 64, 'Too many missing parent names. Split the selection into smaller batches.');
+    calls.push({ ...subnameTransaction(eth, parent, name.split('.')[0], account), value: '0x0' });
+    changes.push({ name, key: 'owner', current: '', value: lower(account), wrapped: parent.wrapped });
+    names.push({ name, project });
+    // Resolver storage can survive an earlier registration. Read it even when the registry has no resolver.
+    const future = await readTreeRecords(eth, { ...current, wrapped: parent.wrapped, owner: lower(account),
+      resolver: ENS_MAINNET.publicResolver, controls: true, editsRecords: true }, options.provider);
+    planned.set(name, future);
+    return future;
+  }
+  for (const row of requests) await ensureName(row.name, row.project);
+  for (let i = 0; i < requests.length; i++) recordCalls(eth, requests[i], planned.get(requests[i].name) || states[i], groups, changes);
+  const iface = new eth.Interface(TREE_ABI);
+  for (const [to, records] of groups) if (records.length)
+    calls.push({ to, data: iface.encodeFunctionData('multicall', [records]), value: '0x0' });
+  const authority = [...live].sort(([a], [b]) => a.localeCompare(b)).map(([name, state]) =>
+    ({ name, owner: state.owner, resolver: state.resolver, wrapped: state.wrapped, controls: state.controls, editsRecords: state.editsRecords }));
+  return { kind: calls.length ? 'batch' : 'done', calls, changes, names, authority };
+}
+
+export async function treeBatchCapability(injected, account) {
+  check(typeof injected?.request === 'function' && ADDRESS.test(account), 'Connect the ENS wallet before checking batch support.');
+  let capabilities;
+  try { capabilities = await injected.request({ method: 'wallet_getCapabilities', params: [account, ['0x1']] }); }
+  catch (error) {
+    if ([-32601, 4200].includes(Number(error.code))) return 'unavailable';
+    throw error;
+  }
+  const status = capabilities?.['0x1']?.atomic?.status;
+  check(status === undefined || ['supported', 'ready', 'unsupported'].includes(status), 'The wallet returned an unknown Ethereum batch capability.');
+  return status || 'unavailable';
+}
+
+export async function checkedTreeTransaction(entry, hash, provider) {
+  check(/^0x[0-9a-fA-F]{64}$/.test(hash), 'Enter the Ethereum transaction hash from your wallet.');
+  const [tx, receipt] = await Promise.all([provider.getTransaction(hash), provider.getTransactionReceipt(hash)]);
+  check(tx && receipt, 'Receipt is still unavailable. The pending request was retained.');
+  check(receipt.status != null && [0, 1].includes(Number(receipt.status)) &&
+    Number.isSafeInteger(receipt.blockNumber) && receipt.blockNumber > 0 &&
+    lower(receipt.hash) === lower(hash) && lower(tx.hash) === lower(hash),
+  'The Ethereum receipt could not be verified. The pending request was retained.');
+  check(lower(tx.from) === entry.account && lower(tx.to) === lower(entry.tx.to) &&
+    lower(tx.data) === lower(entry.tx.data) && tx.value === 0n && BigInt(tx.chainId) === 1n,
+  'That receipt does not match this ENS request.');
+  return receipt;
+}
+
+const BATCH_EVENTS = [
+  'event NewOwner(bytes32 indexed node,bytes32 indexed label,address owner)',
+  'event NameWrapped(bytes32 indexed node,bytes name,address owner,uint32 fuses,uint64 expiry)',
+  'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
+  'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)',
+];
+
+export async function checkedTreeBatch(eth, entry, result, provider) {
+  check(result?.id === entry.id && /^0x[0-9a-f]+$/i.test(result?.chainId) && BigInt(result.chainId) === 1n,
+    'The wallet batch identifier or chain does not match. The pending request was retained.');
+  check(BigInt(await provider.send('eth_chainId', [])) === 1n, 'ENS receipt reads must use Ethereum mainnet.');
+  if (result.status === 100) return 'pending';
+  if (result.status === 400) {
+    check(!result.receipts?.length, 'The wallet reported an offchain failure with receipts. Check its activity; the pending request was retained.');
+    return 'failed';
+  }
+  check(result.atomic === true && [200, 500].includes(result.status),
+    'The wallet did not confirm a complete atomic outcome. Do not resend; inspect its activity and check this batch again.');
+  check(Array.isArray(result.receipts) && result.receipts.length > 0 && result.receipts.length <= entry.calls.length &&
+    new Set(result.receipts.map(row => lower(row.transactionHash))).size === result.receipts.length,
+  'The wallet batch receipts are incomplete. The pending request was retained.');
+  const logs = [], canonicalLogs = [];
+  for (const row of result.receipts) {
+    check(/^0x[0-9a-f]{64}$/i.test(row.transactionHash) && /^0x[0-9a-f]{64}$/i.test(row.blockHash) &&
+      /^0x[0-9a-f]+$/i.test(row.blockNumber) && BigInt(row.blockNumber) > 0n &&
+      ['0x0', '0x1'].includes(row.status) && Array.isArray(row.logs), 'A wallet receipt is malformed. The pending request was retained.');
+    const receipt = await provider.getTransactionReceipt(row.transactionHash);
+    check(receipt && lower(receipt.hash) === lower(row.transactionHash) && lower(receipt.blockHash) === lower(row.blockHash) &&
+      BigInt(receipt.blockNumber) === BigInt(row.blockNumber) && [0, 1].includes(receipt.status) && Array.isArray(receipt.logs),
+    'A batch receipt is unavailable or differs from Ethereum. The pending request was retained.');
+    if (result.status === 200) check(row.status === '0x1' && receipt.status === 1, 'A batch transaction reverted. The pending request was retained.');
+    const fingerprint = log => JSON.stringify([lower(log.address), lower(log.data), log.topics?.map(lower)]);
+    const available = receipt.logs.map(fingerprint);
+    for (const log of row.logs) {
+      const index = available.indexOf(fingerprint(log));
+      check(index >= 0, 'Wallet batch logs do not match Ethereum. The pending request was retained.');
+      available.splice(index, 1); logs.push(log);
+    }
+    canonicalLogs.push(...receipt.logs);
+  }
+  const iface = new eth.Interface(BATCH_EVENTS);
+  function matches(change, source) {
+    const node = eth.namehash(change.name);
+    return source.some(log => {
+      const emitter = change.key === 'owner' ? change.wrapped ? ENS_MAINNET.nameWrapper : ENS_MAINNET.registry : change.resolver;
+      if (lower(log.address) !== lower(emitter)) return false;
+      const event = iface.parseLog(log);
+      if (!event) return false;
+      const args = event.args;
+      if (change.key === 'owner') return change.wrapped ?
+        event.name === 'NameWrapped' && args.node === node && lower(args.owner) === change.value :
+        event.name === 'NewOwner' && args.node === eth.namehash(change.name.split('.').slice(1).join('.')) &&
+          args.label === eth.id(change.name.split('.')[0]) && lower(args.owner) === change.value;
+      if (change.key === 'Base address') return event.name === 'AddressChanged' && args.node === node &&
+        args.coinType === BigInt(BASE_COIN) && lower(args.newAddress) === change.value;
+      return event.name === 'TextChanged' && args.node === node && args.key === change.key && args.value === change.value;
+    });
+  }
+  check(entry.changes.length > 0, 'The saved batch has no reviewed changes.');
+  if (result.status === 500) {
+    check(!entry.changes.some(change => matches(change, canonicalLogs)),
+      'The reported failure conflicts with ENS events. The pending request was retained.');
+    return 'reverted';
+  }
+  check(entry.changes.every(change => matches(change, logs)),
+    'Ethereum events do not confirm every reviewed ENS change. The pending request was retained.');
+  return 'confirmed';
 }
 
 export function releaseTreeLink(search) {
