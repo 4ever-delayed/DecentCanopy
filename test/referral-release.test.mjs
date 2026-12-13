@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REFERRAL_FUND, splitReferralPayload } from '../scripts/canopy-referral-plan.mjs';
 import { CANOPY_REFERRAL_SPLIT } from '../scripts/vendor/busking/canopy-referral-split.mjs';
-import { unclaimedReferrals, releaseQueue, releaseCard, basketRows, canRelease, mountReferralRelease } from '../scripts/referral-release.mjs';
+import { unclaimedReferrals, releaseQueue, releaseCard, claimCard, basketRows, canRelease, mountReferralRelease } from '../scripts/referral-release.mjs';
 
 const jolly = '0x807061df657a7697c04045da7d16d941861caabc', vac = '0x405bb3cdf23833bb27bad6629b7cd4f01688235f';
 const campaign = { id: 'c1', title: 'Seed Referral Campaign', application: 'decentcanopy', template: 'supporter-referral', fund: REFERRAL_FUND,
@@ -71,6 +71,15 @@ test('a card offers one Release for the whole basket and names who gets what', (
   assert.doesNotMatch(html, /confirm/i);
   assert.match(releaseCard(item, { person: w => w, steward: '0x' + '1'.repeat(40), state }), /Waiting for/);
   assert.deepEqual([canRelease(item, jolly), canRelease(item, vac), canRelease(item, '0x' + '1'.repeat(40)), canRelease({ ...item, stage: 'pending' }, jolly), canRelease({ ...item, stage: 'pay' }, '0x' + '1'.repeat(40))], [true, true, false, false, true]);
+});
+
+test('the For You claim card shows each side its referral tally', () => {
+  const state = { campaigns: [campaign], members: [member], claims: [] };
+  const [item] = releaseQueue(state, new Map([[`c1:${vac}`, mint]]), now);
+  const person = w => w === jolly ? 'Jolly' : 'Vac';
+  assert.match(claimCard(item, vac, { person, stats: { referred: [], earned: 0 } }), /data-referral-stats>🌱 Invited by Jolly · 🤝 0 referred · 🎁 0 earned</);
+  assert.match(claimCard(item, jolly, { person, stats: { referred: [{}], earned: 1 } }), /data-referral-stats>🤝 1 referred · 🎁 1 earned</);
+  assert.doesNotMatch(claimCard(item, vac, { person }), /data-referral-stats/);
 });
 
 // A stand-in for the page: the worker, the wallet prompts and the document, enough to run the mounted Release-all button.

@@ -970,7 +970,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
   const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person,
-    payee: address => person(address, true), nameOf, notice, run: guard, pay,
+    payee: address => person(address, true), nameOf, notice, run: guard, pay, progress: referralProgress,
     sendReward: async item => {
       if (!item) throw new Error('No gift is ready to send; ↻ refresh');
       await sendFirstProjectReward({ state, item, w: await wallet(), owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,

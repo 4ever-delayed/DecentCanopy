@@ -132,15 +132,16 @@ export function releaseCard(item, { person, payee = person, steward, state }) {
     <p class="cc-meta">${esc(item.campaign.title)} ${proof}</p><ol class="rr-steps">${steps}</ol>${basketHtml(rows, payee)}${action}</article>`;
 }
 
-export function claimCard(item, me, { person }) {
+export function claimCard(item, me, { person, stats }) {
   const other = me === item.subject ? item.referrer : item.subject;
+  const tally = stats ? `<p class="cc-meta" data-referral-stats>${me === item.subject ? `🌱 Invited by ${person(item.referrer)} · ` : ''}🤝 ${stats.referred.length} referred · 🎁 ${stats.earned} earned</p>` : '';
   return `<article class="cc-card referral-claim"><div class="cc-card-head"><span aria-hidden="true">🎁</span>
-    <strong>Your referral reward is ready</strong></div>
+    <strong>Your referral reward is ready</strong></div>${tally}
     <p>${me === item.subject ? 'Your first Supporter series' : `${person(other)}’s first Supporter series`} (#${esc(item.mint.tokenId)}) is minted. One tap files the claim for you both; a steward then releases the rewards.</p>
     <button type="button" class="toolbar-btn" data-referral-claim="${esc(item.campaign.id)}|${esc(item.subject)}">🎁 Claim</button></article>`;
 }
 
-export function mountReferralRelease({ win = window, doc = document, root, api, config, person, payee = person, nameOf = wallet => wallet, notice, run, pay, sendReward }) {
+export function mountReferralRelease({ win = window, doc = document, root, api, config, person, payee = person, nameOf = wallet => wallet, notice, run, pay, sendReward, progress }) {
   const store = win.DecentForYouItems ||= new Map();
   const mints = new Map();
   let reading = null;
@@ -165,7 +166,7 @@ export function mountReferralRelease({ win = window, doc = document, root, api, 
     badge(isSteward ? moving.length : 0);
     const mine = queue.filter(i => i.stage === 'claim' && me && [i.referrer, i.subject].includes(me));
     store.set('referral-claim', mine.map(i => ({ wallet: me, key: `referral-claim:${i.campaign.id}:${i.subject}`,
-      html: claimCard(i, me, { person }), ping: '🎁 Your referral reward is ready ✨' })));
+      html: claimCard(i, me, { person, stats: progress?.(state, i.campaign.id, me) }), ping: '🎁 Your referral reward is ready ✨' })));
     win.dispatchEvent(new win.CustomEvent('decentcanopy:for-you-items'));
   }
   async function detect() {
