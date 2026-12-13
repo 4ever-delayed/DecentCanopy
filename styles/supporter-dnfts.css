@@ -67,6 +67,42 @@
 .edition-share:hover, .edition-share:focus-visible { color: #fff; background: #27563f; outline: 2px solid #ffe7a0; }
 .edition-share svg { width: 60%; height: 60%; }
 .edition-share [role=status]:not(:empty) { position: absolute; right: 100%; padding: .2rem .4rem; border-radius: .35rem; background: #11291f; color: #fff; font: 600 .75rem system-ui; }
+.edition-economics { position: absolute; right: .3rem; bottom: .3rem; z-index: 2; display: grid; place-items: center; min-width: 36px; min-height: 36px; padding: .2rem; border-radius: 50%; border: 1px solid #ffd487; background: #11291f; color: #fff3d6; box-shadow: 0 1px 5px #0009; font: 700 1.25rem system-ui; cursor: pointer; }
+.edition-economics:hover, .edition-economics:focus-visible { background: #27563f; color: #fff; outline: 2px solid #ffe7a0; outline-offset: 2px; }
+.supporter-economics { box-sizing: border-box; width: min(58rem,calc(100vw - 1.5rem)); max-width: none; max-height: 92dvh; padding: 1.2rem; overflow-y: auto; border: 1px solid #80dbc2; border-radius: 1rem; color: #f4f4e8; background: #0d2121; font: .9rem/1.5 system-ui,sans-serif; }
+.supporter-economics::backdrop { background: #050e13d9; }
+.econ-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; }
+.econ-header h2 { font-size: 1.4rem; line-height: 1.2; margin: .3rem 0; }
+.econ-header small, .econ-eyebrow { color: #ffd487; font-weight: 750; letter-spacing: .06em; }
+.econ-close { flex: 0 0 44px; height: 44px; padding: 0; color: #fff3d6; background: #15302e; border: 1px solid #80dbc2; border-radius: 50%; font: 1.5rem system-ui; cursor: pointer; }
+.supporter-economics section { margin-top: 1rem; padding: 1rem; border: 1px solid #47655a; border-radius: .7rem; background: #15302e; }
+.supporter-economics h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.supporter-economics p { margin: .5rem 0; }
+.supporter-economics small { color: #c0cec3; }
+.supporter-economics figure { margin: 1rem 0; }
+.supporter-economics figcaption { font-weight: 750; font-size: 1rem; }
+.supporter-economics a, .supporter-economics a:visited { color: #ffd487; text-decoration: underline; text-underline-offset: .2em; }
+.supporter-economics :is(button,select,a,summary):focus-visible { outline: 2px solid #ffd487; outline-offset: 3px; }
+.econ-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1rem 0; }
+.econ-controls label { display: grid; align-content: start; gap: .3rem; font-size: .8rem; }
+.econ-controls select { width: 100%; min-width: 0; padding: .5rem; font: inherit; color: #f4f4e8; background: #0d2121; border: 1px solid #80dbc2; border-radius: .4rem; }
+.econ-tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem; }
+.econ-tiles strong { display: block; color: #b7ffda; font-size: clamp(.95rem,2.4vw,1.55rem); overflow-wrap: anywhere; }
+.econ-flow { margin-top: .8rem; }
+.econ-bar { display: flex; overflow: hidden; height: 1rem; margin: .4rem 0; border-radius: .25rem; background: #47655a; }
+.econ-bar span { display: block; }
+.econ-creator { background: #94dfae; } .econ-agency { background: #ffd487; } .econ-seller { background: #82c3ee; }
+.econ-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .8rem; }
+.econ-legend i { display: inline-block; width: .7rem; height: .7rem; margin-right: .3rem; border-radius: .15rem; }
+.econ-table { overflow-x: auto; }
+.econ-table table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.econ-table th, .econ-table td { text-align: right; padding: .4rem; border-bottom: 1px solid #47655a; }
+.econ-table th:first-child { text-align: left; }
+.supporter-economics svg { display: block; width: 100%; max-width: 580px; height: auto; margin: .5rem auto; }
+.supporter-economics svg text { font: 13px system-ui; fill: #f4f4e8; }
+.supporter-economics details { margin-top: .8rem; }
+.supporter-economics summary { color: #ffd487; cursor: pointer; }
+@media (max-width: 620px) { .supporter-economics { padding: .75rem; } .supporter-economics section { padding: .75rem; } .econ-controls { grid-template-columns: 1fr; } .econ-tiles { font-size: .75rem; gap: .4rem; } }
 .shelf-flip { cursor: pointer; }
 .shelf-art-faces, .shelf-art-face { position: absolute; inset: 0; border-radius: inherit; }
 .shelf-art-faces { transform-style: preserve-3d; transition: transform .36s ease; }

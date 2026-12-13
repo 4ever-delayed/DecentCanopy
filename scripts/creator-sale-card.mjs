@@ -3,6 +3,7 @@ import { officialEmblem, projectBuyerSupported, openProjectCheckout } from './cr
 import { ownedBadge } from './edition-wallet.mjs';
 import { holderControls } from './supporter-list-held.mjs';
 import { shareEdition } from './edition-share.mjs';
+import { economicsButton } from './supporter-economics.mjs';
 
 export function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -71,7 +72,7 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   const front = element('div', '', 'sale-edition-front');
   appendEditionImage(front,(row.pictures || []).map(p=>p.url),`${name} · collectible front`,`#${row.tokenId} · NFT artwork unavailable`);
   ownedBadge(front, row.collection, row.tokenId);
-  front.append(shareEdition(row));
+  front.append(shareEdition(row), economicsButton(row, () => fresh() ? row : null));
   const foot = element('div', '', 'sale-terms'), info = element('div');
   info.append(element('strong', price), element('small', `${row.quantity} available · Base`));
   const order = direct ? buyControls(row,purchase) : null;

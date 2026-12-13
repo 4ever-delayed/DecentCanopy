@@ -5,6 +5,7 @@ import { holderControls } from './supporter-list-held.mjs';
 import { NFT } from './supporter-connections.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
 import { shareEdition, sharedOfferIndex } from './edition-share.mjs';
+import { economicsButton } from './supporter-economics.mjs';
 
 window.CanopyProjectSales = {
   createSaleOrbits,
@@ -12,8 +13,8 @@ window.CanopyProjectSales = {
     const [kind, chain, collection, tokenId] = id.split(':');
     if (kind !== 'supporter-edition' || chain !== '8453' || collection !== NFT || !/^\d+$/.test(tokenId)) return;
     const panel = element('section'), art = element('div',`Edition #${tokenId}`,'sale-edition-front');
-    const share = shareEdition({collection,tokenId});
-    art.append(share);
+    const share = shareEdition({collection,tokenId}), economics = economicsButton({collection,tokenId});
+    art.append(share,economics);
     target.replaceChildren(panel);
     const refresh = () => window.CanopyProjectSales.edition(target,id,issuer);
     const sell = holderControls(tokenId,issuer,refresh);
@@ -31,7 +32,7 @@ window.CanopyProjectSales = {
         const pictures = await listingPictures({tokenId,collection,metadataURI},token,model,
           t => window.CanopyRepositoryActivity?.releaseMirror(window.CanopyRepositoryActivityUI?.getData(),t));
         if (art.isConnected) {
-          art.replaceChildren(share);
+          art.replaceChildren(share,economics);
           appendEditionImage(art,pictures.map(p=>p.url),`Edition #${tokenId}`,`Edition #${tokenId} · artwork unavailable`);
         }
       } catch (error) { console.warn('[Canopy edition art]',error.message); }
