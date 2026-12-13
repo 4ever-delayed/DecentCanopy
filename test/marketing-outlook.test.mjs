@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { marketingOutlook } from '../scripts/marketing-outlook.mjs';
+import { marketingOutlook, renderAudienceMap } from '../scripts/marketing-outlook.mjs';
+
+test('audience map presents unranked hypotheses without claiming measured demographics', () => {
+  const html = renderAudienceMap();
+  for (const region of ['North America', 'Latin America', 'Europe', 'Africa & Middle East', 'Asia-Pacific'])
+    assert.ok(html.includes(region), `missing candidate region: ${region}`);
+  for (const persona of ['Independent creators', 'Fans and community supporters', 'Collectors and resellers'])
+    assert.ok(html.includes(persona), `missing audience hypothesis: ${persona}`);
+  assert.match(html, /not measured demographics/);
+  assert.match(html, /equal-sized markers/);
+  assert.match(html, /does not show measured audience locations or market size/);
+  assert.doesNotMatch(html, /\d+%/);
+});
 
 test('working cohort counts partial sets without treating buyers or resales as new creators', () => {
   const m = marketingOutlook('working', 10);

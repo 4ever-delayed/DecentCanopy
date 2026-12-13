@@ -35,6 +35,51 @@ const number = n => n.toLocaleString('en-US');
 const dollars = cents => (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 const line = (label, count, max) => `<div class="outlook-line"><span>${label}</span><b>${number(count)}</b>
   <i aria-hidden="true" style="--width:${100 * count / max}%"></i></div>`;
+const audienceRegions = [
+  ['North America', 'outlook-region-0'],
+  ['Latin America', 'outlook-region-1'],
+  ['Europe', 'outlook-region-2'],
+  ['Africa & Middle East', 'outlook-region-3'],
+  ['Asia-Pacific', 'outlook-region-4'],
+];
+export function renderAudienceMap() {
+  return `<section class="outlook-audience" aria-labelledby="outlook-audience-title">
+    <h3 id="outlook-audience-title">🌍 Who and where to test</h3>
+    <p>Working hypotheses, not measured demographics. Age, income, identity and actual audience locations are unknown.</p>
+    <div class="outlook-audience-grid">
+      <figure class="outlook-world">
+        <figcaption>Candidate regions <small>equal markers · no ranking or market-share claim</small></figcaption>
+        <svg viewBox="0 0 640 300" role="img" aria-label="Illustrative world map with equal-sized markers for five regions to test; it does not show measured audience locations or market size.">
+          <g class="outlook-land">
+            <path d="M56 67 83 48 116 49 130 63 157 59 177 76 167 91 148 96 138 115 119 120 108 142 89 136 81 119 63 109 52 91Z"/>
+            <path d="m161 151 20 7 15 24-5 25-13 22-4 30-13 20-10-19 2-23-9-24 8-24-5-21Z"/>
+            <path d="m274 76 18-16 30 3 14 13-9 13-23 4-13 12-15-8Z"/>
+            <path d="m294 116 28-14 35 6 22 17-11 20-25 7-11 22-20 1-13-20-19-9 2-19Z"/>
+            <path d="m337 69 32-19 47 5 26-10 48 9 28 21 44 8 20 19-17 16-33-4-21 17-31-3-18 17-22-9-19 9-20-12-24 5-11-18-27-5-17-19-24 2-13-18Z"/>
+            <path d="m508 198 22-10 31 7 15 17-12 16-31 2-22-12Z"/>
+            <path d="m584 148 9-4 7 8-6 10-10-3Z"/>
+          </g>
+          <g aria-hidden="true">
+            <circle class="outlook-region-0" cx="123" cy="94" r="10"/>
+            <circle class="outlook-region-1" cx="174" cy="190" r="10"/>
+            <circle class="outlook-region-2" cx="319" cy="91" r="10"/>
+            <circle class="outlook-region-3" cx="337" cy="151" r="10"/>
+            <circle class="outlook-region-4" cx="484" cy="111" r="10"/>
+          </g>
+        </svg>
+        <ul class="outlook-region-legend">${audienceRegions.map(([label, color]) =>
+          `<li><i class="${color}" aria-hidden="true"></i>${label}</li>`).join('')}</ul>
+        <p>Use these as small, comparable outreach tests—not a claim that demand is already present in each region.</p>
+      </figure>
+      <div class="outlook-personas" aria-label="Behavioral audience hypotheses">
+        <h4>Three audiences to learn from</h4>
+        <article><b>Independent creators</b><span>May want a direct way to invite support around a project.</span><small>Measure: launch → paid first sales → next project.</small></article>
+        <article><b>Fans and community supporters</b><span>May want to fund a specific creator and keep a project-linked edition.</span><small>Measure: paid conversion and repeat support.</small></article>
+        <article><b>Collectors and resellers</b><span>May value collectible editions and transferability; resale can still mean a loss.</span><small>Measure: completed trades and realized outcomes, not listings alone.</small></article>
+      </div>
+    </div>
+  </section>`;
+}
 function stack(parts) {
   const total = parts.reduce((sum, [, count]) => sum + count, 0);
   return `<div class="outlook-stack" aria-hidden="true">${parts.map(([, count], i) =>
@@ -45,6 +90,7 @@ function stack(parts) {
 
 export function mountMarketingOutlook(root) {
   const response = root.querySelector('[data-response]'), resale = root.querySelector('[data-resale]');
+  root.querySelector('[data-outlook-audience]').innerHTML = renderAudienceMap();
   function render() {
     const m = marketingOutlook(response.value, Number(resale.value)), a = m.assumptions;
     root.querySelector('[data-outlook-assumptions]').textContent =
