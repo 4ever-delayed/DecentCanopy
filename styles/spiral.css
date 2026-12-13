@@ -342,6 +342,11 @@ body {
   color: var(--text);
 }
 
+.contract-directory { position: relative; margin-top: .65rem; padding: .65rem; border-radius: .6rem; background: #102a27ed; color: #f1fff8; font-size: .8rem; overflow-wrap: anywhere; }
+.contract-directory p { margin: 0 0 .4rem; }
+.contract-directory nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .4rem; }
+.contract-directory a, .contract-directory a:visited { display: inline-block; padding: .25rem .45rem; border: 1px solid #8addc1; border-radius: .35rem; color: #ffe1a0; text-decoration: none; }
+.contract-directory a:hover, .contract-directory a:focus-visible { color: #fff; background: #295744; outline: 2px solid #ffe1a0; }
 .spiral-breadcrumbs {
   flex: 1 1 100%;
   display: flex;

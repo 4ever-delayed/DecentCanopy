@@ -1,0 +1,1604 @@
+{
+  "format": "decent-ens-directory",
+  "version": 1,
+  "namespace": "decentagency.eth",
+  "chainId": 8453,
+  "generatedAt": "2026-12-13T11:52:34.245Z",
+  "scope": "Current Agency contract proposals and the existing published project tree; not all ecosystem deployments.",
+  "projects": [
+    {
+      "name": "decenthead.decentagency.eth",
+      "display": "DecentHead",
+      "projectId": "head"
+    },
+    {
+      "name": "decentmarket.decentagency.eth",
+      "display": "DecentMarket",
+      "projectId": "market"
+    },
+    {
+      "name": "djuke.decentagency.eth",
+      "display": "DJuke",
+      "projectId": "decent-jukebox"
+    },
+    {
+      "name": "dvert.decentagency.eth",
+      "display": "DVert",
+      "projectId": "dvert"
+    },
+    {
+      "name": "dbusk.decentagency.eth",
+      "display": "DBusk",
+      "projectId": "dbusk-radio"
+    },
+    {
+      "name": "decentbusking.decentagency.eth",
+      "display": "DecentBusking",
+      "projectId": "decent-busking"
+    },
+    {
+      "name": "bignuten.decentagency.eth",
+      "display": "BigNuten",
+      "projectId": "big-nuten"
+    },
+    {
+      "name": "bnute.decentagency.eth",
+      "display": "BigNuten",
+      "projectId": "big-nuten"
+    },
+    {
+      "name": "decentcalendar.decentagency.eth",
+      "display": "DecentCalendar",
+      "projectId": "calendar"
+    },
+    {
+      "name": "dcal.decentagency.eth",
+      "display": "DecentCalendar",
+      "projectId": "calendar"
+    },
+    {
+      "name": "decentpilgrimages.decentagency.eth",
+      "display": "DecentPilgrimages",
+      "projectId": "pilgrimages"
+    },
+    {
+      "name": "decentcanopy.decentagency.eth",
+      "display": "DecentCanopy",
+      "projectId": "decent-canopy"
+    },
+    {
+      "name": "voyager.decentagency.eth",
+      "display": "Decent Voyager",
+      "projectId": "asteroid"
+    },
+    {
+      "name": "dhearse.decentagency.eth",
+      "display": "DHearse",
+      "projectId": "dhearse"
+    },
+    {
+      "name": "dmtv.decentagency.eth",
+      "display": "DMTv",
+      "projectId": "dmtv"
+    },
+    {
+      "name": "decentmusictelevision.decentagency.eth",
+      "display": "DMTv",
+      "projectId": "dmtv"
+    },
+    {
+      "name": "decentlending.decentagency.eth",
+      "display": "DecentLending / DLend",
+      "projectId": "artfi"
+    },
+    {
+      "name": "dlend.decentagency.eth",
+      "display": "DecentLending / DLend",
+      "projectId": "artfi"
+    },
+    {
+      "name": "decentwills.decentagency.eth",
+      "display": "DecentWills",
+      "projectId": "decent-wills"
+    },
+    {
+      "name": "dwills.decentagency.eth",
+      "display": "DecentWills",
+      "projectId": "decent-wills"
+    },
+    {
+      "name": "decentcanvas.decentagency.eth",
+      "display": "DecentCanvas",
+      "projectId": "canvas"
+    },
+    {
+      "name": "decentfoot.decentagency.eth",
+      "display": "DecentFooter",
+      "projectId": "footer"
+    },
+    {
+      "name": "decentcodecamp.decentagency.eth",
+      "display": "DecentCodeCamp",
+      "projectId": "code-camp"
+    },
+    {
+      "name": "decentsmarthome.decentagency.eth",
+      "display": "DecentSmartHome",
+      "projectId": "arduino-smarthome"
+    },
+    {
+      "name": "jollysimsiddhi.decentagency.eth",
+      "display": "JollySimSiddhi",
+      "projectId": "jolly-sim-siddhi"
+    },
+    {
+      "name": "decentairdrop.decentagency.eth",
+      "display": "DecentAirdrop",
+      "projectId": "airdrop"
+    },
+    {
+      "name": "decentescrow.decentagency.eth",
+      "display": "DecentEscrow",
+      "projectId": "escrow"
+    },
+    {
+      "name": "decentinvoice.decentagency.eth",
+      "display": "DecentInvoice",
+      "projectId": "invoice"
+    },
+    {
+      "name": "decentsubscriptions.decentagency.eth",
+      "display": "DecentSubscriptions",
+      "projectId": "subscriptions"
+    },
+    {
+      "name": "umbrellaacademy.decentagency.eth",
+      "display": "Umbrella Academy",
+      "projectId": "umbrella-academy"
+    },
+    {
+      "name": "decentnda.decentagency.eth",
+      "display": "DecentNDA",
+      "projectId": "nda"
+    },
+    {
+      "name": "dnda.decentagency.eth",
+      "display": "DecentNDA",
+      "projectId": "nda"
+    },
+    {
+      "name": "decentlanguage.decentagency.eth",
+      "display": "DecentLanguage",
+      "projectId": "dlang"
+    },
+    {
+      "name": "dlang.decentagency.eth",
+      "display": "DecentLanguage",
+      "projectId": "dlang"
+    },
+    {
+      "name": "the-rabbit-hole.decentagency.eth",
+      "display": "The Rabbit Hole",
+      "projectId": "the-rabbit-hole"
+    },
+    {
+      "name": "qartcode.decentagency.eth",
+      "display": "qArt-code",
+      "projectId": "qart-code"
+    },
+    {
+      "name": "decentoutreach.decentagency.eth",
+      "display": "DecentOutReach",
+      "projectId": "decent-outreach"
+    },
+    {
+      "name": "dreach.decentagency.eth",
+      "display": "DReach",
+      "projectId": "dreach"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "creator-minter.decentmarket.decentagency.eth",
+      "parent": "decentmarket.decentagency.eth",
+      "project": "decentmarket.decentagency.eth",
+      "address": "0x3e62ef3e204799ffd658b37b32ff8a359c0af4ad",
+      "display": "Creator Supporter Minter",
+      "description": "Creator Supporter Minter. Base contract for DecentMarket.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+      "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+      "url": "https://basescan.org/address/0x3e62ef3e204799ffd658b37b32ff8a359c0af4ad#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/creator-supporter-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/creator-supporter-base.json"
+        }
+      ]
+    },
+    {
+      "name": "seller-listings.decentmarket.decentagency.eth",
+      "parent": "decentmarket.decentagency.eth",
+      "project": "decentmarket.decentagency.eth",
+      "address": "0x77a4d39e1926db9870de6172ab8079c2cfa68946",
+      "display": "Supporter Seller Listings",
+      "description": "Supporter Seller Listings. Base contract for DecentMarket.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+      "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+      "url": "https://basescan.org/address/0x77a4d39e1926db9870de6172ab8079c2cfa68946#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/creator-supporter-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/creator-supporter-base.json"
+        }
+      ]
+    },
+    {
+      "name": "supporter-collection.decentmarket.decentagency.eth",
+      "parent": "decentmarket.decentagency.eth",
+      "project": "decentmarket.decentagency.eth",
+      "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+      "display": "DecentNFT v0.2",
+      "description": "DecentNFT v0.2. Base contract for DecentMarket.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+      "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+      "url": "https://basescan.org/address/0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        },
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-reserves.json"
+        },
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/releases/download/v1.0.0/supporter-minted.json"
+        },
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/releases/download/v3.3.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/dbuskradio",
+          "url": "https://github.com/a-decent-agency/dbuskradio/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/releases/download/v1.0.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/decentjukebox",
+          "url": "https://github.com/a-decent-agency/decentjukebox/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/dhearse",
+          "url": "https://github.com/a-decent-agency/dhearse/releases/download/v0.1.1/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/data/supporter-dnfts.json"
+        },
+        {
+          "repo": "a-decent-agency/dvert",
+          "url": "https://github.com/a-decent-agency/dvert/releases/download/v0.2.1/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decenthead",
+          "url": "https://github.com/thejollylama/decenthead/releases/download/v2.0.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/releases/download/v0.3.1/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentpilgrimages",
+          "url": "https://github.com/thejollylama/decentpilgrimages/releases/download/v0.1.1/supporter-evidence.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        },
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-reserves.json"
+        },
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentvoyager/releases/download/v1.0.0/supporter-minted.json"
+        },
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/releases/download/v3.3.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentcalendar/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "project": "dbusk.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dbuskradio/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentbusking/releases/download/v1.0.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentcanopy/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "project": "djuke.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/decentjukebox/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "project": "dhearse.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dhearse/releases/download/v0.1.1/supporter-evidence.json"
+        },
+        {
+          "project": "dmtv.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/data/supporter-dnfts.json"
+        },
+        {
+          "project": "dvert.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dvert/releases/download/v0.2.1/supporter-evidence.json"
+        },
+        {
+          "project": "decenthead.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decenthead/releases/download/v2.0.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentmarket/releases/download/v0.3.1/supporter-evidence.json"
+        },
+        {
+          "project": "decentpilgrimages.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentpilgrimages/releases/download/v0.1.1/supporter-evidence.json"
+        }
+      ]
+    },
+    {
+      "name": "nft-v03.decentmarket.decentagency.eth",
+      "parent": "decentmarket.decentagency.eth",
+      "project": "decentmarket.decentagency.eth",
+      "address": "0x64d5adc50e5513975eff7e9ba366b7ee58586fa3",
+      "display": "DecentNFT v0.3",
+      "description": "DecentNFT v0.3. Base contract for DecentMarket.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+      "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+      "url": "https://basescan.org/address/0x64d5adc50e5513975eff7e9ba366b7ee58586fa3#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/dbusk-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/dbusk-base.json"
+        }
+      ]
+    },
+    {
+      "name": "sales-escrow.decentmarket.decentagency.eth",
+      "parent": "decentmarket.decentagency.eth",
+      "project": "decentmarket.decentagency.eth",
+      "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+      "display": "Supporter sales escrow",
+      "description": "Supporter sales escrow. Base contract for DecentMarket.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+      "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+      "url": "https://basescan.org/address/0x31b07b83e99a9bdf379bf40225b8a80d3804c89d#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-reserves.json"
+        },
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/releases/download/v1.0.0/supporter-minted.json"
+        },
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/releases/download/v3.3.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/dbuskradio",
+          "url": "https://github.com/a-decent-agency/dbuskradio/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/releases/download/v1.0.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/decentjukebox",
+          "url": "https://github.com/a-decent-agency/decentjukebox/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/dhearse",
+          "url": "https://github.com/a-decent-agency/dhearse/releases/download/v0.1.1/supporter-evidence.json"
+        },
+        {
+          "repo": "a-decent-agency/dvert",
+          "url": "https://github.com/a-decent-agency/dvert/releases/download/v0.2.1/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decenthead",
+          "url": "https://github.com/thejollylama/decenthead/releases/download/v2.0.0/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/releases/download/v0.3.1/supporter-evidence.json"
+        },
+        {
+          "repo": "thejollylama/decentpilgrimages",
+          "url": "https://github.com/thejollylama/decentpilgrimages/releases/download/v0.1.1/supporter-evidence.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-reserves.json"
+        },
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentvoyager/releases/download/v1.0.0/supporter-minted.json"
+        },
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/releases/download/v3.3.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentcalendar/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "project": "dbusk.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dbuskradio/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentbusking/releases/download/v1.0.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentcanopy/releases/download/v0.1.0/supporter-evidence.json"
+        },
+        {
+          "project": "djuke.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/decentjukebox/releases/download/v0.2.0/supporter-evidence.json"
+        },
+        {
+          "project": "dhearse.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dhearse/releases/download/v0.1.1/supporter-evidence.json"
+        },
+        {
+          "project": "dvert.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/a-decent-agency/dvert/releases/download/v0.2.1/supporter-evidence.json"
+        },
+        {
+          "project": "decenthead.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decenthead/releases/download/v2.0.0/supporter-evidence.json"
+        },
+        {
+          "project": "decentmarket.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentmarket/releases/download/v0.3.1/supporter-evidence.json"
+        },
+        {
+          "project": "decentpilgrimages.decentagency.eth",
+          "kind": "edition",
+          "source": "https://github.com/thejollylama/decentpilgrimages/releases/download/v0.1.1/supporter-evidence.json"
+        }
+      ]
+    },
+    {
+      "name": "performance-escrow.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0x20c08f2e877389d68cfbcf49664211e8ce9554ec",
+      "display": "Live Performance Escrow",
+      "description": "Live Performance Escrow. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0x20c08f2e877389d68cfbcf49664211e8ce9554ec#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-escrow-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-escrow-base.json"
+        }
+      ]
+    },
+    {
+      "name": "performance-assets.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0x64a5ce57c5da4c35688b72366ec505e020ec9ce8",
+      "display": "Live Performance Assets Escrow",
+      "description": "Live Performance Assets Escrow. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0x64a5ce57c5da4c35688b72366ec505e020ec9ce8#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-assets-escrow-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-assets-escrow-base.json"
+        }
+      ]
+    },
+    {
+      "name": "tip-router-v01.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0xaa0207731e9f836273634f7b08ce87ffaa125183",
+      "display": "Busking Tip Router",
+      "description": "Busking Tip Router. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0xaa0207731e9f836273634f7b08ce87ffaa125183#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-base.json"
+        }
+      ]
+    },
+    {
+      "name": "split-tip-router.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0xf774e24cda0732fa57b167a57d30204842df30dd",
+      "display": "Busking Split Tip Router",
+      "description": "Busking Split Tip Router. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0xf774e24cda0732fa57b167a57d30204842df30dd#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-v02-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-v02-base.json"
+        }
+      ]
+    },
+    {
+      "name": "split-wallet-factory.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0x05d1151d75b4369343f983f5f0233bdcec5ba84a",
+      "display": "Song Split Wallet Factory",
+      "description": "Song Split Wallet Factory. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0x05d1151d75b4369343f983f5f0233bdcec5ba84a#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/song-split-wallets-v01-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/song-split-wallets-v01-base.json"
+        }
+      ]
+    },
+    {
+      "name": "split-wallet-implementation.decentbusking.decentagency.eth",
+      "parent": "decentbusking.decentagency.eth",
+      "project": "decentbusking.decentagency.eth",
+      "address": "0xc42d8aae0ef078cae573824ca784da2e9743da6d",
+      "display": "Song Split Wallet implementation",
+      "description": "Song Split Wallet implementation. Base contract for DecentBusking.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+      "url": "https://basescan.org/address/0xc42d8aae0ef078cae573824ca784da2e9743da6d#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/song-split-wallets-v01-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/song-split-wallets-v01-base.json"
+        }
+      ]
+    },
+    {
+      "name": "watch-party-escrow.dmtv.decentagency.eth",
+      "parent": "dmtv.decentagency.eth",
+      "project": "dmtv.decentagency.eth",
+      "address": "0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e",
+      "display": "Watch-party escrow",
+      "description": "Watch-party escrow. Base contract for DMTv.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-header.png",
+      "url": "https://basescan.org/address/0xb3dcff996eb00e0b59b05d9748e75a7b6cd4b90e#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/2c0c67cc9f0bcba7c6ec7c5960b7d17c378cf5e7/deployments/watch-party-escrow-v2-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "dmtv.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/2c0c67cc9f0bcba7c6ec7c5960b7d17c378cf5e7/deployments/watch-party-escrow-v2-base.json"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/2c0c67cc9f0bcba7c6ec7c5960b7d17c378cf5e7/deployments/watch-party-escrow-v2-base.json"
+        }
+      ],
+      "previousNames": [
+        "watch-party-escrow.decentbusking.decentagency.eth"
+      ]
+    },
+    {
+      "name": "requests-v05.djuke.decentagency.eth",
+      "parent": "djuke.decentagency.eth",
+      "project": "djuke.decentagency.eth",
+      "address": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
+      "display": "DJuke v0.5",
+      "description": "DJuke v0.5. Base contract for DJuke.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-header.png",
+      "url": "https://basescan.org/address/0xf51d2f7892cf9d49e14df4afdf227a59ee170a51#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "a-decent-agency/decentjukebox",
+          "url": "https://github.com/a-decent-agency/decentjukebox/blob/3958594ca7f355f412894291cb12de8dd2b12ed1/index.html"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v05-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "djuke.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/a-decent-agency/decentjukebox/blob/3958594ca7f355f412894291cb12de8dd2b12ed1/index.html"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v05-base.json"
+        }
+      ]
+    },
+    {
+      "name": "sponsored-playlist.djuke.decentagency.eth",
+      "parent": "djuke.decentagency.eth",
+      "project": "djuke.decentagency.eth",
+      "address": "0x093d2dbccba612d2b2ad9b620ca4d0a03d98fe11",
+      "display": "DJuke sponsored playlist module",
+      "description": "DJuke sponsored playlist module. Base contract for DJuke.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-header.png",
+      "url": "https://basescan.org/address/0x093d2dbccba612d2b2ad9b620ca4d0a03d98fe11#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v05-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v05-base.json"
+        }
+      ]
+    },
+    {
+      "name": "longform-escrow.djuke.decentagency.eth",
+      "parent": "djuke.decentagency.eth",
+      "project": "djuke.decentagency.eth",
+      "address": "0x3465fd98c2572febdc0c4eaf9ad0f9878349a2d1",
+      "display": "DJuke long-form escrow",
+      "description": "DJuke long-form escrow. Base contract for DJuke.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-header.png",
+      "url": "https://basescan.org/address/0x3465fd98c2572febdc0c4eaf9ad0f9878349a2d1#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/6fc3fd65f969dd7b336d9b8e049a8d2eca5d830a/deployments/djuke-longform-escrow-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "djuke.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/6fc3fd65f969dd7b336d9b8e049a8d2eca5d830a/deployments/djuke-longform-escrow-base.json"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentmarket/blob/6fc3fd65f969dd7b336d9b8e049a8d2eca5d830a/deployments/djuke-longform-escrow-base.json"
+        }
+      ]
+    },
+    {
+      "name": "campaigns.dvert.decentagency.eth",
+      "parent": "dvert.decentagency.eth",
+      "project": "dvert.decentagency.eth",
+      "address": "0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f",
+      "display": "DeVert v0.2",
+      "description": "DeVert v0.2. Base contract for DVert.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-header.png",
+      "url": "https://basescan.org/address/0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v02-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v02-base.json"
+        }
+      ]
+    },
+    {
+      "name": "paid-queue.dvert.decentagency.eth",
+      "parent": "dvert.decentagency.eth",
+      "project": "dvert.decentagency.eth",
+      "address": "0x3a771295af7f15b68c53251683916b65440ed8d3",
+      "display": "DVert paid queue",
+      "description": "DVert paid queue. Base contract for DVert.",
+      "repository": "thejollylama/decentmarket",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-header.png",
+      "url": "https://basescan.org/address/0x3a771295af7f15b68c53251683916b65440ed8d3#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "repo": "thejollylama/decentbusking",
+          "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "repo": "thejollylama/decentmarket",
+          "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v02-base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md"
+        },
+        {
+          "project": "decentbusking.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v02-base.json"
+        }
+      ]
+    },
+    {
+      "name": "appointments.decentcalendar.decentagency.eth",
+      "parent": "decentcalendar.decentagency.eth",
+      "project": "decentcalendar.decentagency.eth",
+      "address": "0xa61869fd9c4376ff1da9e7df48b5ba746d4bd048",
+      "display": "DCal Appointments",
+      "description": "DCal Appointments. Base contract for DecentCalendar.",
+      "repository": "thejollylama/decentcalendar",
+      "avatar": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+      "url": "https://basescan.org/address/0xa61869fd9c4376ff1da9e7df48b5ba746d4bd048#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-appointments-1.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-appointments-1.json"
+        }
+      ]
+    },
+    {
+      "name": "invitations.decentcalendar.decentagency.eth",
+      "parent": "decentcalendar.decentagency.eth",
+      "project": "decentcalendar.decentagency.eth",
+      "address": "0xde00a0b54fb76dc453b3a68522c592617430556c",
+      "display": "DCal Invitations",
+      "description": "DCal Invitations. Base contract for DecentCalendar.",
+      "repository": "thejollylama/decentcalendar",
+      "avatar": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+      "url": "https://basescan.org/address/0xde00a0b54fb76dc453b3a68522c592617430556c#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-invitations-1.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-invitations-1.json"
+        }
+      ]
+    },
+    {
+      "name": "booking.decentcalendar.decentagency.eth",
+      "parent": "decentcalendar.decentagency.eth",
+      "project": "decentcalendar.decentagency.eth",
+      "address": "0x56844e14d2e29fb8d9df04b1f19fb9d732c5063a",
+      "display": "DCal Booking",
+      "description": "DCal Booking. Base contract for DecentCalendar.",
+      "repository": "thejollylama/decentcalendar",
+      "avatar": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+      "url": "https://basescan.org/address/0x56844e14d2e29fb8d9df04b1f19fb9d732c5063a#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-timebox-1.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-timebox-1.json"
+        }
+      ]
+    },
+    {
+      "name": "booking-rewards.decentcalendar.decentagency.eth",
+      "parent": "decentcalendar.decentagency.eth",
+      "project": "decentcalendar.decentagency.eth",
+      "address": "0xb079b367efa71aa4c9358d4a46d72dfd0af4bc44",
+      "display": "DCal Booking Rewards",
+      "description": "DCal Booking Rewards. Base contract for DecentCalendar.",
+      "repository": "thejollylama/decentcalendar",
+      "avatar": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+      "url": "https://basescan.org/address/0xb079b367efa71aa4c9358d4a46d72dfd0af4bc44#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcalendar",
+          "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-booking-rewards-1.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcalendar.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-booking-rewards-1.json"
+        }
+      ]
+    },
+    {
+      "name": "treasury.bignuten.decentagency.eth",
+      "parent": "bignuten.decentagency.eth",
+      "project": "bignuten.decentagency.eth",
+      "address": "0x9ac977ed07953b97575cde424c9bb67b53d9d09e",
+      "display": "BigNuten Treasury",
+      "description": "BigNuten Treasury. Base contract for BigNuten.",
+      "repository": "thejollylama/bignuten_vanilla",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+      "url": "https://basescan.org/address/0x9ac977ed07953b97575cde424c9bb67b53d9d09e#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "governance.bignuten.decentagency.eth",
+      "parent": "bignuten.decentagency.eth",
+      "project": "bignuten.decentagency.eth",
+      "address": "0x9c9ae39400b9c723dd395211ab643eac3dfbfc5a",
+      "display": "BigNuten Governance",
+      "description": "BigNuten Governance. Base contract for BigNuten.",
+      "repository": "thejollylama/bignuten_vanilla",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+      "url": "https://basescan.org/address/0x9c9ae39400b9c723dd395211ab643eac3dfbfc5a#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "network-registry.bignuten.decentagency.eth",
+      "parent": "bignuten.decentagency.eth",
+      "project": "bignuten.decentagency.eth",
+      "address": "0x0670b43b689d51fd04741b52507d4f87c24a5e75",
+      "display": "BigNuten Network Registry",
+      "description": "BigNuten Network Registry. Base contract for BigNuten.",
+      "repository": "thejollylama/bignuten_vanilla",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+      "url": "https://basescan.org/address/0x0670b43b689d51fd04741b52507d4f87c24a5e75#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "streak-bet.bignuten.decentagency.eth",
+      "parent": "bignuten.decentagency.eth",
+      "project": "bignuten.decentagency.eth",
+      "address": "0xffd8453ee3b2ff62dc2132dd59a42f9f50447c95",
+      "display": "StreakBet Escrow",
+      "description": "StreakBet Escrow. Base contract for BigNuten.",
+      "repository": "thejollylama/bignuten_vanilla",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+      "url": "https://basescan.org/address/0xffd8453ee3b2ff62dc2132dd59a42f9f50447c95#code",
+      "sources": [
+        {
+          "repo": "thejollylama/bignuten_vanilla",
+          "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "bignuten.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "pilots.voyager.decentagency.eth",
+      "parent": "voyager.decentagency.eth",
+      "project": "voyager.decentagency.eth",
+      "address": "0xa2e9d9773d924f09460bb427cc959413e7fc0719",
+      "display": "VoyagerPilots",
+      "description": "VoyagerPilots. Base contract for Decent Voyager.",
+      "repository": "thejollylama/decentvoyager",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+      "url": "https://basescan.org/address/0xa2e9d9773d924f09460bb427cc959413e7fc0719#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "arena.voyager.decentagency.eth",
+      "parent": "voyager.decentagency.eth",
+      "project": "voyager.decentagency.eth",
+      "address": "0xd7cbf782b95e05b24eb7d90a5ff3dd02b10f4b45",
+      "display": "VoyagerArena",
+      "description": "VoyagerArena. Base contract for Decent Voyager.",
+      "repository": "thejollylama/decentvoyager",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+      "url": "https://basescan.org/address/0xd7cbf782b95e05b24eb7d90a5ff3dd02b10f4b45#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "prizes.voyager.decentagency.eth",
+      "parent": "voyager.decentagency.eth",
+      "project": "voyager.decentagency.eth",
+      "address": "0x4584c9d9b7c2bfc13b2c762d3ecd2a068d2bed1a",
+      "display": "VoyagerPrizes",
+      "description": "VoyagerPrizes. Base contract for Decent Voyager.",
+      "repository": "thejollylama/decentvoyager",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+      "url": "https://basescan.org/address/0x4584c9d9b7c2bfc13b2c762d3ecd2a068d2bed1a#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "stamps.voyager.decentagency.eth",
+      "parent": "voyager.decentagency.eth",
+      "project": "voyager.decentagency.eth",
+      "address": "0x66e8db66f074d2eb8910160f374d74958436ce4f",
+      "display": "VoyagerStamps",
+      "description": "VoyagerStamps. Base contract for Decent Voyager.",
+      "repository": "thejollylama/decentvoyager",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+      "url": "https://basescan.org/address/0x66e8db66f074d2eb8910160f374d74958436ce4f#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json"
+        }
+      ]
+    },
+    {
+      "name": "rewards.voyager.decentagency.eth",
+      "parent": "voyager.decentagency.eth",
+      "project": "voyager.decentagency.eth",
+      "address": "0xca55a59bd2c15d0f11ae5f7e7e96bb58eb0b7de5",
+      "display": "Voyager Rewards",
+      "description": "Voyager Rewards. Base contract for Decent Voyager.",
+      "repository": "thejollylama/decentvoyager",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+      "url": "https://basescan.org/address/0xca55a59bd2c15d0f11ae5f7e7e96bb58eb0b7de5#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-rewards.json"
+        },
+        {
+          "repo": "thejollylama/decentvoyager",
+          "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/dhearse-v0.1.1.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "voyager.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-rewards.json"
+        },
+        {
+          "project": "dhearse.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/dhearse-v0.1.1.json"
+        }
+      ]
+    },
+    {
+      "name": "rounds.decentlanguage.decentagency.eth",
+      "parent": "decentlanguage.decentagency.eth",
+      "project": "decentlanguage.decentagency.eth",
+      "address": "0xd0f666df2dd23437f5e4d7eb975295b5885ee15e",
+      "display": "DLang round contract",
+      "description": "DLang round contract. Base contract for DecentLanguage.",
+      "repository": "thejollylama/dlang",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+      "url": "https://basescan.org/address/0xd0f666df2dd23437f5e4d7eb975295b5885ee15e#code",
+      "sources": [
+        {
+          "repo": "thejollylama/dlang",
+          "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentlanguage.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "ommm.decentlanguage.decentagency.eth",
+      "parent": "decentlanguage.decentagency.eth",
+      "project": "decentlanguage.decentagency.eth",
+      "address": "0xd3244ac3552e983bdf2b9dd5c0fe51410447b778",
+      "display": "Ommm",
+      "description": "Ommm. Base contract for DecentLanguage.",
+      "repository": "thejollylama/dlang",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+      "url": "https://basescan.org/address/0xd3244ac3552e983bdf2b9dd5c0fe51410447b778#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentcanopy",
+          "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/payroll-assets.json"
+        },
+        {
+          "repo": "thejollylama/dlang",
+          "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentcanopy.decentagency.eth",
+          "kind": "use",
+          "source": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/payroll-assets.json"
+        },
+        {
+          "project": "decentlanguage.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "voice-pool.decentlanguage.decentagency.eth",
+      "parent": "decentlanguage.decentagency.eth",
+      "project": "decentlanguage.decentagency.eth",
+      "address": "0x9c700ad2bda94f7a604cd93fec179088259547c8",
+      "display": "DLang voice pool",
+      "description": "DLang voice pool. Base contract for DecentLanguage.",
+      "repository": "thejollylama/dlang",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+      "url": "https://basescan.org/address/0x9c700ad2bda94f7a604cd93fec179088259547c8#code",
+      "sources": [
+        {
+          "repo": "thejollylama/dlang",
+          "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentlanguage.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "learning-pool.decentlanguage.decentagency.eth",
+      "parent": "decentlanguage.decentagency.eth",
+      "project": "decentlanguage.decentagency.eth",
+      "address": "0x3b565e005e2d411e252510eaf367cbb1b1fec5fa",
+      "display": "DLang learning pool",
+      "description": "DLang learning pool. Base contract for DecentLanguage.",
+      "repository": "thejollylama/dlang",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+      "url": "https://basescan.org/address/0x3b565e005e2d411e252510eaf367cbb1b1fec5fa#code",
+      "sources": [
+        {
+          "repo": "thejollylama/dlang",
+          "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentlanguage.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "distributor.decentairdrop.decentagency.eth",
+      "parent": "decentairdrop.decentagency.eth",
+      "project": "decentairdrop.decentagency.eth",
+      "address": "0x64ace0bdc76c18fa07dbe2cdc8caab510fb71961",
+      "display": "DecentAirdropV1",
+      "description": "DecentAirdropV1. Base contract for DecentAirdrop.",
+      "repository": "thejollylama/decentairdrop",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-header.png",
+      "url": "https://basescan.org/address/0x64ace0bdc76c18fa07dbe2cdc8caab510fb71961#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentairdrop",
+          "url": "https://github.com/thejollylama/decentairdrop/blob/67d573710830954e01751904eb477d3bef85481e/data/deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentairdrop.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentairdrop/blob/67d573710830954e01751904eb477d3bef85481e/data/deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "vault.decentescrow.decentagency.eth",
+      "parent": "decentescrow.decentagency.eth",
+      "project": "decentescrow.decentagency.eth",
+      "address": "0xe693df57df02a037ed462bf6d3cc225067235ed7",
+      "display": "DecentEscrowV1",
+      "description": "DecentEscrowV1. Base contract for DecentEscrow.",
+      "repository": "thejollylama/decentescrow",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-header.png",
+      "url": "https://basescan.org/address/0xe693df57df02a037ed462bf6d3cc225067235ed7#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentescrow",
+          "url": "https://github.com/thejollylama/decentescrow/blob/8d2b712ca9c98be0fd01be35dc6011fb2e493729/default/deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentescrow.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentescrow/blob/8d2b712ca9c98be0fd01be35dc6011fb2e493729/default/deployment.json"
+        }
+      ]
+    },
+    {
+      "name": "subscriptions.decentsubscriptions.decentagency.eth",
+      "parent": "decentsubscriptions.decentagency.eth",
+      "project": "decentsubscriptions.decentagency.eth",
+      "address": "0x71b6d4e7d6f71a50d7c1638058a13c5655dcaeae",
+      "display": "DecentSubscriptionsV1",
+      "description": "DecentSubscriptionsV1. Base contract for DecentSubscriptions.",
+      "repository": "thejollylama/decentsubscriptions",
+      "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-avatar.png",
+      "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-header.png",
+      "url": "https://basescan.org/address/0x71b6d4e7d6f71a50d7c1638058a13c5655dcaeae#code",
+      "sources": [
+        {
+          "repo": "thejollylama/decentsubscriptions",
+          "url": "https://github.com/thejollylama/decentsubscriptions/blob/03aaa1752a575cfb62fa17a9a86928d0d1e61d0a/default/deployment.json"
+        }
+      ],
+      "connections": [
+        {
+          "project": "decentsubscriptions.decentagency.eth",
+          "kind": "deployment",
+          "source": "https://github.com/thejollylama/decentsubscriptions/blob/03aaa1752a575cfb62fa17a9a86928d0d1e61d0a/default/deployment.json"
+        }
+      ]
+    }
+  ],
+  "sourceDigests": {
+    "data/agency-contract-names.json": "6d66777926f645ec4a10004900ac830f1d0a6980983fb20ac72182806714175b",
+    "data/ens-publication.json": "2355415d846e3ee044ad627e19e130b8a6c204c956d1a45212ceff6ad668e261",
+    "data/base-ledger-inventory.json": "be370d2f9d7cadc6d3bc5ea374bfc4659db19c6b4d1547e5b6e419c4f80c9870"
+  }
+}
