@@ -1,4 +1,4 @@
-// The header wallet orb shows the connected wallet's primary ENS name, keeps it across chain changes and ignores stale lookups.
+// The header wallet orb shows the connected wallet's primary ENS name without a "Wallet connected" line, keeps it across chain changes and ignores stale lookups.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -27,7 +27,7 @@ try {
     const file = url.pathname === '/ethers.js' ? 'relay/node_modules/ethers/dist/ethers.umd.min.js' : url.pathname.slice(1);
     await route.fulfill({ contentType: 'text/javascript; charset=utf-8', body: await readFile(new URL(file, root)) });
   });
-  const label = page.locator('#wallet-address-label');
+  const label = page.locator('#wallet-address-label'), prompt = page.locator('#wallet-button-label');
   const shows = text => page.waitForFunction(text => document.getElementById('wallet-address-label').textContent === text, text);
   const switchTo = async (account, text) => {
     await page.evaluate(account => { window.wallet.accounts = [account]; window.wallet.emit('accountsChanged', [account]); }, account);
@@ -35,6 +35,7 @@ try {
   };
   await page.goto(origin);
   await shows('steward.eth · Base');
+  assert.equal(await prompt.isHidden(), true, 'a connected orb shows only its name line');
   assert.equal(await label.getAttribute('title'), named);
   assert.match(await page.locator('#wallet-connect-button').getAttribute('aria-label'), /steward\.eth, 0xa{40}$/);
   // Switching to Ethereum for ENS steps keeps the name on screen in the same frame.
@@ -47,8 +48,12 @@ try {
   await page.waitForTimeout(600);
   assert.equal(await label.textContent(), '0xbbbb…bbbb · Chain 1', 'a late name for the previous wallet must not label this one');
   await switchTo(slow, 'slow.eth · Chain 1');
+  await page.evaluate(() => { window.wallet.accounts = []; window.wallet.emit('accountsChanged', []); });
+  await shows('Not connected');
+  assert.equal(await prompt.isVisible(), true, 'the Connect wallet prompt returns after disconnecting');
+  assert.equal(await prompt.textContent(), 'Connect wallet');
   assert.deepEqual(errors, []);
-  console.log('Passed: wallet orb shows the primary ENS name, keeps it across chain changes, ignores stale lookups and keeps unnamed wallets short.');
+  console.log('Passed: wallet orb shows only the primary ENS name line, keeps it across chain changes, ignores stale lookups, keeps unnamed wallets short and brings back Connect wallet.');
 } finally {
   await browser.close();
 }

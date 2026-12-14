@@ -22,7 +22,7 @@
 
     const name = wallet ? ensNames.get(wallet.address.toLowerCase()) : '';
     button.classList.toggle('connected', Boolean(wallet));
-    label.textContent = wallet ? 'Wallet connected' : 'Connect wallet';
+    label.hidden = Boolean(wallet);
     address.textContent = wallet
       ? `${name || shortAddress(wallet.address)} · ${wallet.chainId === BASE_CHAIN_ID ? 'Base' : `Chain ${wallet.chainId}`}`
       : 'Not connected';
