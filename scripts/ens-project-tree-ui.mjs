@@ -135,14 +135,18 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     at('[data-tree-count]').textContent = `${checked.size} selected${account() ? '' : ' · connect wallet to save selection'}`;
   }
   function paintNames() {
+    // The directory root has no checkbox edits; its own panel publishes the directory after every identity verifies.
+    const directoryRow = n => agencyTree && !focusKey && n.project === DIRECTORY_ROOT && n.name === DIRECTORY_ROOT;
     const branch = (project, parent) => [...nodes.values()].filter(n => n.project === project && n.parent === parent)
       .sort((a, b) => (a.name || a.label).localeCompare(b.name || b.label)).map(n =>
         `<li><div class="tree-name-row"><input type="checkbox" data-tree-pick="${esc(`${project}:${n.node}`)}"
         aria-label="${esc(n.name === project ? `Select prepared changes for ${n.name}` : `Include ${n.name || 'unknown name'}`)}"
-        ${choiceIds(n).length ? '' : 'disabled data-tree-disabled title="Add reviewed edits first; the directory is published separately."'}>
+        ${choiceIds(n).length ? '' : `disabled data-tree-disabled title="${directoryRow(n) ? 'Nothing to tick here. Click the name to publish the directory.' :
+          'Add reviewed edits first; the directory is published separately.'}"`}>
         <button type="button" class="tree-name" data-tree-node="${esc(`${project}:${n.node}`)}" ${selected?.node === n.node && selected.project === project ? 'aria-current="true"' : ''}>
-        <span aria-hidden="true">${n.parent ? '⬡' : '🌱'}</span><span>${esc(n.name || `Unknown label ${n.label}`)}
-        <small>${n.proposal ? 'Proposed · not registration proof' : n.indexed ? 'Indexed · select to verify' : 'Known name · select to verify'}</small></span></button>
+        <span aria-hidden="true">${directoryRow(n) ? '📒' : n.parent ? '⬡' : '🌱'}</span><span>${esc(n.name || `Unknown label ${n.label}`)}
+        <small>${directoryRow(n) ? 'Last step · click to publish the directory' : n.proposal ? 'Proposed · not registration proof' :
+          n.indexed ? 'Indexed · select to verify' : 'Known name · select to verify'}</small></span></button>
         </div><ul>${branch(project, n.node)}</ul></li>`).join('');
     at('[data-tree-names]').innerHTML = projects.map(p => `<section><h3>${esc(p.title)}</h3>${p.names.length ?
       p.names.map(name => `<ul class="tree-branches">${branch(name, '')}</ul>`).join('') :

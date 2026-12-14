@@ -423,14 +423,12 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const invite = storedInvite(win.sessionStorage);
     const inv = invite?.campaignId === c.id ? referralInvite(state, invite, me, now) : null;
     const left = Number.isInteger(c.remainingAwards) ? c.remainingAwards : c.maxAwards;
-    const consent = JSON.stringify([me, c.id, c.version, c.terms, c.endsAt, c.claimDeadline, inv?.referrer]);
-    const terms = `<label class="fp-check"><input type="checkbox" data-cc-terms value="${esc(consent)}"> I accept the terms (ⓘ)</label>`;
     let body = '';
     if (!me) body = `<p class="fp-muted">👛 Connect on Base to join${inv ? ` · invited by ${person(inv.referrer)}` : ''}</p>`;
     else if (r.role === 'none') {
       const invited = inv && !inv.problem;
       body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}</p>` : ''}
-        ${phase === 'open' && !inv?.problem && (invited || canRefer(c, me)) ? `<div class="cc-row">${terms}<button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
+        ${phase === 'open' && !inv?.problem && (invited || canRefer(c, me)) ? `<div class="cc-row"><button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
           ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}`;
     } else {
       let link = '';
@@ -488,10 +486,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         phase === 'ended' && me && (state.members || []).some(m => m.campaignId === c.id && m.wallet === me);
     }).sort((a, b) => Date.parse(a.endsAt) - Date.parse(b.endsAt));
     const cards = dialog.querySelector('[data-cc-cards]');
-    const checked = new Set([...cards.querySelectorAll('[data-cc-terms]:checked')].map(input => input.value));
     cards.innerHTML = list.map(c => c.template === 'pinner' ? pinnerCard(c, me, now) : referralCard(c, me, now)).join('') ||
       `<p class="cc-empty">${state ? '🌱 No live campaigns yet · ⚸ fund the next one' : '⏳ Loading campaigns…'}</p>`;
-    for (const input of cards.querySelectorAll('[data-cc-terms]')) input.checked = checked.has(input.value);
     hydrateTips(dialog);
     if (focusId) {
       const card = dialog.querySelector(`[data-cc-campaign="${CSS.escape(focusId)}"]`);
@@ -828,8 +824,6 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         () => { input.select(); notice('Select and copy the link.'); });
     }
     if (button.dataset.ccJoin) void guard(async () => {
-      const card = button.closest('[data-cc-campaign]');
-      if (!card.querySelector('[data-cc-terms]')?.checked) throw new Error('Tick “I accept the terms” first (ⓘ shows them)');
       const campaign = await join(button.dataset.ccJoin, button.dataset.ccRef || '');
       notice(campaign.template === 'pinner' ? '✓ Joined.' : '✓ Joined · 🔗 copy your link below.');
     });
