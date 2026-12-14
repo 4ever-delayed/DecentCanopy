@@ -5,31 +5,53 @@
   const BACKUP_MANIFEST_URL = 'https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/data/ipfs-backup.json';
   const SITE_MANIFEST_URL = 'https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/ipfs-site.json';
   const SITE_CID = /^baf[a-z2-7]{20,100}$/;
+  // Resolved against this script, so the orb shares primary-ens.mjs and its lookup cache with the page's modules.
+  const ENS_MODULE = new URL('primary-ens.mjs', document.currentScript?.src || new URL('scripts/', location.href)).href;
+  const ensNames = new Map();
   let wallet = null, walletRead = 0;
 
   function shortAddress(address) {
     return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
   }
 
+  function paintWallet() {
+    const button = document.getElementById('wallet-connect-button');
+    const label = document.getElementById('wallet-button-label');
+    const address = document.getElementById('wallet-address-label');
+    if (!button || !label || !address) return false;
+
+    const name = wallet ? ensNames.get(wallet.address.toLowerCase()) : '';
+    button.classList.toggle('connected', Boolean(wallet));
+    label.textContent = wallet ? 'Wallet connected' : 'Connect wallet';
+    address.textContent = wallet
+      ? `${name || shortAddress(wallet.address)} · ${wallet.chainId === BASE_CHAIN_ID ? 'Base' : `Chain ${wallet.chainId}`}`
+      : 'Not connected';
+    address.title = wallet ? wallet.address : 'No wallet connected';
+    button.setAttribute('aria-label', wallet
+      ? `Wallet connected: ${name ? `${name}, ` : ''}${wallet.address}`
+      : 'Connect wallet using MetaMask');
+    return true;
+  }
+
+  // Shows the wallet's primary ENS name once found (ethers checks it resolves back to the wallet); until then, the short address.
+  async function showEnsName(address) {
+    const key = address.toLowerCase();
+    try {
+      const { ensNameOf } = await import(ENS_MODULE);
+      const name = await ensNameOf(window, key);
+      if (!name) return;
+      ensNames.set(key, name);
+      if (wallet?.address.toLowerCase() === key) paintWallet();
+    } catch (error) {
+      console.warn('[Canopy wallet ENS]', error);
+    }
+  }
+
   function publishWalletState(nextWallet) {
     wallet = nextWallet;
     window.decentCanopyWallet = nextWallet;
     window.dispatchEvent(new CustomEvent('decentcanopy:wallet-change', { detail: nextWallet }));
-
-    const button = document.getElementById('wallet-connect-button');
-    const label = document.getElementById('wallet-button-label');
-    const address = document.getElementById('wallet-address-label');
-    if (!button || !label || !address) return;
-
-    button.classList.toggle('connected', Boolean(nextWallet));
-    label.textContent = nextWallet ? 'Wallet connected' : 'Connect wallet';
-    address.textContent = nextWallet
-      ? `${shortAddress(nextWallet.address)} · ${nextWallet.chainId === BASE_CHAIN_ID ? 'Base' : `Chain ${nextWallet.chainId}`}`
-      : 'Not connected';
-    address.title = nextWallet ? nextWallet.address : 'No wallet connected';
-    button.setAttribute('aria-label', nextWallet
-      ? `Wallet connected: ${nextWallet.address}`
-      : 'Connect wallet using MetaMask');
+    if (paintWallet() && nextWallet && !ensNames.has(nextWallet.address.toLowerCase())) void showEnsName(nextWallet.address);
   }
 
   function showWalletMessage(message) {
