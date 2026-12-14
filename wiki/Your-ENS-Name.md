@@ -116,9 +116,79 @@ Add an avatar, a header banner, a description, a url and your socials. Steps 3 a
 
 <br>
 
+## 🌌 The big picture: one name, the whole Decent universe
+
+<p align="center">
+  <img src="../assets/ens-projects/decenthead-header.webp" width="720" alt="The header banner on decenthead.decentagency.eth">
+</p>
+
+<p align="center"><b>Wake your name up once, and every dapp below can read it.</b><br>
+No sign-up form and no second profile: your name, avatar and banner come with your wallet.</p>
+
+### 🎒 Your name, everywhere
+
+| | | |
+| --- | --- | --- |
+| <img src="../assets/ens-projects/decentbusking-avatar.webp" width="44" alt=""> | **DecentBusking** | 💰 Funders, advertisers and paid artists appear on the fund ledgers by name and avatar, not `0x…`.<br>📅 The DCal calendar greets you by name.<br>🎤 Producers can book a performer by `.eth`.<br>🤝 Revenue splits and referral inviters accept a `.eth`.<br>🧑‍🎨 Artist profiles show your ENS avatar and banner first, and your name if you haven't set a display name. |
+| <img src="../assets/ens-projects/djuke-avatar.webp" width="44" alt=""> | **DBusk radio · DJuke widgets** | 📻 The radio widget shows the listener's name, and sponsors are credited by name.<br>🎛️ DJuke shows you as `you.eth · Base`. |
+| <img src="../assets/ens-projects/dmtv-avatar.webp" width="44" alt=""> | **DMTV** | 🎬 Videos credit the artist by ENS name first. |
+| 🗺️ | **DecentCanopy** | 🌳 Creators appear on the map by name.<br>🃏 Project cards read a name's avatar, banner and website.<br>🎁 `.eth` gifts arrive in ✨ For You, like yours did. |
+| <img src="../assets/ens-projects/decentcalendar-avatar.webp" width="44" alt=""> | **DecentCalendar** | 📆 Bookings show the host and guests by name, avatar and banner.<br>✉️ Invite anyone by `.eth`. |
+| <img src="../assets/ens-projects/decentmarket-avatar.webp" width="44" alt=""> | **DecentMarket** | 🛒 Your name sits in the header.<br>🪪 The identity portal shows your avatar, bio and website, or walks you through getting a name. |
+| <img src="../assets/ens-projects/decentoutreach-avatar.webp" width="44" alt=""> | **DecentOutReach · DReach** | 📣 Type a project's `.eth` and its outreach card fills itself in: name, description and link.<br>📍 A name used as a wallet resolves to its Base address first, so step 3 matters. |
+| <img src="../assets/ens-projects/voyager-avatar.webp" width="44" alt=""> | **DecentVoyager** | 🚀 Invite crewmates to the arena by `.eth`. |
+| <img src="../assets/ens-projects/dlang-avatar.webp" width="44" alt=""> | **DLang** | 🗣️ Your notebook wears your ENS avatar and banner until you choose your own. |
+| <img src="../assets/ens-projects/decenthead-avatar.webp" width="44" alt=""> | **DecentHead** | 🧢 The shared header shows `you.eth · chain` in Calendar, Market, Voyager, DLang, Pilgrimages, Subscriptions and Invoice. |
+
+### 🏗️ How names hold it all together
+
+Names label more than people. They are also the Agency's filing system, and every record below is public, so any app can read it without asking us.
+
+<p align="center"><code>supporter-collection</code> . <code>decentmarket</code> . <code>decentagency.eth</code><br>
+<sub>🧩 what it is &nbsp;·&nbsp; 📦 which project &nbsp;·&nbsp; 🏛️ the Agency root</sub></p>
+
+| | |
+| --- | --- |
+| 📜 **Contract names** | A contract gets a name under its project, and that name's Base address points at the contract. Canopy's contract passports show the name and check the address against the app's own catalog. BaseScan doesn't show these names: we set only the name → address direction, with no reverse name. |
+| 🗂️ **Project sorting** | Every contract name made in the Agency ENS tree carries `eth.decentagency.project`, naming the project that owns it. `supporter-collection.decentmarket.decentagency.eth` says `decentmarket.decentagency.eth`. The tree and our directory group names by it, so a name nested deeper still files under its project. A role name can also point `eth.decentagency.current` at its newest version, and each version carries `eth.decentagency.version`. |
+| 📂 **Repos on names** | `com.github` holds an `owner/repo`: `decentbusking.decentagency.eth` → `TheJollyLaMa/DecentBusking`. Agency project cards in Canopy turn it into a Repository link, the project catalog reads it, and the site pinner files each pinned website and its art under that repo. |
+| 🗺️ **One directory** | `eth.decentagency.directory` on `decentagency.eth` points at one IPFS file listing our projects, contract names, repos and art. Canopy's contract passports read it, and other dapps can too. |
+| 🎨 **Art that travels** | `eth.decentagency.assets` can point at a project's credited art and style library, which DVert Studio reads when it makes ads. See [Project artwork](Project-artwork.md). |
+| 🚀 **Releases** | DecentHead's release kit writes the project's name into each Supporter token's metadata (`ens_name`) and prepares a `Point <name> at <version> site` handoff, so the owner can switch `name.eth.limo` to the new IPFS build. |
+
+### 🎟️ The supporter records we keep
+
+Two text records we made up keep a project's Supporter story on its own name.
+
+**🏷️ `SupporterTokenEditions`: which Supporter editions belong to this name**
+
+<p align="center"><code>eip155:8453</code> / <code>erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b</code> / <code>79</code><br>
+<sub>⛓️ Base &nbsp;·&nbsp; 🎟️ the Supporter collection &nbsp;·&nbsp; 🔢 edition 79, on <code>decentcanopy.decentagency.eth</code></sub></p>
+
+`decentagency.eth` lists the whole family, editions 70 to 84. A name with editions in more than one collection separates the groups with `;`.
+
+**🙌 `SupporterList`: who has supported, earliest first**
+
+<p align="center"><code>0x1f2e…9c0d=you.eth</code> , <code>0x7a6b…3c2d</code> , <code>+3</code><br>
+<sub>⭐ a supporter with a name &nbsp;·&nbsp; 👛 one without &nbsp;·&nbsp; ➕ 3 more after the 4 KB record filled up</sub></p>
+
+| | |
+| --- | --- |
+| ➕ | The list only grows. Past holders stay, gifts count, and creator and platform wallets are left out. |
+| ⏱️ | A Base index checks for new holders every six hours. The name's owner saves them in one Ethereum transaction per resolver, so a sale never triggers an ENS transaction. |
+| ⭐ | Set your primary name before you support a project. Your name is written beside your wallet only when you're first added. |
+
+<p align="center">
+  👛 wallet &nbsp;→&nbsp; ⭐ <b>you.eth</b> &nbsp;→&nbsp; 🎸 📻 🎬 🗺️ 📆 🛒 📣 🚀 🗣️ 🧢<br>
+  <sub>One name in every Decent dapp. One record for every reader.</sub>
+</p>
+
+<br>
+
 <p align="center">
   🪪 <a href="https://app.ens.domains/">ENS app</a> &nbsp;·&nbsp;
   📚 <a href="https://docs.ens.domains/web/reverse">How primary names work</a> &nbsp;·&nbsp;
+  🗂️ <a href="Creators-and-Archive.md#ens-project-profiles-and-website-updates">Agency ENS details</a> &nbsp;·&nbsp;
   ✨ <a href="https://thejollylama.github.io/DecentCanopy/">Back to the Canopy</a> &nbsp;·&nbsp;
   🏠 <a href="Home.md">Wiki home</a>
 </p>
