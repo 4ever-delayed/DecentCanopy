@@ -3,6 +3,7 @@
 //   · a GitHub-side hiccup (Pages "try again later", timeouts, 5xx, network resets) is re-run once;
 //   · any other failure opens or refreshes one "CI failing: <workflow>" issue with the failing step and log;
 //   · the next green run closes that issue.
+import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import githubApi from './githubApi.js';
 
@@ -98,15 +99,18 @@ export async function sweep(api, { now = Date.now(), log = console.log } = {}) {
     const id = /<!-- ci-watch:(\d+) -->/.exec(issue.body || '')?.[1];
     if (id) open.set(id, issue);
   }
+  let checked = 0;
   for (const workflow of await api.workflows()) {
     if (workflow.state !== 'active' || !workflow.path.startsWith('.github/workflows/')
       || workflow.path.endsWith('/ci-watch.yml')) continue;
+    checked += 1;
     try {
       await watch(api, workflow, open.get(String(workflow.id)), now, log);
     } catch (error) {
       log(`::warning::${workflow.name}: ${error.message}`);
     }
   }
+  return checked;
 }
 
 export function githubActions({ owner, repo }) {
@@ -137,9 +141,15 @@ export function githubActions({ owner, repo }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const notes = [];
+  const note = line => { console.log(line); notes.push(line.replace(/^::warning::/, '⚠️ ')); };
   try {
-    await sweep(githubActions(githubApi.repositoryCoordinates()));
+    const checked = await sweep(githubActions(githubApi.repositoryCoordinates()), { log: note });
+    if (!notes.length) note(`✅ ${checked} workflows checked on ${BRANCH} · nothing failing`);
   } catch (error) {
-    console.log(`::warning::CI Watch could not finish this sweep: ${error.message}`);
+    note(`::warning::CI Watch could not finish this sweep: ${error.message}`);
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### CI Watch\n${notes.map(line => `- ${line}`).join('\n')}\n`);
   }
 }
