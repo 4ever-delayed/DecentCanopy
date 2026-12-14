@@ -1,0 +1,31 @@
+name: CI Watch
+
+# Free (no AI credits) hourly check of each workflow's latest run on main; see scripts/ci-watch.mjs.
+# GitHub-side hiccups are re-run once. Any other failure opens or refreshes one "CI failing: <workflow>"
+# issue labelled ci-watch, which closes itself when the workflow passes again.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+
+concurrency:
+  group: ci-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Sweep latest runs on main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci-watch.mjs

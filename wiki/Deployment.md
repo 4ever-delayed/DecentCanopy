@@ -82,6 +82,7 @@ or revoke a production authorization as part of routine connector testing.
 | Pinner day not counted | Pinner Canopy: node approved, ownership marker pinned, peer reachable, 20+ checks at 90%+ for the full New York day |
 | Paid but still pending | Run owner-only Settle Payroll with the confirmed payout hash; never pay the work reference again |
 | Site looks stale | Pages source and Publish Site workflow; a bot commit alone may not trigger push deployment |
+| "Run failed" emails | Open [`ci-watch` issues](https://github.com/TheJollyLaMa/DecentCanopy/issues?q=is%3Aissue+label%3Aci-watch). Hourly [CI Watch](../.github/workflows/ci-watch.yml) re-runs GitHub-side hiccups once and keeps one self-closing issue per workflow failing on main |
 
 The free Render service can sleep. Requests wait up to 75 seconds and publication confirmation polls for up to five minutes; unconfirmed is not success. Workflows and signatures revalidate requests independently of the browser.
 

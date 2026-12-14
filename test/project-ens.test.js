@@ -233,4 +233,9 @@ test('approved artwork travels with both hosts and keeps explicit project art ah
   const node = structuredClone(graph.projects.find(n => n.creatorProjectKey === canopy.key));
   node.creatorRecord.projects.find(p => p.key === canopy.key).image = 'https://example.org/custom.png';
   assert.equal(Art.describe(node, ENS).explicit.avatar[0].url, 'https://example.org/custom.png');
+  const reviewed = snapshot.profiles[snapshot.projects.find(p => p.id === 'decent-canopy').names[0]].artwork.avatar;
+  for (const gateway of ['https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/']) {
+    node.creatorRecord.projects.find(p => p.key === canopy.key).image = reviewed.uri.replace('ipfs://', gateway);
+    assert.equal(Art.describe(node, ENS).explicit.avatar[0].url, reviewed.local, gateway);
+  }
 });

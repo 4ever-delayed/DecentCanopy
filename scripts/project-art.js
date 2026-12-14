@@ -15,6 +15,10 @@
     'qart-code': 'https://euc.li/qart-code.thejollylama.eth',
   };
   const bundled = /^assets\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpg|jpeg|svg)$/i;
+  const ipfsFile = value => /^(?:ipfs:\/\/|https:\/\/(?:ipfs\.io|dweb\.link|gateway\.pinata\.cloud|w3s\.link)\/ipfs\/)(baf[a-z2-7]+(?:\/[^?#]*[^/?#])?)\/?$/
+    .exec(String(value || ''))?.[1] || '';
+  // A published image that is the reviewed ENS file itself shows its bundled, hash-checked preview.
+  const reviewedFile = (value, art) => Boolean(art?.local && ipfsFile(value) && ipfsFile(value) === ipfsFile(art.uri));
   function safe(value, local = false) {
     if (local && bundled.test(value || '')) return value;
     try { return images.imageUrl(records.publicArtwork(value)); } catch { return ''; }
@@ -61,11 +65,12 @@
     }
     const emblem = root.CanopyOfficeProjects?.emblemFor?.(id);
     const historic = p && priorIcons[id] === p.image;
-    if (p) {
-      if (!historic) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : 'Published project avatar');
-      add(explicit, 'banner', records.projectBanner(record, p.key), node.creatorDraft ? 'Local project banner' : 'Published project banner');
-    }
     const approved = published && (!p?.ens || historic || published.names.includes(p.ens)) && ens.publishedProfile(published.names[0]);
+    if (p) {
+      if (!historic && !reviewedFile(p.image, approved?.artwork?.avatar)) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : 'Published project avatar');
+      const banner = records.projectBanner(record, p.key);
+      if (!reviewedFile(banner, approved?.artwork?.header)) add(explicit, 'banner', banner, node.creatorDraft ? 'Local project banner' : 'Published project banner');
+    }
     if (approved) {
       const source = `Published ENS artwork · ${published.names[0]} · ${ens.publication.verifiedAt.slice(0,10)}`;
       add(explicit, 'avatar', approved.artwork.avatar?.local, source, true);
