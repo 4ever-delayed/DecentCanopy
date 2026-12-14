@@ -45,8 +45,10 @@ export function ensGiftRows(campaigns, direct = []) {
 export function myEnsGifts(state, campaigns, wallet) {
   const me = lower(wallet);
   if (!me) return [];
+  // Archived campaigns accept no more answers, so only a name already registered stays listed.
   const fromCampaigns = ensGiftReady(state?.features) ? (campaigns || []).filter(c => c.status !== 'draft')
-    .map(campaign => ({ campaign, award: ensGiftFor(campaign, me) })).filter(row => row.award) : [];
+    .map(campaign => ({ campaign, award: ensGiftFor(campaign, me) }))
+    .filter(row => row.award && (row.campaign.status !== 'archived' || row.award.ensName.status === 'delivered')) : [];
   const direct = directGiftReady(state?.features) ? (state?.ensGifts || []).filter(gift => gift.wallet === me)
     .map(award => ({ campaign: null, award })) : [];
   return [...fromCampaigns, ...direct];

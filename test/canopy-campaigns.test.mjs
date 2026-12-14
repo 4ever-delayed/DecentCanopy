@@ -470,6 +470,14 @@ test('registering a chosen .eth name approves it once, then runs mainnet steps t
   await assert.rejects(go('delivered'), /nothing to register/);
 });
 
+test('For You drops unanswered .eth gifts from archived campaigns but keeps registered names', () => {
+  const features = { canopyEnsGift: CANOPY_ENS_GIFT };
+  const archived = status => ({ ...splitOffer({ ensNameGift: ensGift }), status: 'archived',
+    ensGiftAwards: [{ id: 'ens-name', wallet: B, source: 'grant', ensName: { ...ensGift, status, history: [] } }] });
+  assert.deepEqual(myEnsGifts({ features }, [archived('owed'), archived('chosen')], B), [], 'the worker rejects answers to archived campaigns');
+  assert.deepEqual(myEnsGifts({ features }, [archived('delivered')], B).map(r => r.award.ensName.status), ['delivered']);
+});
+
 test('direct .eth gifts reach For You and the steward section, and register without a campaign', async () => {
   const direct = (status, over = {}) => ({ id: 'ens-0123456789abcdef', wallet: B, application: 'decentcanopy', source: 'direct', note: 'Welcome <3',
     ensName: { ...ensGift, status, label: 'eightweight', name: 'eightweight.eth' }, ...over });
