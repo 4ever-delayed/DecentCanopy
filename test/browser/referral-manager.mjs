@@ -6,7 +6,7 @@ import { firstProjectAuthorization } from '../../scripts/first-project-campaigns
 import { CANOPY_GIFT, isSplitReferral, assertSplitTerms } from '../../scripts/canopy-referral-plan.mjs';
 import { supporterReferralSplitTerms } from '../../scripts/vendor/busking/canopy-referral-split.mjs';
 import { ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from '../../scripts/canopy-funds.mjs';
-import { ENS_CONTROLLER_ABI, ENS_MAINNET } from '../../scripts/vendor/busking/ens-name-gift.mjs';
+import { ENS_GIFT_PAYMENT, ENS_MAINNET, ENS_REGISTRAR_ABI } from '../../scripts/vendor/busking/ens-name-gift.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../../', import.meta.url), home = 'http://127.0.0.1:41877', service = 'https://promos.fixture.test';
 const owner = Wallet.createRandom(), a = owner.address.toLowerCase(), b = `0x${'22'.repeat(20)}`;
@@ -20,7 +20,8 @@ const offers = [old], members = [], commands = [], calls = [], errors = [];
 let revision = 1, balance = 0n, actual = 0n, stock = 1n, holdSignature;
 const snapshot = signed => ({ routerAddress: SETTLEMENT_ROUTER, viewerWallet: signed ? a : null, features, revision,
   campaigns: offers.filter(c => signed || c.status !== 'draft'), members, claims: [], inviters: [] });
-const controller = new Interface(ENS_CONTROLLER_ABI), ensReads = [];
+const registrar = new Interface(ENS_REGISTRAR_ABI), ensReads = [];
+const ethUsd = new Interface(['function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)']);
 const router = new Interface(ROUTER_FUND_ABI), nft = new Interface(['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)']);
 const site = await readFile(new URL('index.html', root), 'utf8');
 function panel(tag, key) {
@@ -81,12 +82,16 @@ try {
     const u = new URL(route.request().url()), path = u.pathname.slice(1);
     const json = v => route.fulfill({ json: v });
     if (u.origin === 'https://ethereum-rpc.publicnode.com') {
-      // Mainnet reads only: ENS lookups and the official controller's availability and one-year price.
+      // Mainnet reads only: ENS lookups, the ENS registrar's availability and one-year USDC price, and Chainlink ETH/USD.
+      // 8 USDC at $4,000 per ETH is 0.002 ETH.
       const body = route.request().postDataJSON(), out = [].concat(body).map(({ id, method, params }) => {
         assert.equal(method, 'eth_call');
-        if (params[0].to.toLowerCase() !== ENS_MAINNET.controller) return { jsonrpc:'2.0', id, result:'0x' };
-        const { name, args } = controller.parseTransaction(params[0]); ensReads.push([name, args[0]]);
-        return { jsonrpc:'2.0', id, result: controller.encodeFunctionResult(name, name === 'available' ? [args[0] !== 'takenname'] : [[2000000000000000n, 0n]]) };
+        const to = params[0].to.toLowerCase();
+        if (to === ENS_GIFT_PAYMENT.ethUsdFeed) return { jsonrpc:'2.0', id, result: ethUsd.encodeFunctionResult('latestRoundData', [1n, 4000n * 10n ** 8n, 0n, 0n, 1n]) };
+        if (to !== ENS_MAINNET.registrar) return { jsonrpc:'2.0', id, result:'0x' };
+        const { name, args } = registrar.parseTransaction(params[0]); ensReads.push([name, args[0]]);
+        if (name === 'getRegisterPrice') assert.equal(args[2].toLowerCase(), ENS_GIFT_PAYMENT.usdc);
+        return { jsonrpc:'2.0', id, result: registrar.encodeFunctionResult(name, name === 'isAvailable' ? [args[0] !== 'takenname'] : [8000000n, 0n]) };
       });
       return json(Array.isArray(body) ? out : out[0]);
     }
@@ -275,7 +280,7 @@ try {
   await check('abcd', /at least 5/);
   await check('TakenName', /takenname\.eth is taken/);
   await check('WithinTheVacuum.eth', '✓ withinthevacuum.eth is free · 0.002 ETH a year · covered');
-  assert.deepEqual(ensReads.filter(([n]) => n === 'available').map(([, l]) => l), ['takenname', 'withinthevacuum']);
+  assert.deepEqual(ensReads.filter(([n]) => n === 'isAvailable').map(([, l]) => l), ['takenname', 'withinthevacuum']);
   await gift.getByRole('button',{name:'✍️ Choose'}).click();
   await gift.getByText('Steward review').waitFor();
   await page.keyboard.press('Escape');
