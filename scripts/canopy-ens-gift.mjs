@@ -3,7 +3,7 @@
 // Adapts TheJollyLaMa/DecentBusking js/profile-inbox.mjs and js/referral-campaign-editor.mjs at c3622bc
 // (Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { ENS_GIFT_REGISTER_GAS, ENS_GRACE_PERIOD_DAYS, ensGiftEthText, ensGiftJournal, ensGiftMaxValueWei, ensGiftReadProvider,
-  normalizeEnsGiftLabel, prepareEnsGiftPlan, quoteEnsGiftName, runEnsGiftRegistration } from './vendor/busking/ens-name-gift.mjs';
+  normalizeEnsGiftLabel, prepareEnsGiftPlan, quoteEnsGiftName, runEnsGiftRegistration, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 
 export const CANOPY_ENS_GIFT = 'canopy-ens-gift-v1';
 export const ENS_GIFT_ID = 'ens-name';
@@ -163,6 +163,37 @@ export async function waitForBase(win, address, timeoutMs = 60000) {
   }
 }
 
+// Canopy signs on Base and registers .eth names on Ethereum, so a steward may press from either chain. The wallet is asked
+// to switch only when needed, and a switch made from the wallet's own network menu counts just the same.
+const chainNow = async win => {
+  try { return Number(await win.ethereum.request({ method: 'eth_chainId' })); }
+  catch { return Number(win.decentCanopyWallet?.chainId) || 0; }
+};
+export async function ensureChain(win, chainId, notice = () => {}, everyMs = 1000) {
+  if (await chainNow(win) === chainId) return;
+  notice(`🔀 Approve “switch to ${chainId === 1 ? 'Ethereum' : 'Base'}” in your wallet…`);
+  const asked = switchInjectedChain(`0x${chainId.toString(16)}`, win.ethereum);
+  asked.catch(() => {});
+  let waiting = true;
+  const switched = (async () => {
+    while (waiting) {
+      await new Promise(resolve => win.setTimeout(resolve, everyMs));
+      if (waiting && await chainNow(win) === chainId) return;
+    }
+  })();
+  try { await Promise.race([asked, switched]); } finally { waiting = false; }
+}
+// The shared runner switches chains through this wallet, so its switches get the same handling.
+const switchAware = (win, notice) => ({
+  request: args => args?.method === 'wallet_switchEthereumChain'
+    ? ensureChain(win, Number(args.params?.[0]?.chainId), notice).then(() => null) : win.ethereum.request(args),
+});
+export const onBase = (win, address, command, notice) => async input => {
+  await ensureChain(win, 8453, notice);
+  await waitForBase(win, address);
+  return command(input);
+};
+
 // A campaign award by wallet, or (with no campaign) a direct gift by its own id.
 export const awardIn = (state, campaignId, wallet, giftId) => {
   if (!campaignId) return { campaign: null, award: state?.ensGifts?.find(g => g.id === giftId && g.wallet === wallet) || null };
@@ -209,8 +240,8 @@ const holdsPlan = (scope, award, storage) => {
   } catch { return false; }
 };
 
-// One steward press from any registering status. With `proof` and the worker's ensGiftProofs, the plan rides on the
-// approval and confirmed receipts are relayed unsigned: at most one Base signature, then the wallet stays on Ethereum.
+// One steward press from any registering status, from Base or Ethereum. With `proof` and the worker's ensGiftProofs, the plan
+// rides on the approval and confirmed receipts are relayed unsigned: at most one Base signature, then the wallet stays on Ethereum.
 export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh, command, proof = null, signer, notice,
   run = runEnsGiftRegistration, quote = quoteEnsGiftName, funds }) {
   const snapshot = await refresh();
@@ -227,14 +258,14 @@ export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh
   // A saved plan may face a taken name: our own registration still waiting for its receipt.
   const pick = await checkEnsGiftName(ens.label, ens, { ethers: win.ethers, quote })
     .catch(error => { if (!ownPlan) throw error; return null; });
-  const capWei = ens.maxValueWei || ens.capUnits, admin = await signer();
+  const capWei = ens.maxValueWei || ens.capUnits, admin = await signer(), signed = onBase(win, admin.address, command, notice);
   if (pick) {
     await assertEnsGiftFunds(admin.address, pick, capWei, { ethers: win.ethers, funds,
       gas: ens.status === 'committed' && ownPlan ? ENS_GIFT_REGISTER_GAS : ENS_GIFT_GAS_RESERVE });
   }
   notice(`✍️ ${ens.name} · approve each wallet prompt · ${pick ? `≈ ${ensGiftEthText(pick.priceWei)}` : `up to ${ensGiftEthText(capWei)}`} + gas on Ethereum (excess refunded)…`);
   const step = async input => {
-    ({ campaign, award } = awardIn(await command({ ...input, ...(campaignId ? { campaignId } : {}), giftId: award.id, wallet: award.wallet }),
+    ({ campaign, award } = awardIn(await signed({ ...input, ...(campaignId ? { campaignId } : {}), giftId: award.id, wallet: award.wallet }),
       campaignId, wallet, giftId));
     return award?.ensName?.status;
   };
@@ -248,10 +279,17 @@ export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh
       throw new Error('Approval was not recorded; ↻ refresh');
     }
   }
-  const result = await run({ campaign, award, adminAddress: admin.address, onStatus: notice, proof: relay,
-    command: async input => { await waitForBase(win, admin.address); return command(input); },
-    ethers: win.ethers, ethereum: win.ethereum, storage: win.localStorage });
-  await waitForBase(win, admin.address);
+  let result;
+  try {
+    result = await run({ campaign, award, adminAddress: admin.address, onStatus: notice, proof: relay, command: signed,
+      ethers: win.ethers, ethereum: switchAware(win, notice), storage: win.localStorage });
+  } catch (error) {
+    // Declining the switch back to Base must not hide a name that is already registered and recorded.
+    const done = awardIn(await refresh().catch(() => null), campaignId, wallet, giftId).award?.ensName;
+    if (done?.status !== 'delivered') throw error;
+    return { registerTxHash: done.registerTxHash };
+  }
+  await waitForBase(win, admin.address, 10000).catch(() => {});
   return result;
 }
 
@@ -259,11 +297,12 @@ export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh
 // gifted together with its registration plan and registered in the same press.
 export async function giftEnsName({ win, recipient, who, capUnits, label, note, refresh, command, proof = null, signer, notice,
   quote = quoteEnsGiftName, funds, run }) {
+  const admin = await signer(), signed = onBase(win, admin.address, command, notice);
   const pick = label ? await checkEnsGiftName(label, { capUnits, minLength: ENS_GIFT_MIN_LENGTH }, { ethers: win.ethers, quote }) : null;
-  if (pick) await assertEnsGiftFunds((await signer()).address, pick, capUnits, { ethers: win.ethers, funds });
+  if (pick) await assertEnsGiftFunds(admin.address, pick, capUnits, { ethers: win.ethers, funds });
   const snapshot = await refresh();
   if (!pick) {
-    await command({ action: 'grant-ens-name', wallet: recipient, capUnits, ...(note ? { note } : {}) });
+    await signed({ action: 'grant-ens-name', wallet: recipient, capUnits, ...(note ? { note } : {}) });
     notice(`🎁 Gift offered · ${who} picks a name in ✨ For You.`);
     return 'offered';
   }
@@ -271,7 +310,7 @@ export async function giftEnsName({ win, recipient, who, capUnits, label, note, 
   const giftId = planned ? `ens-${win.ethers.hexlify(win.ethers.randomBytes(8)).slice(2)}` : '';
   const commitment = planned ? prepareEnsGiftPlan({ scope: giftId, label: pick.label, owner: recipient, ethers: win.ethers, storage: win.localStorage }) : '';
   notice(`✍️ ${pick.name} · approve each wallet prompt · ≈ ${ensGiftEthText(pick.priceWei)} + gas on Ethereum (excess refunded)…`);
-  const granted = await command({ action: 'grant-ens-name', wallet: recipient, capUnits, label: pick.label, ...(note ? { note } : {}),
+  const granted = await signed({ action: 'grant-ens-name', wallet: recipient, capUnits, label: pick.label, ...(note ? { note } : {}),
     ...(planned ? { giftId, commitment } : {}) });
   const gift = granted?.ensGifts?.find(g => g.wallet === recipient && (!planned || g.id === giftId) && ['approved', 'prepared'].includes(g.ensName.status));
   if (!gift) throw new Error(`${pick.name} was gifted but not approved; ↻ refresh and press its 🪪 button below.`);

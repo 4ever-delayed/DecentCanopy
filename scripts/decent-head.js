@@ -272,9 +272,13 @@
         if (wallet && Array.isArray(accounts) && String(accounts[0] || '').toLowerCase() === wallet.address.toLowerCase()) return;
         changed();
       });
+      // The same account on another chain is not a logout: steward panels stay open through ENS steps on Ethereum.
       window.ethereum.on('chainChanged', chainHex => {
-        if (wallet && Number.parseInt(chainHex, 16) === wallet.chainId) return;
-        changed();
+        const chainId = Number.parseInt(chainHex, 16);
+        if (wallet && chainId === wallet.chainId) return;
+        if (!wallet || !Number.isSafeInteger(chainId)) return changed();
+        publishWalletState({ ...wallet, chainId });
+        syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
       });
     }
 

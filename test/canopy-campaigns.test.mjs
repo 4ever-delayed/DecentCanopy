@@ -14,7 +14,7 @@ import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-p
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
 import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, ENS_COMMIT_MAX_AGE_MS, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
-  giftEnsName, myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
+  ensureChain, giftEnsName, myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { personHtml, walletHtml } from '../scripts/wallet-display.mjs';
 
@@ -443,7 +443,9 @@ test('a .eth name pick must be normalised, free, premium-free and within the cap
 test('registering a chosen .eth name approves it once, then runs mainnet steps that record only on Base', async () => {
   const award = status => ({ id: 'ens-name', wallet: B, source: 'grant', ensName: { ...ensGift, status, label: 'withinthevacuum', name: 'withinthevacuum.eth' } });
   const state = status => ({ campaigns: [{ id: 'c1', ensGiftAwards: [award(status)] }] });
-  const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, ethereum: {}, localStorage: memory() };
+  const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, localStorage: memory(),
+    ethereum: { request: async ({ method, params }) => method === 'eth_chainId' ? `0x${win.decentCanopyWallet.chainId.toString(16)}`
+      : void (win.decentCanopyWallet = { address: A, chainId: Number(params[0].chainId) }) } };
   let sent = [], ran = [], balance = 10n ** 18n;
   const toMainnet = () => {
     win.decentCanopyWallet = { address: A, chainId: 1 };
@@ -513,6 +515,40 @@ test('a committed .eth gift finishes in the browser holding its secret, and rest
   sent = []; ran = [];
   assert.equal(await go(), 'done');
   assert.deepEqual([sent, ran], [['reset-ens-commit'], ['approved']], 'an expired plan from elsewhere is cleared in the same press');
+});
+
+test('a .eth gift finishes from Ethereum too: Base steps switch the wallet, a wallet-menu switch counts, a declined switch back keeps the name', async () => {
+  let ens = { ...ensGift, status: 'chosen', label: 'withinthevacuum', name: 'withinthevacuum.eth' };
+  const snapshot = () => ({ campaigns: [{ id: 'c1', ensGiftAwards: [{ id: 'ens-name', wallet: B, ensName: ens }] }] });
+  const asked = [], sent = [];
+  let answers = true;
+  const win = { decentCanopyWallet: { address: A, chainId: 1 }, ethers, setTimeout, localStorage: memory(), ethereum: { request: async ({ method, params }) => {
+    if (method === 'eth_chainId') return `0x${win.decentCanopyWallet.chainId.toString(16)}`;
+    asked.push(Number(params[0].chainId));
+    if (!answers) return new Promise(() => {});
+    win.decentCanopyWallet = { address: A, chainId: Number(params[0].chainId) };
+    return null;
+  } } };
+  const switchTo = (ethereum, chainId) => ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+  const go = run => registerEnsGift({ win, campaignId: 'c1', wallet: B, refresh: async () => snapshot(), run,
+    command: async c => { sent.push([c.action, win.decentCanopyWallet.chainId]); ens = { ...ens, status: 'approved' }; return snapshot(); },
+    signer: async () => ({ address: A }), notice: () => {}, quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }),
+    funds: async () => ({ balanceWei: 10n ** 18n, feeWei: 1n }) });
+  assert.equal(await go(async input => { await switchTo(input.ethereum, '0x1'); await switchTo(input.ethereum, '0x2105'); return 'done'; }), 'done');
+  assert.deepEqual([sent, asked], [[['approve-ens-name', 8453]], [8453, 1, 8453]], 'pressed on Ethereum: switch to Base, sign, then register on Ethereum');
+
+  answers = false;
+  win.decentCanopyWallet = { address: A, chainId: 1 };
+  setTimeout(() => { win.decentCanopyWallet = { address: A, chainId: 8453 }; }, 20);
+  await ensureChain(win, 8453, () => {}, 5);
+  assert.equal(win.decentCanopyWallet.chainId, 8453, 'an unanswered prompt does not stall a switch made from the wallet menu');
+
+  answers = true;
+  const declined = async () => { ens = { ...ens, status: 'delivered', registerTxHash: '0x' + 'ab'.repeat(32) };
+    throw new Error('Could not switch the wallet back to Base after ENS registration: user rejected'); };
+  assert.deepEqual(await go(declined), { registerTxHash: '0x' + 'ab'.repeat(32) });
+  ens = { ...ens, status: 'approved' };
+  await assert.rejects(go(async () => { throw new Error('user rejected action'); }), /user rejected action/, 'an unfinished name still reports the stop');
 });
 
 test('For You drops unanswered .eth gifts from archived campaigns but keeps registered names', () => {
