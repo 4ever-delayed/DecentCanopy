@@ -2,7 +2,7 @@
 // recipient picks a name or declines, and the steward registers it to them on Ethereum mainnet. Payouts stay on Base.
 // Adapts TheJollyLaMa/DecentBusking js/profile-inbox.mjs and js/referral-campaign-editor.mjs at c3622bc
 // (Apache-2.0; see scripts/vendor/busking/NOTICE).
-import { ENS_GRACE_PERIOD_DAYS, ensGiftEthText, normalizeEnsGiftLabel, quoteEnsGiftName,
+import { ENS_GRACE_PERIOD_DAYS, ensGiftEthText, ensGiftMaxValueWei, ensGiftReadProvider, normalizeEnsGiftLabel, quoteEnsGiftName,
   runEnsGiftRegistration } from './vendor/busking/ens-name-gift.mjs';
 
 export const CANOPY_ENS_GIFT = 'canopy-ens-gift-v1';
@@ -170,14 +170,36 @@ export const awardIn = (state, campaignId, wallet, giftId) => {
   return { campaign, award: campaign?.ensGiftAwards?.find(a => a.wallet === wallet) || null };
 };
 
+// Commit plus register gas, priced at the current max fee.
+export const ENS_GIFT_GAS_RESERVE = 400000n;
+const mainnetFunds = async (address, ethers) => {
+  const provider = ensGiftReadProvider(ethers);
+  const [balanceWei, fee] = await Promise.all([provider.getBalance(address), provider.getFeeData()]);
+  return { balanceWei, feeWei: fee.maxFeePerGas ?? fee.gasPrice ?? 0n };
+};
+const roundUpEth = wei => (wei + 10n ** 12n - 1n) / 10n ** 12n * 10n ** 12n;
+
+// Runs before any signature, so a steward short of Ethereum ETH learns the top-up and signs nothing.
+export async function assertEnsGiftFunds(address, pick, capWei, { ethers, funds = mainnetFunds } = {}) {
+  const { balanceWei, feeWei } = await funds(address, ethers);
+  const needWei = BigInt(ensGiftMaxValueWei(pick.priceWei, capWei)) + ENS_GIFT_GAS_RESERVE * BigInt(feeWei);
+  if (BigInt(balanceWei) >= needWei) return;
+  throw new Error(`Add ${ensGiftEthText(roundUpEth(needWei - BigInt(balanceWei)))} on Ethereum to your steward wallet, then press again · ` +
+    `${pick.name} needs about ${ensGiftEthText(roundUpEth(needWei))} (price + 10% + gas; excess refunded) and it holds ${ensGiftEthText(balanceWei)}. Nothing was signed.`);
+}
+
 // One steward action: approve a chosen name if needed, then commit, wait and register on mainnet.
-export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh, command, signer, notice, run = runEnsGiftRegistration, quote = quoteEnsGiftName }) {
+// `confirmed` skips the prompt when the caller already confirmed this exact registration.
+export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh, command, signer, notice, confirmed = false,
+  run = runEnsGiftRegistration, quote = quoteEnsGiftName, funds }) {
   let { campaign, award } = awardIn(await refresh(), campaignId, wallet, giftId);
   const ens = award?.ensName;
   if (!ens || !['chosen', ...REGISTERING].includes(ens.status)) throw new Error('This .eth gift has nothing to register; ↻ refresh');
   const pick = ['chosen', 'approved'].includes(ens.status) ? await checkEnsGiftName(ens.label, ens, { ethers: win.ethers, quote }) : null;
+  const admin = await signer();
+  if (pick) await assertEnsGiftFunds(admin.address, pick, ens.maxValueWei || ens.capUnits, { ethers: win.ethers, funds });
   const cost = pick ? `≈ ${ensGiftEthText(pick.priceWei)}` : `up to ${ensGiftEthText(ens.maxValueWei || ens.capUnits)}`;
-  if (!win.confirm(`${ens.status === 'approved' || ens.status === 'chosen' ? 'Register' : 'Resume registering'} ${ens.name} to ${wallet} for one year?\n` +
+  if (!confirmed && !win.confirm(`${ens.status === 'approved' || ens.status === 'chosen' ? 'Register' : 'Resume registering'} ${ens.name} to ${wallet} for one year?\n` +
     `Your wallet switches to Ethereum for two transactions about a minute apart: commit, then register (${cost} + gas; excess refunded).\n` +
     'It returns to Base to record each step.')) return null;
   if (ens.status === 'chosen') {
@@ -185,10 +207,34 @@ export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh
       campaignId, wallet, giftId));
     if (award?.ensName?.status !== 'approved') throw new Error('Approval was not recorded; ↻ refresh');
   }
-  const admin = await signer();
   const result = await run({ campaign, award, adminAddress: admin.address, onStatus: notice,
     command: async input => { await waitForBase(win, admin.address); return command(input); },
     ethers: win.ethers, ethereum: win.ethereum, storage: win.localStorage });
   await waitForBase(win, admin.address);
   return result;
+}
+
+// The steward's direct gift form. A blank name is offered for them to pick in ✨ For You; a typed name is checked,
+// confirmed once, gifted and registered in the same press.
+export async function giftEnsName({ win, recipient, who, capUnits, label, note, refresh, command, signer, notice,
+  quote = quoteEnsGiftName, funds, run }) {
+  const pick = label ? await checkEnsGiftName(label, { capUnits, minLength: ENS_GIFT_MIN_LENGTH }, { ethers: win.ethers, quote }) : null;
+  if (pick) await assertEnsGiftFunds((await signer()).address, pick, capUnits, { ethers: win.ethers, funds });
+  if (!win.confirm(pick
+    ? `Gift ${pick.name} to ${who} and register it now, for one year?\nApprove each wallet prompt: free Base signatures record each step, ` +
+      `and two Ethereum transactions about a minute apart pay ≈ ${ensGiftEthText(pick.priceWei)} + gas (excess refunded).`
+    : `Gift a .eth name they pick to ${who}?\nOne year, up to ${ensGiftEthText(capUnits)}, paid on Ethereum from your steward wallet when you press 🪪 Register.`)) return null;
+  await refresh();
+  const granted = await command({ action: 'grant-ens-name', wallet: recipient, capUnits, ...(pick ? { label: pick.label } : {}), ...(note ? { note } : {}) });
+  if (!pick) { notice('🎁 Gift offered · they pick a name in ✨ For You.'); return 'offered'; }
+  const gift = granted?.ensGifts?.find(g => g.wallet === recipient && g.ensName.status === 'approved');
+  if (!gift) throw new Error(`${pick.name} was gifted but not approved; ↻ refresh and press 🪪 Register below.`);
+  let done;
+  try {
+    done = await registerEnsGift({ win, wallet: recipient, giftId: gift.id, refresh, command, signer, notice, confirmed: true, quote, funds, run });
+  } catch (error) {
+    throw new Error(`${pick.name} is gifted · registration stopped: ${error.shortMessage || error.message} · press 🪪 Register below to finish.`, { cause: error });
+  }
+  if (done) { await refresh(); notice(`✅ ${pick.name} registered · ${who} owns it now.`); }
+  return done;
 }

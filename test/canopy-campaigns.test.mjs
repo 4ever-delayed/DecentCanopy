@@ -14,7 +14,7 @@ import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-p
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
 import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
-  myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
+  giftEnsName, myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { personHtml, walletHtml } from '../scripts/wallet-display.mjs';
 
@@ -444,8 +444,8 @@ test('registering a chosen .eth name approves it once, then runs mainnet steps t
   const award = status => ({ id: 'ens-name', wallet: B, source: 'grant', ensName: { ...ensGift, status, label: 'withinthevacuum', name: 'withinthevacuum.eth' } });
   const state = status => ({ campaigns: [{ id: 'c1', ensGiftAwards: [award(status)] }] });
   const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, ethereum: {}, localStorage: memory() };
-  let sent = [], ran = [], answer = true;
-  win.confirm = () => answer;
+  let sent = [], ran = [], answer = true, asked = 0, balance = 10n ** 18n;
+  win.confirm = () => { asked++; return answer; };
   const toMainnet = () => {
     win.decentCanopyWallet = { address: A, chainId: 1 };
     setTimeout(() => { win.decentCanopyWallet = { address: A, chainId: 8453 }; }, 30);
@@ -456,8 +456,9 @@ test('registering a chosen .eth name approves it once, then runs mainnet steps t
     return 'done';
   };
   const command = async c => { sent.push([c.action, win.decentCanopyWallet.chainId]); return state('approved'); };
-  const go = (status, price = 10n ** 15n) => registerEnsGift({ win, campaignId: 'c1', wallet: B, refresh: async () => state(status), command,
-    signer: async () => ({ address: A }), notice: () => {}, run, quote: async () => ({ available: true, baseWei: price, premiumWei: 0n }) });
+  const go = (status, price = 10n ** 15n, extra = {}) => registerEnsGift({ win, campaignId: 'c1', wallet: B, refresh: async () => state(status), command,
+    signer: async () => ({ address: A }), notice: () => {}, run, quote: async () => ({ available: true, baseWei: price, premiumWei: 0n }),
+    funds: async address => { assert.equal(address, A); return { balanceWei: balance, feeWei: 10n ** 9n }; }, ...extra });
   assert.equal(await go('chosen'), 'done');
   assert.deepEqual(sent, [['approve-ens-name', 8453], ['record-ens-commit', 8453]]);
   assert.deepEqual(ran, [['approved', A]]);
@@ -468,6 +469,13 @@ test('registering a chosen .eth name approves it once, then runs mainnet steps t
   assert.equal(await go('approved'), null);
   assert.deepEqual([sent, ran], [[], []], 'a price over the cap or a cancelled confirm signs nothing');
   await assert.rejects(go('delivered'), /nothing to register/);
+  // 0.001 ETH name: 0.0011 ETH value (10% headroom) + 400k gas at 1 gwei = 0.0015 ETH needed.
+  balance = 10n ** 15n; asked = 0;
+  await assert.rejects(go('chosen'), /^Error: Add 0\.0005 ETH on Ethereum .* needs about 0\.0015 ETH .* holds 0\.001 ETH\. Nothing was signed\.$/);
+  assert.deepEqual([sent, ran, asked], [[], [], 0], 'a short steward wallet is told before any prompt or signature');
+  balance = 15n * 10n ** 14n;
+  assert.equal(await go('approved', 10n ** 15n, { confirmed: true }), 'done');
+  assert.deepEqual([ran, asked], [[['approved', A]], 0], 'an already confirmed one-press gift registers without a second prompt');
 });
 
 test('For You drops unanswered .eth gifts from archived campaigns but keeps registered names', () => {
@@ -504,9 +512,39 @@ test('direct .eth gifts reach For You and the steward section, and register with
   await registerEnsGift({ win, wallet: B, giftId: 'ens-0123456789abcdef', refresh: async () => snapshot('chosen'),
     command: async c => { sent.push(c); return snapshot('approved'); }, signer: async () => ({ address: A }), notice: () => {},
     run: async input => { ran.push([input.campaign, input.award.ensName.status]); return 'done'; },
-    quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }) });
+    quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }), funds: async () => ({ balanceWei: 10n ** 18n, feeWei: 1n }) });
   assert.deepEqual(sent, [{ action: 'approve-ens-name', giftId: 'ens-0123456789abcdef', wallet: B }]);
   assert.deepEqual(ran, [[null, 'approved']]);
+});
+
+test('a typed direct .eth name is funds-checked, confirmed once, gifted and registered in one press', async () => {
+  const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, ethereum: {}, localStorage: memory() };
+  let asked = [], sent = [], ran = [], gifts = [], balance = 10n ** 15n;
+  win.confirm = text => { asked.push(text); return true; };
+  const snapshot = () => ({ campaigns: [], ensGifts: gifts });
+  const command = async c => {
+    sent.push(c);
+    gifts = [{ id: 'ens-0123456789abcdef', wallet: c.wallet, source: 'direct',
+      ensName: { ...ensGift, status: c.label ? 'approved' : 'owed', label: c.label, name: c.label && `${c.label}.eth` } }];
+    return snapshot();
+  };
+  const go = (label, extra = {}) => giftEnsName({ win, recipient: B, who: 'wtv', capUnits: ensGift.capUnits, label, note: '', refresh: async () => snapshot(),
+    command, signer: async () => ({ address: A }), notice: () => {}, quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }),
+    funds: async () => ({ balanceWei: balance, feeWei: 10n ** 9n }),
+    run: async input => { ran.push(input.award.ensName.status); return { registerTxHash: '0x01' }; }, ...extra });
+  await assert.rejects(go('withinthevacuum'), /^Error: Add 0\.0005 ETH on Ethereum/);
+  assert.deepEqual([asked, sent], [[], []], 'short of Ethereum ETH: no prompt and nothing signed');
+  balance = 10n ** 18n;
+  assert.deepEqual(await go('withinthevacuum'), { registerTxHash: '0x01' });
+  assert.equal(asked.length, 1, 'one confirm covers the gift and its registration');
+  assert.match(asked[0], /^Gift withinthevacuum\.eth to wtv and register it now/);
+  assert.deepEqual(sent, [{ action: 'grant-ens-name', wallet: B, capUnits: ensGift.capUnits, label: 'withinthevacuum' }]);
+  assert.deepEqual(ran, ['approved']);
+  await assert.rejects(go('withinthevacuum', { run: async () => { throw new Error('user rejected action'); } }),
+    /withinthevacuum\.eth is gifted · registration stopped: user rejected action · press 🪪 Register below to finish/);
+  asked = []; sent = []; ran = [];
+  assert.equal(await go(''), 'offered');
+  assert.deepEqual([asked.length, sent.map(c => c.label), ran], [1, [undefined], []], 'a blank name is only offered, for them to pick');
 });
 
 test('a person shows the creator name, else the ENS name, else first 6 · four breathing icons · last 4; payout views add the address beside a name', () => {

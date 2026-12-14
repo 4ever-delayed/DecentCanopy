@@ -16,8 +16,8 @@ import { openReferralManager } from './canopy-referral-manager.mjs';
 import { mountReferralRelease } from './referral-release.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
-import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
-  ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
+import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
+  ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
 
 export const INVITE_KEY = 'decentcanopy:canopy-referral';
 export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
@@ -894,8 +894,13 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (button.matches('[data-for-you-refresh]')) void guard(refresh);
     if (button.matches(ENS_ANSWER)) answerEns(button);
   });
-  // A steward gifts a .eth name to any wallet, outside a campaign. Registration later names them owner on Ethereum.
-  ensDirect?.querySelector('[data-cc-ens-direct-form]')?.addEventListener('submit', event => {
+  // A steward gifts a .eth name to any wallet, outside a campaign. With a name typed, the same press registers it on Ethereum.
+  const directForm = ensDirect?.querySelector('[data-cc-ens-direct-form]');
+  const directButton = () => {
+    directForm.querySelector('[type="submit"]').textContent = directForm.elements.label.value.trim() ? '🎁 Gift & register' : '🎁 Gift';
+  };
+  directForm?.elements.label.addEventListener('input', directButton);
+  directForm?.addEventListener('submit', event => {
     event.preventDefault();
     const form = event.currentTarget;
     void guard(async () => {
@@ -903,22 +908,18 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (!directGiftReady(state?.features)) throw new Error('The campaign service has not switched on direct .eth gifts yet.');
       const typed = form.elements.wallet.value.trim();
       const found = /^0x[0-9a-fA-F]{40}$/.test(typed) ? typed : /\.eth$/i.test(typed) ? await ensWalletOf(win, typed).catch(() => null) : null;
-      const wallet = String(found || '').toLowerCase();
-      if (!/^0x[0-9a-f]{40}$/.test(wallet)) throw new Error('Enter their Base wallet (0x…) or a .eth name that points to it.');
-      if ((state?.ensGifts || []).some(g => g.wallet === wallet && !['delivered', 'declined'].includes(g.ensName.status))) {
+      const recipient = String(found || '').toLowerCase();
+      if (!/^0x[0-9a-f]{40}$/.test(recipient)) throw new Error('Enter their Base wallet (0x…) or a .eth name that points to it.');
+      if ((state?.ensGifts || []).some(g => g.wallet === recipient && !['delivered', 'declined'].includes(g.ensName.status))) {
         throw new Error('This wallet already has an open .eth gift below.');
       }
       const capUnits = contributionUnits(form.elements.cap.value, 'eth').toString();
       if (BigInt(capUnits) <= 0n) throw new Error('Set a max price above 0 ETH.');
-      const note = form.elements.note.value.trim();
-      const pick = form.elements.label.value.trim()
-        ? await checkEnsGiftName(form.elements.label.value, { capUnits, minLength: ENS_GIFT_MIN_LENGTH }, { ethers: win.ethers }) : null;
-      if (!win.confirm(`Gift ${pick ? pick.name : 'a .eth name they pick'} to ${typed === wallet ? wallet : `${typed} (${wallet})`}?\n` +
-        `One year, up to ${ensGiftEthText(capUnits)}${pick ? ` (now ${ensGiftEthText(pick.priceWei)})` : ''}, paid on Ethereum from your steward wallet when you press 🪪 Register.`)) return;
-      await fresh({ action: 'grant-ens-name', wallet, capUnits, ...(pick ? { label: pick.label } : {}), ...(note ? { note } : {}) });
+      if (!await giftEnsName({ win, recipient, who: typed === recipient ? recipient : `${typed} (${recipient})`, capUnits,
+        label: form.elements.label.value.trim(), note: form.elements.note.value.trim(), refresh, command, signer: wallet, notice })) return;
       form.reset();
       form.elements.cap.value = ENS_GIFT_DEFAULT_CAP_ETH;
-      notice(pick ? `🪪 ${pick.name} approved · press 🪪 Register below. It shows in their ✨ For You.` : '🎁 Gift offered · they pick a name in ✨ For You.');
+      directButton();
     });
   });
   // DCal drops and draft entries hand off to the signed editor; it funds and activates in one flow.
