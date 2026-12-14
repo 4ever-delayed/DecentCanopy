@@ -17,7 +17,8 @@ import { mountReferralRelease } from './referral-release.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
-  ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
+  ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, newerEnsRelease,
+  registerEnsGift } from './canopy-ens-gift.mjs';
 
 export const INVITE_KEY = 'decentcanopy:canopy-referral';
 export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
@@ -210,8 +211,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return result;
   }
   // Public reads omit drafts, archives and personal progress; keep the last signed copies for the same wallet.
-  async function refresh() {
-    const previous = state, next = await request();
+  function adopt(next) {
+    const previous = state;
     if (previous?.viewerWallet && previous.viewerWallet === viewer()) {
       const ids = new Set(next.campaigns.map(c => c.id));
       next.campaigns = [...next.campaigns, ...previous.campaigns.filter(c => !ids.has(c.id) && ['draft', 'archived'].includes(c.status))];
@@ -222,6 +223,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     render();
     return state;
   }
+  async function refresh() {
+    return adopt(await request());
+  }
+  // Confirmed Ethereum receipts for .eth gifts need no signature: the worker verifies each transaction on the chain.
+  const proof = async input => adopt(await request({ application: 'decentcanopy', command: input }));
   async function command(input, expectedWallet) {
     const w = await wallet();
     if (expectedWallet && lower(w.address) !== expectedWallet) throw new Error('Your wallet changed. Review the offer again before joining.');
@@ -733,7 +739,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const ensAction = button.dataset.ensAction;
       const base = campaignId ? { campaignId, giftId: ENS_GIFT_ID, wallet: recipient } : { giftId, wallet: recipient };
       if (ensAction === 'register') {
-        const done = await registerEnsGift({ win, campaignId, wallet: recipient, giftId, refresh, command, signer: wallet, notice });
+        if (!await currentEnsRelease()) return;
+        const done = await registerEnsGift({ win, campaignId, wallet: recipient, giftId, refresh, command, proof, signer: wallet, notice });
         if (done) { await refresh(); notice('✅ Registered on Ethereum · the recipient owns it now.'); }
       } else if (ensAction === 'cancel') {
         if (!win.confirm('Cancel this .eth gift? Nothing has been registered yet; it leaves their ✨ For You.')) return;
@@ -745,14 +752,15 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         await fresh({ action: 'reject-ens-name', ...base, reason });
         notice('↻ Sent back · they can pick another name.');
       } else if (ensAction === 'reset') {
-        if (!win.confirm('Reset this ENS commit? The worker allows it only when mainnet shows no commit was sent, or the commit expired.')) return;
+        // The worker resets only a commit that mainnet shows was never sent, or one that expired.
         await fresh({ action: 'reset-ens-commit', ...base });
         notice('↺ Reset · press 🪪 Register to start again.');
       } else {
         const txHash = lower(button.closest('[data-cc-ens-admin]').querySelector('[data-ens-hash]')?.value.trim());
         if (!TX.test(txHash)) throw new Error('Paste the Ethereum transaction hash (0x + 64 hex)');
-        await fresh({ action: ensAction === 'commit' ? 'record-ens-commit' : 'record-ens-registration', ...base, txHash });
-        notice(ensAction === 'commit' ? '✓ Commit recorded · press 🪪 Resume to register.' : '✅ Registration verified.');
+        const input = { action: ensAction === 'commit' ? 'record-ens-commit' : 'record-ens-registration', ...base, txHash };
+        await (state?.features?.ensGiftProofs ? proof(input) : fresh(input));
+        notice(ensAction === 'commit' ? '✓ Commit recorded · press 🪪 Finish to register.' : '✅ Registration verified.');
       }
     });
     if (button.dataset.claimAction) void guard(async () => {
@@ -877,15 +885,18 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     renderForYou();
     void guard(refresh);
   }
+  const openEnsGifts = () => {
+    if (!doc.getElementById('payroll-panel')?.classList.contains('open')) doc.getElementById('admin-tree-button')?.click();
+    ensDirect.open = true;
+    ensDirect.scrollIntoView({ block: 'start' });
+  };
   doc.addEventListener('click', event => {
     if (event.target.closest('[data-for-you-open]')) { event.preventDefault(); openForYou(); return; }
     const jump = event.target.closest('[data-canopy-ens-gifts-open]');
     if (!jump || !ensDirect) return;
     event.preventDefault();
     if (jump.getAttribute('aria-disabled') === 'true') return;
-    if (!doc.getElementById('payroll-panel')?.classList.contains('open')) doc.getElementById('admin-tree-button')?.click();
-    ensDirect.open = true;
-    ensDirect.scrollIntoView({ block: 'start' });
+    openEnsGifts();
   });
   forYou?.addEventListener('click', event => {
     if (event.target === forYou || event.target.closest('[data-for-you-close]')) { forYou.close(); return; }
@@ -899,6 +910,19 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const directButton = () => {
     directForm.querySelector('[type="submit"]').textContent = directForm.elements.label.value.trim() ? '🎁 Gift & register' : '🎁 Gift';
   };
+  // A tab older than the live .eth gift code reloads once, then reopens the gifts with the form as typed.
+  const RELEASE_RELOAD = 'decentcanopy:ens-release-reload';
+  const reloadState = () => { try { return JSON.parse(win.sessionStorage.getItem(RELEASE_RELOAD) || 'null'); } catch { return null; } };
+  async function currentEnsRelease() {
+    const live = await newerEnsRelease(win);
+    if (!live) return true;
+    if (reloadState()?.live === live) throw new Error('Canopy just updated · hard-reload this page (⇧⌘R), then press again.');
+    const form = directForm ? Object.fromEntries(['wallet', 'label', 'cap', 'note'].map(name => [name, directForm.elements[name].value])) : null;
+    win.sessionStorage.setItem(RELEASE_RELOAD, JSON.stringify({ live, form, pending: true }));
+    notice('🔄 Canopy was updated · reloading with the latest .eth gift steps…');
+    win.location.reload();
+    return false;
+  }
   directForm?.elements.label.addEventListener('input', directButton);
   directForm?.addEventListener('submit', event => {
     event.preventDefault();
@@ -906,6 +930,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     void guard(async () => {
       requireAdmin();
       if (!directGiftReady(state?.features)) throw new Error('The campaign service has not switched on direct .eth gifts yet.');
+      if (!await currentEnsRelease()) return;
       const typed = form.elements.wallet.value.trim();
       const found = /^0x[0-9a-fA-F]{40}$/.test(typed) ? typed : /\.eth$/i.test(typed) ? await ensWalletOf(win, typed).catch(() => null) : null;
       const recipient = String(found || '').toLowerCase();
@@ -916,7 +941,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const capUnits = contributionUnits(form.elements.cap.value, 'eth').toString();
       if (BigInt(capUnits) <= 0n) throw new Error('Set a max price above 0 ETH.');
       if (!await giftEnsName({ win, recipient, who: typed === recipient ? recipient : `${typed} (${recipient})`, capUnits,
-        label: form.elements.label.value.trim(), note: form.elements.note.value.trim(), refresh, command, signer: wallet, notice })) return;
+        label: form.elements.label.value.trim(), note: form.elements.note.value.trim(), refresh, command, proof, signer: wallet, notice })) return;
       form.reset();
       form.elements.cap.value = ENS_GIFT_DEFAULT_CAP_ETH;
       directButton();
@@ -984,6 +1009,20 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     notice(error.message);
     win.dispatchEvent(new win.CustomEvent('decentcanopy:dcal-notice', { detail: `Campaigns unavailable: ${error.message}` }));
     console.warn('[Canopy campaigns]', error);
+  }
+  const reloaded = reloadState();
+  if (reloaded?.pending && ensDirect) {
+    win.sessionStorage.setItem(RELEASE_RELOAD, JSON.stringify({ live: reloaded.live }));
+    for (const [name, value] of Object.entries(reloaded.form || {})) if (directForm?.elements[name]) directForm.elements[name].value = value;
+    if (directForm) directButton();
+    // The steward panel opens once the header has reconnected the steward wallet.
+    const until = Date.now() + 15000;
+    const reopen = () => {
+      openEnsGifts();
+      if (!doc.getElementById('payroll-panel')?.classList.contains('open') && Date.now() < until) win.setTimeout(reopen, 500);
+    };
+    reopen();
+    notice('🔄 Updated to the latest .eth gift steps · press again to continue.');
   }
   const resolved = await resolving;
   const invite = landingInvite(linkedInvite, resolved, params);

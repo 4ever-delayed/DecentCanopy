@@ -115,11 +115,12 @@ Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
 Licensed under Apache-2.0; see LICENSE.
 
 ens-name-gift.mjs is the unchanged shared ENS gift module from DecentBusking
-js/ens-name-gift.mjs (introduced at c3622bc; campaign-free gifts at 22d9eb7),
+js/ens-name-gift.mjs (introduced at c3622bc; campaign-free gifts at 22d9eb7;
+unsigned chain-verified receipt proofs at 9949fce),
 extended with the Canopy ENS gift worker. scripts/canopy-ens-gift.mjs adapts DecentBusking js/profile-inbox.mjs
 (recipient name chooser) and js/referral-campaign-editor.mjs (steward approve,
 register and recovery) at c3622bc: Canopy recipients may decline, awards live
-on the campaign, and each Canopy record waits for the wallet to return to Base.
+on the campaign, and each signed Canopy record waits for the wallet to return to Base.
 The ✨ For You sparkle() in scripts/canopy-campaigns.mjs is adapted from
 DecentBusking js/profile-inbox.mjs at 22d9eb7.
 Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
