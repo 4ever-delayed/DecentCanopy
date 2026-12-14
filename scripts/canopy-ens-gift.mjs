@@ -10,6 +10,7 @@ export const ENS_GIFT_ID = 'ens-name';
 export const ENS_GIFT_MIN_LENGTH = 5;
 export const ENS_GIFT_DEFAULT_CAP_ETH = '0.01';
 export const CANOPY_DIRECT_ENS_GIFT = 'canopy-direct-ens-gift-v1';
+export const ENS_GUIDE = 'https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/Your-ENS-Name.md';
 export const ensGiftReady = features => features?.canopyEnsGift === CANOPY_ENS_GIFT;
 export const directGiftReady = features => features?.canopyDirectEnsGift === CANOPY_DIRECT_ENS_GIFT;
 export { ensGiftEthText };
@@ -77,7 +78,7 @@ export const ENS_GIFT_TIP = [
   '🪪 ENS turns your wallet into a readable name, like yourname.eth',
   `✍️ Pick one name (${ENS_GIFT_MIN_LENGTH}+ characters) or say no thanks · signing is free`,
   '👀 A steward checks it, then registers it on Ethereum for one year · your wallet owns it',
-  '⭐ Then, at app.ens.domains, point it to your wallet and set it as your primary name (small Ethereum fees you pay)',
+  '⭐ Then, at app.ens.domains, set up a resolver, point it to your wallet and make it your primary name (small Ethereum fees you pay)',
   `🔁 Renew any time before it expires · ${ENS_GRACE_PERIOD_DAYS}-day grace period after`,
   '🌳 DecentCanopy never holds or controls your name',
 ];
@@ -99,7 +100,8 @@ export function ensGiftCardHtml(campaign, award, { esc, infoScope = 'campaign' }
   } else if (status === 'delivered') {
     const until = ens.expiresAt ? new Date(ens.expiresAt).toISOString().slice(0, 10) : '';
     body = `<p class="cc-meta">✅ <strong>${esc(ens.name)}</strong> is yours${until ? ` until ${esc(until)}` : ''}</p>
-      <p class="cc-meta cc-ens-links"><a href="https://app.ens.domains/${encodeURIComponent(ens.name)}" target="_blank" rel="noopener noreferrer">⭐ Set as primary ↗</a>
+      <p class="cc-meta cc-ens-links"><a href="${ENS_GUIDE}" target="_blank" rel="noopener noreferrer">📖 Make it work for you ↗</a>
+        <a href="https://app.ens.domains/${encodeURIComponent(ens.name)}" target="_blank" rel="noopener noreferrer">⚙️ Set up in ENS ↗</a>
         ${TX.test(ens.registerTxHash || '') ? `<a href="https://etherscan.io/tx/${esc(ens.registerTxHash)}" target="_blank" rel="noopener noreferrer">🧾 Receipt ↗</a>` : ''}</p>`;
   } else if (status === 'declined') body = '<p class="cc-meta">🙅 Declined · no name will be registered</p>';
   const heading = award.source === 'direct' ? 'A .eth name, gifted to you' : award.source === 'grant' ? 'A .eth name, from the steward' : 'A .eth name, on us';
@@ -108,6 +110,7 @@ export function ensGiftCardHtml(campaign, award, { esc, infoScope = 'campaign' }
   const videos = [['U3c9ASm_ESk', 'ENS introduction 1', ''], ['e806JE3va0k', 'ENS introduction 2', '?start=65']];
   const about = `<div id="${esc(infoId)}" class="fp-info cc-ens-about" hidden>
     <nav class="cc-ens-links" aria-label="ENS resources">
+      <a href="${ENS_GUIDE}" target="_blank" rel="noopener noreferrer">📖 Make it work for you ↗</a>
       <a href="https://ens.domains/" target="_blank" rel="noopener noreferrer">🪪 ENS homepage ↗</a>
       <a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ ENS dashboard ↗</a>
     </nav>

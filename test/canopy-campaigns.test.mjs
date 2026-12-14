@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import {
   canopyCampaignPayload, campaignEditorValues, workerReady, fundAvailability, campaignNextStep, referralLink, parseReferralParams,
@@ -13,7 +14,7 @@ import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterIn
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
-import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, ENS_COMMIT_MAX_AGE_MS, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
+import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, ENS_COMMIT_MAX_AGE_MS, ENS_GUIDE, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
   ensureChain, giftEnsName, myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { personHtml, walletHtml } from '../scripts/wallet-display.mjs';
@@ -580,6 +581,9 @@ test('direct .eth gifts reach For You and the steward section, and register with
   assert.notEqual(ensGiftKey(mine[1]), ensGiftKey({ ...mine[1], award: direct('chosen') }), 'a status change announces again');
   const card = ensGiftCardHtml(null, mine[1].award, { esc });
   assert.match(card, /data-cc-ens=""/); assert.match(card, /data-cc-ens-gift="ens-0123456789abcdef"/); assert.match(card, /💌 Welcome &#60;3/);
+  const yours = ensGiftCardHtml(null, direct('delivered'), { esc });
+  assert.equal(yours.split(`<a href="${ENS_GUIDE}" target="_blank" rel="noopener noreferrer">📖 Make it work for you ↗</a>`).length - 1, 2, 'the registered card and its ⓘ link the guide');
+  assert.ok(existsSync(new URL(`../wiki/${ENS_GUIDE.split('/blob/main/wiki/')[1]}`, import.meta.url)), 'the linked guide ships in this repo');
   const rows = html => [...html.matchAll(/data-cc-ens-admin="([^"]*)"/g)].map(m => m[1]);
   const admin = status => ensAdminHtml(ensGiftRows([], [direct(status)]), { esc, person: w => w, isOwner: true, heading: false });
   assert.deepEqual(rows(admin('owed')), [`|${B}|ens-0123456789abcdef`]);
