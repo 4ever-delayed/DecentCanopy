@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-13T23:54:29.376Z",
+  "updatedAt": "2026-12-16T19:34:13.460Z",
   "creators": [
     {
       "record": {
@@ -199,9 +199,67 @@
       "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x405bb3cdf23833bb27bad6629b7cd4f01688235f\",\"revision\":6,\"previousCid\":\"bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa\",\"updatedAt\":\"2026-12-13T23:53:54.848Z\",\"name\":\"Withinthevacuum\",\"bio\":\"Contemplation of Nature · Science · Art · Music\",\"website\":\"https://www.withinthevacuum.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi\",\"location\":null,\"projects\":[{\"key\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"name\":\"W8W Mandala Algorithm\",\"description\":\"The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\\n\\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\\n\\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\\n\\nOne origin. Infinite expressions. Everything connected.\",\"website\":\"https://www.withinthevacuum.com/\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/withinthevacuum/w8w-mandala-algorithm\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e\",\"date\":\"2026-12-11\",\"projectKey\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc\",\"date\":\"2026-12-12\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
       "signature": "0xc18608f26820b5c04bed58a8dde47d40b291a96cde5afa428fcff57be4eaecf27e3e031f607a362c014d9331fb7c2620e8c35dd236ccff82aee1a2aa5f0b88051b",
       "publishedAt": "2026-12-13T23:54:29.376Z"
+    },
+    {
+      "record": {
+        "format": "decentcanopy-creator",
+        "version": 2,
+        "consent": true,
+        "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+        "revision": 1,
+        "previousCid": null,
+        "updatedAt": "2026-12-16T19:33:53.145Z",
+        "name": "Joseph Goats",
+        "bio": "A=432hz",
+        "website": "",
+        "avatar": "https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i",
+        "location": null,
+        "projects": [
+          {
+            "key": "2a3501b7-4f19-4b34-8442-73dfd1e952ee",
+            "name": "Impact Concerts",
+            "description": "Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world",
+            "website": "",
+            "image": "https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
+            "status": "active",
+            "archiveId": "",
+            "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+            "related": [
+              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682",
+              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6"
+            ]
+          }
+        ],
+        "funds": [],
+        "funding": [],
+        "journey": [
+          {
+            "key": "banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0",
+            "date": "2026-12-16",
+            "projectKey": "",
+            "type": "progress",
+            "note": "Updated the creator banner.",
+            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale",
+            "payout": "not-shared"
+          }
+        ],
+        "rabbitHole": true
+      },
+      "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"revision\":1,\"previousCid\":null,\"updatedAt\":\"2026-12-16T19:33:53.145Z\",\"name\":\"Joseph Goats\",\"bio\":\"A=432hz\",\"website\":\"\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i\",\"location\":null,\"projects\":[{\"key\":\"2a3501b7-4f19-4b34-8442-73dfd1e952ee\",\"name\":\"Impact Concerts\",\"description\":\"Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world\",\"website\":\"\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682\",\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0\",\"date\":\"2026-12-16\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0xdfebc3bb45356d2423e4c005a5484df7d79d799bc2c4f233671e8b82037794327be10febfc6fe816ed723ae4c738f8f62d55f03f513c47b169009ed818fdeebd1c",
+      "publishedAt": "2026-12-16T19:34:13.460Z"
     }
   ],
   "publications": [
+    {
+      "id": "df040c7312b8cef1bf14",
+      "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+      "status": "published",
+      "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
+      "revision": 1,
+      "updatedAt": "2026-12-16T19:34:14.050Z"
+    },
     {
       "id": "dd064df0e31533ad727a",
       "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
