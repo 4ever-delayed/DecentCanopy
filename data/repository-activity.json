@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T08:19:52.298Z",
+  "generatedAt": "2026-12-16T08:31:49.010Z",
   "repositories": [
     {
       "repo": "a-decent-agency/a-decent-agency.github.io",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:36.320Z",
-      "checkedAt": "2026-12-16T08:19:36.320Z",
-      "windowStart": "2026-12-09T08:19:36.724Z",
+      "attemptedAt": "2026-12-16T08:31:07.943Z",
+      "checkedAt": "2026-12-16T08:31:07.943Z",
+      "windowStart": "2026-12-09T08:31:08.355Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 19,
@@ -342,9 +342,9 @@
     {
       "repo": "a-decent-agency/dbuskradio",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:36.321Z",
-      "checkedAt": "2026-12-16T08:19:36.321Z",
-      "windowStart": "2026-12-09T08:19:36.707Z",
+      "attemptedAt": "2026-12-16T08:31:07.944Z",
+      "checkedAt": "2026-12-16T08:31:07.944Z",
+      "windowStart": "2026-12-09T08:31:08.349Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -404,9 +404,9 @@
     {
       "repo": "a-decent-agency/decentjukebox",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:39.956Z",
-      "checkedAt": "2026-12-16T08:19:39.956Z",
-      "windowStart": "2026-12-09T08:19:40.243Z",
+      "attemptedAt": "2026-12-16T08:31:24.261Z",
+      "checkedAt": "2026-12-16T08:31:24.261Z",
+      "windowStart": "2026-12-09T08:31:24.594Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -474,9 +474,9 @@
     {
       "repo": "a-decent-agency/dhearse",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:38.100Z",
-      "checkedAt": "2026-12-16T08:19:38.100Z",
-      "windowStart": "2026-12-09T08:19:38.498Z",
+      "attemptedAt": "2026-12-16T08:31:10.021Z",
+      "checkedAt": "2026-12-16T08:31:10.021Z",
+      "windowStart": "2026-12-09T08:31:10.359Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -525,42 +525,16 @@
     },
     {
       "repo": "a-decent-agency/dmtv",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:50.223Z",
-      "checkedAt": "2026-12-16T08:19:50.223Z",
-      "windowStart": "2026-12-09T08:19:50.575Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 0,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "900f703425add47617b1daecc00b1cb163b3e030",
-        "date": "2026-11-29T23:59:04Z",
-        "url": "https://github.com/A-Decent-Agency/DMTv/commit/900f703425add47617b1daecc00b1cb163b3e030"
-      },
-      "release": {
-        "tag": "v0.1.0",
-        "publishedAt": "2026-11-30T00:01:10Z",
-        "url": "https://github.com/A-Decent-Agency/DMTv/releases/tag/v0.1.0"
-      },
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:45.068Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "a-decent-agency/dvert",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:36.326Z",
-      "checkedAt": "2026-12-16T08:19:36.326Z",
-      "windowStart": "2026-12-09T08:19:36.723Z",
+      "attemptedAt": "2026-12-16T08:31:07.945Z",
+      "checkedAt": "2026-12-16T08:31:07.945Z",
+      "windowStart": "2026-12-09T08:31:08.342Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -599,171 +573,22 @@
     },
     {
       "repo": "cadcad-org/cadcad",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:43.285Z",
-      "checkedAt": "2026-12-16T08:19:43.285Z",
-      "windowStart": "2026-12-09T08:19:43.603Z",
-      "defaultBranch": "master",
-      "archived": false,
-      "openIssuesAndPRs": 11,
-      "commits7d": 0,
-      "capped": true,
-      "latestCommit": {
-        "sha": "dff463842775cc2941f55fb16da0f4f316c64f0d",
-        "date": "2024-04-19T13:55:44Z",
-        "url": "https://github.com/cadCAD-org/cadCAD/commit/dff463842775cc2941f55fb16da0f4f316c64f0d"
-      },
-      "release": {
-        "tag": "v0.5.3",
-        "publishedAt": "2024-04-19T13:59:23Z",
-        "url": "https://github.com/cadCAD-org/cadCAD/releases/tag/v0.5.3"
-      },
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": true,
-      "work": {
-        "status": "ok",
-        "capped": true,
-        "open": [
-          {
-            "number": 362,
-            "title": "__version__ is undefined",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/362",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-08-01T16:25:33Z"
-          },
-          {
-            "number": 353,
-            "title": "Test fails if jupyter is not installed",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/353",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-06-07T18:59:53Z"
-          },
-          {
-            "number": 346,
-            "title": "Add Test Coverage Report on the CI/CD and README",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/346",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-06-07T18:59:52Z"
-          },
-          {
-            "number": 351,
-            "title": "Bug: cadCAD underutilizes CPU and opens too many filehandles",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/351",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-06-07T18:59:50Z"
-          },
-          {
-            "number": 350,
-            "title": "Bug: simulations are crashing when the number of sweeps is large",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/350",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-06-07T18:59:49Z"
-          },
-          {
-            "number": 352,
-            "title": "fix: this refactors execution to properly use the process pool",
-            "url": "https://github.com/cadCAD-org/cadCAD/pull/352",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2024-04-18T19:13:41Z"
-          },
-          {
-            "number": 259,
-            "title": "State Update Function PSUB key not checked",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/259",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2023-12-21T14:46:09Z"
-          },
-          {
-            "number": 327,
-            "title": "Feature Request: a more natural way for handling random seeds",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/327",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2023-12-15T23:28:11Z"
-          },
-          {
-            "number": 326,
-            "title": "Integrate documentation from cadCAD.tools and cadCAD.diagram submodules",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/326",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2023-12-15T23:27:56Z"
-          },
-          {
-            "number": 325,
-            "title": "Write unit and integrations tests for the cadCAD.tools and cadCAD.diagram submodules",
-            "url": "https://github.com/cadCAD-org/cadCAD/issues/325",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2023-12-15T23:27:40Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:35.873Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/ajollydecentcodecamp",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:43.495Z",
-      "checkedAt": "2026-12-16T08:19:43.495Z",
-      "windowStart": "2026-12-09T08:19:43.820Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "45eec34e2b863aa787fadbaa591ebad5ccd0c4c6",
-        "date": "2026-10-21T13:12:08Z",
-        "url": "https://github.com/TheJollyLaMa/AJollyDecentCodeCamp/commit/45eec34e2b863aa787fadbaa591ebad5ccd0c4c6"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "Add prepared 12-week dapp course",
-            "url": "https://github.com/TheJollyLaMa/AJollyDecentCodeCamp/pull/1",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-09T00:32:31Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:36.424Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/arduino_smarthome",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:42.314Z",
-      "checkedAt": "2026-12-16T08:19:42.314Z",
-      "windowStart": "2026-12-09T08:19:42.614Z",
+      "attemptedAt": "2026-12-16T08:31:31.834Z",
+      "checkedAt": "2026-12-16T08:31:31.834Z",
+      "windowStart": "2026-12-09T08:31:32.402Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -775,33 +600,23 @@
         "url": "https://github.com/TheJollyLaMa/Arduino_Smarthome/commit/bf99e9aa8548d6bbc01e412ca7d9ea2db6ac1124"
       },
       "release": null,
-      "error": "",
+      "error": "Public issue/PR sample unavailable: Public GitHub read failed (HTTP 503).",
       "crossReferences": [],
-      "crossReferenceStatus": "ok",
+      "crossReferenceStatus": "partial",
       "referencesCapped": false,
       "work": {
-        "status": "ok",
+        "status": "unavailable",
         "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "ChatGPT gives the main program an exception handle:",
-            "url": "https://github.com/TheJollyLaMa/Arduino_Smarthome/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2023-05-11T13:17:32Z"
-          }
-        ],
+        "open": [],
         "recent": []
       }
     },
     {
       "repo": "thejollylama/artfi",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:36.283Z",
-      "checkedAt": "2026-12-16T08:19:36.283Z",
-      "windowStart": "2026-12-09T08:19:36.708Z",
+      "attemptedAt": "2026-12-16T08:31:07.912Z",
+      "checkedAt": "2026-12-16T08:31:07.912Z",
+      "windowStart": "2026-12-09T08:31:08.326Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 4,
@@ -863,84 +678,16 @@
     },
     {
       "repo": "thejollylama/babelbet",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:49.538Z",
-      "checkedAt": "2026-12-16T08:19:49.538Z",
-      "windowStart": "2026-12-09T08:19:49.872Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 5,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "95a151d88b653f80b9a2627d8ef4f389ccce7da9",
-        "date": "2026-10-21T13:12:15Z",
-        "url": "https://github.com/TheJollyLaMa/BabelBet/commit/95a151d88b653f80b9a2627d8ef4f389ccce7da9"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 5,
-            "title": "Prepare BabelBet with the Decent experience and gated payroll",
-            "url": "https://github.com/TheJollyLaMa/BabelBet/pull/5",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-09T00:32:32Z"
-          },
-          {
-            "number": 4,
-            "title": "Preparation overseer: validate offline boundary and record future build gates",
-            "url": "https://github.com/TheJollyLaMa/BabelBet/issues/4",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 3,
-            "title": "Preparation: gated autopayroll and newcomer contribution/provider etiquette",
-            "url": "https://github.com/TheJollyLaMa/BabelBet/issues/3",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 2,
-            "title": "Preparation: update shared Decent experience without building the game",
-            "url": "https://github.com/TheJollyLaMa/BabelBet/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/BabelBet/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-23T06:14:17Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:44.700Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/bignuten_vanilla",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:39.841Z",
-      "checkedAt": "2026-12-16T08:19:39.841Z",
-      "windowStart": "2026-12-09T08:19:40.162Z",
+      "attemptedAt": "2026-12-16T08:31:22.973Z",
+      "checkedAt": "2026-12-16T08:31:22.973Z",
+      "windowStart": "2026-12-09T08:31:23.383Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 9,
@@ -1051,86 +798,22 @@
     },
     {
       "repo": "thejollylama/decent_nda",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:48.075Z",
-      "checkedAt": "2026-12-16T08:19:48.075Z",
-      "windowStart": "2026-12-09T08:19:48.438Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "07ac215e1c82724a847423f821553de4e1836ee2",
-        "date": "2026-11-12T17:05:27Z",
-        "url": "https://github.com/TheJollyLaMa/Decent_NDA/commit/07ac215e1c82724a847423f821553de4e1836ee2"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/Decent_NDA/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:00:00Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:42.744Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decent_ucan_play",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:48.667Z",
-      "checkedAt": "2026-12-16T08:19:48.667Z",
-      "windowStart": "2026-12-09T08:19:48.971Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "e150b8926492994ac6a24c332128afd5d622f522",
-        "date": "2026-11-12T17:05:27Z",
-        "url": "https://github.com/TheJollyLaMa/Decent_UCAN_Play/commit/e150b8926492994ac6a24c332128afd5d622f522"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 2,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/Decent_UCAN_Play/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:00:03Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:42.901Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentagency",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:38.394Z",
-      "checkedAt": "2026-12-16T08:19:38.394Z",
-      "windowStart": "2026-12-09T08:19:38.698Z",
+      "attemptedAt": "2026-12-16T08:31:10.221Z",
+      "checkedAt": "2026-12-16T08:31:10.221Z",
+      "windowStart": "2026-12-09T08:31:10.616Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1165,66 +848,16 @@
     },
     {
       "repo": "thejollylama/decentairdrop",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:47.398Z",
-      "checkedAt": "2026-12-16T08:19:47.398Z",
-      "windowStart": "2026-12-09T08:19:47.730Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 3,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "67d573710830954e01751904eb477d3bef85481e",
-        "date": "2026-11-28T17:09:42Z",
-        "url": "https://github.com/TheJollyLaMa/DecentAirdrop/commit/67d573710830954e01751904eb477d3bef85481e"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 3,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentAirdrop/issues/3",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:01:12Z"
-          },
-          {
-            "number": 2,
-            "title": "Could not load new album",
-            "url": "https://github.com/TheJollyLaMa/DecentAirdrop/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:01:09Z"
-          },
-          {
-            "number": 1,
-            "title": "Decent Air Drop failed to send",
-            "url": "https://github.com/TheJollyLaMa/DecentAirdrop/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:01:07Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:42.272Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentbusking",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:38.816Z",
-      "checkedAt": "2026-12-16T08:19:38.816Z",
-      "windowStart": "2026-12-09T08:19:39.160Z",
+      "attemptedAt": "2026-12-16T08:31:22.589Z",
+      "checkedAt": "2026-12-16T08:31:22.589Z",
+      "windowStart": "2026-12-09T08:31:22.864Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 34,
@@ -1251,26 +884,7 @@
         }
       },
       "error": "",
-      "crossReferences": [
-        {
-          "source": "thejollylama/decentbusking",
-          "target": "thejollylama/decentmarket",
-          "kind": "pull-request",
-          "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/679",
-          "date": "2026-12-14T23:12:52Z",
-          "label": "PR #679",
-          "id": "[\"thejollylama/decentbusking\",\"thejollylama/decentmarket\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentBusking/pull/679\",\"2026-12-14T23:12:52Z\"]"
-        },
-        {
-          "source": "thejollylama/decentbusking",
-          "target": "thejollylama/decentmarket",
-          "kind": "pull-request",
-          "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/678",
-          "date": "2026-12-14T22:45:39Z",
-          "label": "PR #678",
-          "id": "[\"thejollylama/decentbusking\",\"thejollylama/decentmarket\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentBusking/pull/678\",\"2026-12-14T22:45:39Z\"]"
-        }
-      ],
+      "crossReferences": [],
       "crossReferenceStatus": "ok",
       "referencesCapped": true,
       "work": {
@@ -1464,143 +1078,16 @@
     },
     {
       "repo": "thejollylama/decentcalendar",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:48.010Z",
-      "checkedAt": "2026-12-16T08:19:48.010Z",
-      "windowStart": "2026-12-09T08:19:48.363Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 23,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "08e60c4157e294be85d2fc88a5a53b33778d5bd9",
-        "date": "2026-11-12T17:05:32Z",
-        "url": "https://github.com/TheJollyLaMa/DecentCalendar/commit/08e60c4157e294be85d2fc88a5a53b33778d5bd9"
-      },
-      "release": {
-        "tag": "v0.1.0",
-        "publishedAt": "2026-11-05T11:24:34Z",
-        "url": "https://github.com/TheJollyLaMa/DecentCalendar/releases/tag/v0.1.0",
-        "supporter": {
-          "chainId": 8453,
-          "contract": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
-          "tokenId": "77",
-          "metadataURI": "ipfs://QmPqCy2g53t4BaffprtfjfM4L5imACB1nWZK63HyN9o3Tj",
-          "front": "https://github.com/TheJollyLaMa/DecentCalendar/releases/download/v0.1.0/supporter-front.png",
-          "back": "https://github.com/TheJollyLaMa/DecentCalendar/releases/download/v0.1.0/supporter-back.png",
-          "frontPreview": "assets/supporter-releases/3d21e8669f02b4333955a26d/front.png",
-          "backPreview": "assets/supporter-releases/3d21e8669f02b4333955a26d/back.png"
-        }
-      },
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": true,
-        "open": [
-          {
-            "number": 31,
-            "title": "Invitations: invite by ENS/address/link, add-to-calendar, then enforced invite-only seats",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/31",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-29T12:12:45Z"
-          },
-          {
-            "number": 29,
-            "title": "Base v1 deployment, funds operations and honest planning-map release evidence",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/29",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-29T12:12:44Z"
-          },
-          {
-            "number": 23,
-            "title": "v1 agreement model: settlement, cancellations, fee custody and slot ownership",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/23",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T22:32:00Z"
-          },
-          {
-            "number": 22,
-            "title": "v1 release plan: Base paid scheduling, shared DecentHead and Rabbit Hole",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/22",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T22:31:59Z"
-          },
-          {
-            "number": 25,
-            "title": "DCal About and Follow the White Rabbit: explain paid time without taking actions",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/25",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T20:32:42Z"
-          },
-          {
-            "number": 24,
-            "title": "Adopt current canonical DecentHead: Base session, orbit style and host-owned IPFS controls",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/24",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T20:04:04Z"
-          },
-          {
-            "number": 21,
-            "title": "v1 Supporter DNFT release workflow after Calendar is supportable",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/21",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T11:33:49Z"
-          },
-          {
-            "number": 28,
-            "title": "v1 release gates: two-party lifecycle, privacy, failure recovery and mainnet rehearsal",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/28",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T11:33:47Z"
-          },
-          {
-            "number": 15,
-            "title": "Mobile and accessible DCal: calendar, Head, checkout and Rabbit Hole",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/15",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T11:33:45Z"
-          },
-          {
-            "number": 27,
-            "title": "Optional hardline: shared five-minute countdown and scheduled call termination",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/27",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-28T11:33:43Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:42.542Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentcanopy",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:38.747Z",
-      "checkedAt": "2026-12-16T08:19:38.747Z",
-      "windowStart": "2026-12-09T08:19:39.140Z",
+      "attemptedAt": "2026-12-16T08:31:11.846Z",
+      "checkedAt": "2026-12-16T08:31:11.846Z",
+      "windowStart": "2026-12-09T08:31:12.114Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 31,
@@ -1663,15 +1150,6 @@
           "date": "2026-12-13T11:51:50Z",
           "label": "PR #149",
           "id": "[\"thejollylama/decentcanopy\",\"thejollylama/decentbusking\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/149\",\"2026-12-13T11:51:50Z\"]"
-        },
-        {
-          "source": "thejollylama/decentcanopy",
-          "target": "thejollylama/decentvoyager",
-          "kind": "pull-request",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/149",
-          "date": "2026-12-13T11:51:50Z",
-          "label": "PR #149",
-          "id": "[\"thejollylama/decentcanopy\",\"thejollylama/decentvoyager\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/149\",\"2026-12-13T11:51:50Z\"]"
         }
       ],
       "crossReferenceStatus": "ok",
@@ -1867,763 +1345,58 @@
     },
     {
       "repo": "thejollylama/decentescrow",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:46.410Z",
-      "checkedAt": "2026-12-16T08:19:46.410Z",
-      "windowStart": "2026-12-09T08:19:46.746Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "8d2b712ca9c98be0fd01be35dc6011fb2e493729",
-        "date": "2026-11-28T17:09:31Z",
-        "url": "https://github.com/TheJollyLaMa/DecentEscrow/commit/8d2b712ca9c98be0fd01be35dc6011fb2e493729"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentEscrow/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T15:59:55Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:40.595Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decenthead",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:44.976Z",
-      "checkedAt": "2026-12-16T08:19:44.976Z",
-      "windowStart": "2026-12-09T08:19:45.305Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 4,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "5032bc4ebd32e929d5abea984b9a01e401ffff16",
-        "date": "2026-11-28T16:26:18Z",
-        "url": "https://github.com/TheJollyLaMa/DecentHead/commit/5032bc4ebd32e929d5abea984b9a01e401ffff16"
-      },
-      "release": {
-        "tag": "v2.0.0",
-        "publishedAt": "2026-10-21T21:28:52Z",
-        "url": "https://github.com/TheJollyLaMa/DecentHead/releases/tag/v2.0.0",
-        "supporter": {
-          "chainId": 8453,
-          "contract": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
-          "tokenId": "70",
-          "metadataURI": "ipfs://QmVGmpz63TS9XkTHMxf2sybHv5k9Vdoyr2Spi9QqZ4pzfj",
-          "front": "https://github.com/TheJollyLaMa/DecentHead/releases/download/v2.0.0/supporter-front.png",
-          "back": "https://github.com/TheJollyLaMa/DecentHead/releases/download/v2.0.0/supporter-back.png",
-          "frontPreview": "assets/supporter-releases/41cb727cd2415a9cd36c568d/front.png",
-          "backPreview": "assets/supporter-releases/41cb727cd2415a9cd36c568d/back.png"
-        }
-      },
-      "error": "",
-      "crossReferences": [
-        {
-          "source": "thejollylama/decenthead",
-          "target": "thejollylama/decentbusking",
-          "kind": "issue",
-          "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40",
-          "date": "2026-12-15T22:25:23Z",
-          "label": "Issue #40",
-          "id": "[\"thejollylama/decenthead\",\"thejollylama/decentbusking\",\"issue\",\"https://github.com/TheJollyLaMa/DecentHead/issues/40\",\"2026-12-15T22:25:23Z\"]"
-        },
-        {
-          "source": "thejollylama/decenthead",
-          "target": "thejollylama/decentbusking",
-          "kind": "issue",
-          "url": "https://github.com/TheJollyLaMa/DecentHead/issues/41",
-          "date": "2026-12-15T20:20:48Z",
-          "label": "Issue #41",
-          "id": "[\"thejollylama/decenthead\",\"thejollylama/decentbusking\",\"issue\",\"https://github.com/TheJollyLaMa/DecentHead/issues/41\",\"2026-12-15T20:20:48Z\"]"
-        },
-        {
-          "source": "thejollylama/decenthead",
-          "target": "thejollylama/dlang",
-          "kind": "issue",
-          "url": "https://github.com/TheJollyLaMa/DecentHead/issues/41",
-          "date": "2026-12-15T20:20:48Z",
-          "label": "Issue #41",
-          "id": "[\"thejollylama/decenthead\",\"thejollylama/dlang\",\"issue\",\"https://github.com/TheJollyLaMa/DecentHead/issues/41\",\"2026-12-15T20:20:48Z\"]"
-        }
-      ],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 40,
-            "title": "Wallet picker for Rainbow, Ambire, Ledger and others, rolled out to all Decent dapps",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-15T22:25:23Z"
-          },
-          {
-            "number": 41,
-            "title": "Language selector in every Decent dapp: roll out the DecentHead language control",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/41",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-15T20:20:48Z"
-          },
-          {
-            "number": 39,
-            "title": "IPFS orb: explain IPFS + link the Decent pinning branches (latest architecture)",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/39",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-01T22:03:59Z"
-          },
-          {
-            "number": 27,
-            "title": "Next version: multilingual host adapter with remembered language selection",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/27",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T16:01:01Z"
-          }
-        ],
-        "recent": [
-          {
-            "number": 40,
-            "title": "Wallet picker for Rainbow, Ambire, Ledger and others, rolled out to all Decent dapps",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-15T22:25:23Z"
-          },
-          {
-            "number": 41,
-            "title": "Language selector in every Decent dapp: roll out the DecentHead language control",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/41",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-15T20:20:48Z"
-          }
-        ]
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:40.118Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentinvoice",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:47.221Z",
-      "checkedAt": "2026-12-16T08:19:47.221Z",
-      "windowStart": "2026-12-09T08:19:47.504Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "a5ca91430459612703df767f4711d4a339bdfc78",
-        "date": "2026-11-12T17:05:38Z",
-        "url": "https://github.com/TheJollyLaMa/DecentInvoice/commit/a5ca91430459612703df767f4711d4a339bdfc78"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentInvoice/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T15:59:58Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:40.735Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentmarket",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:45.435Z",
-      "checkedAt": "2026-12-16T08:19:45.435Z",
-      "windowStart": "2026-12-09T08:19:45.790Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 13,
-      "commits7d": 9,
-      "capped": true,
-      "latestCommit": {
-        "sha": "5a426764107d56f7b112bd43d4dab8c9b0adfa78",
-        "date": "2026-12-14T22:52:16Z",
-        "url": "https://github.com/TheJollyLaMa/DecentMarket/commit/5a426764107d56f7b112bd43d4dab8c9b0adfa78"
-      },
-      "release": {
-        "tag": "v0.3.1",
-        "publishedAt": "2026-10-22T02:26:31Z",
-        "url": "https://github.com/TheJollyLaMa/DecentMarket/releases/tag/v0.3.1",
-        "supporter": {
-          "chainId": 8453,
-          "contract": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
-          "tokenId": "71",
-          "metadataURI": "ipfs://QmUR29d2NeRH94ceLDxHqDvDi4eNdSRTNM1wZ6UPDsvWqi",
-          "front": "https://github.com/TheJollyLaMa/DecentMarket/releases/download/v0.3.1/supporter-front.png",
-          "back": "https://github.com/TheJollyLaMa/DecentMarket/releases/download/v0.3.1/supporter-back.png",
-          "frontPreview": "assets/supporter-releases/b74c1027737989889574f943/front.png",
-          "backPreview": "assets/supporter-releases/b74c1027737989889574f943/back.png"
-        }
-      },
-      "error": "",
-      "crossReferences": [
-        {
-          "source": "thejollylama/decentmarket",
-          "target": "thejollylama/decentbusking",
-          "kind": "pull-request",
-          "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/101",
-          "date": "2026-12-13T01:46:31Z",
-          "label": "PR #101",
-          "id": "[\"thejollylama/decentmarket\",\"thejollylama/decentbusking\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentMarket/pull/101\",\"2026-12-13T01:46:31Z\"]"
-        }
-      ],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": true,
-      "work": {
-        "status": "ok",
-        "capped": true,
-        "open": [
-          {
-            "number": 102,
-            "title": "DVert: capped pooled edition sale with independent creator claims and 10% shared royalties",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/102",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-13T13:17:17Z"
-          },
-          {
-            "number": 96,
-            "title": "Prototype BuskingCollectiveMinter sidecar (DecentBusking #404)",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/96",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-28T18:54:27Z"
-          },
-          {
-            "number": 84,
-            "title": "Seller-scoped listings: let holders and creators relist Supporter DNFTs",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/84",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-25T22:10:40Z"
-          },
-          {
-            "number": 92,
-            "title": "Simplify listing/delisting and fix stale escrow inventory",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/92",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-25T22:07:45Z"
-          },
-          {
-            "number": 86,
-            "title": "Supporter Studio: creator draft UI, live previews and local drafts (#83)",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/86",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-25T10:33:55Z"
-          },
-          {
-            "number": 87,
-            "title": "Add seller-scoped Supporter listings (#84)",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/87",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-25T10:33:52Z"
-          },
-          {
-            "number": 88,
-            "title": "Add restricted Supporter creator permissions in NFT v0.4 (#47)",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/88",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-25T10:33:50Z"
-          },
-          {
-            "number": 85,
-            "title": "Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/85",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-23T16:20:31Z"
-          },
-          {
-            "number": 79,
-            "title": "DNFT Supporter project: welcoming studio, self-supporting edition and Agency connections",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/79",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-23T12:11:07Z"
-          },
-          {
-            "number": 83,
-            "title": "Supporter Studio: creator project UI, live previews and local draft flow",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/83",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-23T12:11:00Z"
-          }
-        ],
-        "recent": [
-          {
-            "number": 105,
-            "title": "Offer collaboration (pooled) sales in Market and buy from the pool",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/105",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-14T22:52:32Z"
-          },
-          {
-            "number": 104,
-            "title": "Pooled DVert sale with per-sale figures and independent collaborator claims",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/104",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-14T22:45:43Z"
-          },
-          {
-            "number": 103,
-            "title": "Open the exact listed token from DVert playback links",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/103",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-13T13:45:30Z"
-          },
-          {
-            "number": 102,
-            "title": "DVert: capped pooled edition sale with independent creator claims and 10% shared royalties",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/102",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-13T13:17:17Z"
-          },
-          {
-            "number": 101,
-            "title": "Deploy owner-priced watch-party escrow on Base",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/101",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-13T01:46:31Z"
-          },
-          {
-            "number": 100,
-            "title": "Add WatchPartyEscrow for paid DMTv watch parties",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/100",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-12T17:04:50Z"
-          }
-        ]
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:40.408Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentpilgrimages",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:44.938Z",
-      "checkedAt": "2026-12-16T08:19:44.938Z",
-      "windowStart": "2026-12-09T08:19:45.324Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 5,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "16e54f5ae6599503279266d6ae42abb092008866",
-        "date": "2026-11-12T17:06:29Z",
-        "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/commit/16e54f5ae6599503279266d6ae42abb092008866"
-      },
-      "release": {
-        "tag": "v0.1.1",
-        "publishedAt": "2026-11-05T11:33:18Z",
-        "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/releases/tag/v0.1.1",
-        "supporter": {
-          "chainId": 8453,
-          "contract": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
-          "tokenId": "78",
-          "metadataURI": "ipfs://QmNe9SYSyrZYV66X29Wp4hBLbCDpQDjnJsAJLDdAytALEN",
-          "front": "https://github.com/TheJollyLaMa/DecentPilgrimages/releases/download/v0.1.1/supporter-front.png",
-          "back": "https://github.com/TheJollyLaMa/DecentPilgrimages/releases/download/v0.1.1/supporter-back.png",
-          "frontPreview": "assets/supporter-releases/853fb2b85e9cc887c1b30e5c/front.png",
-          "backPreview": "assets/supporter-releases/853fb2b85e9cc887c1b30e5c/back.png"
-        }
-      },
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 5,
-            "title": "V1 overseer: prove newcomer journey and approve Base migration readiness",
-            "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/issues/5",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-03T01:30:55Z"
-          },
-          {
-            "number": 4,
-            "title": "V1: steward-gated autopayroll, optional helper and contributor instructions",
-            "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/issues/4",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 3,
-            "title": "V1: shared Decent Head, ankhs, journey onboarding and radio",
-            "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/issues/3",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 2,
-            "title": "V1: version Base contracts with organizer-approved location rewards",
-            "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-01T19:27:12Z"
-          },
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentPilgrimages/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T15:59:53Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:38.580Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentsubscriptions",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:44.936Z",
-      "checkedAt": "2026-12-16T08:19:44.936Z",
-      "windowStart": "2026-12-09T08:19:45.227Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "03aaa1752a575cfb62fa17a9a86928d0d1e61d0a",
-        "date": "2026-11-28T17:09:37Z",
-        "url": "https://github.com/TheJollyLaMa/DecentSubscriptions/commit/03aaa1752a575cfb62fa17a9a86928d0d1e61d0a"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 2,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentSubscriptions/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-27T15:59:50Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:38.446Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/decentvoyager",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:50.112Z",
-      "checkedAt": "2026-12-16T08:19:50.112Z",
-      "windowStart": "2026-12-09T08:19:50.417Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 3,
-      "commits7d": 1,
-      "capped": true,
-      "latestCommit": {
-        "sha": "54fb6310c34cb3c4f5aabf0d173e086103e54212",
-        "date": "2026-12-13T11:29:35Z",
-        "url": "https://github.com/TheJollyLaMa/DecentVoyager/commit/54fb6310c34cb3c4f5aabf0d173e086103e54212"
-      },
-      "release": {
-        "tag": "v1.0.0",
-        "publishedAt": "2026-11-05T21:10:31Z",
-        "url": "https://github.com/TheJollyLaMa/DecentVoyager/releases/tag/v1.0.0"
-      },
-      "error": "",
-      "crossReferences": [
-        {
-          "source": "thejollylama/decentvoyager",
-          "target": "a-decent-agency/dbuskradio",
-          "kind": "pull-request",
-          "url": "https://github.com/TheJollyLaMa/DecentVoyager/pull/45",
-          "date": "2026-12-13T11:51:46Z",
-          "label": "PR #45",
-          "id": "[\"thejollylama/decentvoyager\",\"a-decent-agency/dbuskradio\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentVoyager/pull/45\",\"2026-12-13T11:51:46Z\"]"
-        }
-      ],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": true,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 10,
-            "title": "Fix full IPFS app startup: missing wallet/header under gateway rate limits",
-            "url": "https://github.com/TheJollyLaMa/DecentVoyager/issues/10",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-13T15:00:34Z"
-          },
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/DecentVoyager/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-13T15:00:34Z"
-          },
-          {
-            "number": 34,
-            "title": "Connect the level-20 finale to DecentCity via a shared two-way handoff",
-            "url": "https://github.com/TheJollyLaMa/DecentVoyager/issues/34",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-12T21:22:21Z"
-          }
-        ],
-        "recent": [
-          {
-            "number": 45,
-            "title": "Refresh cockpit DBusk with continuous radio playback",
-            "url": "https://github.com/TheJollyLaMa/DecentVoyager/pull/45",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-13T11:51:46Z"
-          }
-        ]
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:44.895Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/dlang",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:48.945Z",
-      "checkedAt": "2026-12-16T08:19:48.945Z",
-      "windowStart": "2026-12-09T08:19:49.230Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 7,
-      "commits7d": 12,
-      "capped": false,
-      "latestCommit": {
-        "sha": "6fc435b8ba4965730aa6e3ced3a9b211ad625443",
-        "date": "2026-12-11T23:16:40Z",
-        "url": "https://github.com/TheJollyLaMa/DLang/commit/6fc435b8ba4965730aa6e3ced3a9b211ad625443"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 9,
-            "title": "Consolidate Base Ommm into one shared token with per-app reward pools",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/9",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-28T08:47:21Z"
-          },
-          {
-            "number": 3,
-            "title": "Steward economy: native-speaker narration, 2-of-3 review, per-play earnings, Ommm gems and DNFT awards",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/3",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-14T05:30:44Z"
-          },
-          {
-            "number": 2,
-            "title": "Explore LiveKit voice practice, scene conversations and multilingual learning",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-13T14:39:22Z"
-          },
-          {
-            "number": 1,
-            "title": "Plan DLang: varied visual concepts, seek-and-find scenes and 3+ languages together",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-13T12:46:48Z"
-          },
-          {
-            "number": 6,
-            "title": "Monthly Runway artwork: 12 reviewed, recognizable scene and object variants",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/6",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-13T12:32:49Z"
-          },
-          {
-            "number": 5,
-            "title": "Explore a DecentSubscription wrapper to fund DLang native-speaker playback and rewards",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/5",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-12T10:55:40Z"
-          },
-          {
-            "number": 4,
-            "title": "Add DVERT sponsor ad purchases to fund DLang playback and steward rewards",
-            "url": "https://github.com/TheJollyLaMa/DLang/issues/4",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-12T10:55:40Z"
-          }
-        ],
-        "recent": [
-          {
-            "number": 17,
-            "title": "Group artwork reviews and activate shared voice rewards",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/17",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-11T23:16:41Z"
-          },
-          {
-            "number": 16,
-            "title": "Show artwork review tasks and contributor voice activity",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/16",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-11T22:07:56Z"
-          },
-          {
-            "number": 15,
-            "title": "Recover interrupted word publishing and add the DLang favicon",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/15",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-11T12:17:13Z"
-          },
-          {
-            "number": 14,
-            "title": "Publish word voices from GitHub Pages; header IPFS, remembered wallet, community calendars",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/14",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-11T11:49:06Z"
-          },
-          {
-            "number": 13,
-            "title": "Allow backfilling past weeks in the scene library job",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/13",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-09T20:12:46Z"
-          },
-          {
-            "number": 12,
-            "title": "Weekly scene photo library (60-credit cap, 150 reserve)",
-            "url": "https://github.com/TheJollyLaMa/DLang/pull/12",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-09T20:00:07Z"
-          }
-        ]
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:44.425Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "thejollylama/greenteahut_01",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:41.514Z",
-      "checkedAt": "2026-12-16T08:19:41.514Z",
-      "windowStart": "2026-12-09T08:19:41.858Z",
+      "attemptedAt": "2026-12-16T08:31:29.754Z",
+      "checkedAt": "2026-12-16T08:31:29.754Z",
+      "windowStart": "2026-12-09T08:31:30.078Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2668,9 +1441,9 @@
     {
       "repo": "thejollylama/jolly-sim-siddhi",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:41.865Z",
-      "checkedAt": "2026-12-16T08:19:41.865Z",
-      "windowStart": "2026-12-09T08:19:42.205Z",
+      "attemptedAt": "2026-12-16T08:31:31.402Z",
+      "checkedAt": "2026-12-16T08:31:31.402Z",
+      "windowStart": "2026-12-09T08:31:32.143Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2682,108 +1455,35 @@
         "url": "https://github.com/TheJollyLaMa/jolly-sim-siddhi/commit/9d2ab578e71a9c6cf8357e3f391f98420ce07b05"
       },
       "release": null,
-      "error": "",
+      "error": "Public issue/PR sample unavailable: Public GitHub read failed (HTTP 503).",
       "crossReferences": [],
-      "crossReferenceStatus": "ok",
+      "crossReferenceStatus": "partial",
       "referencesCapped": true,
       "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 3,
-            "title": "Jolly Sim City dovetail: a synthetic cadCAD what-if experiment, separate from observed reality",
-            "url": "https://github.com/TheJollyLaMa/jolly-sim-siddhi/issues/3",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-03T11:32:53Z"
-          },
-          {
-            "number": 2,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/jolly-sim-siddhi/issues/2",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-23T06:14:04Z"
-          }
-        ],
-        "recent": []
-      }
-    },
-    {
-      "repo": "thejollylama/jollysandbox",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:43.901Z",
-      "checkedAt": "2026-12-16T08:19:43.901Z",
-      "windowStart": "2026-12-09T08:19:44.218Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 1,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "ca61ea6845fa9e04f1d7d61b466b87a587e7ec55",
-        "date": "2026-11-12T17:06:03Z",
-        "url": "https://github.com/TheJollyLaMa/JollySandbox/commit/ca61ea6845fa9e04f1d7d61b466b87a587e7ec55"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 1,
-            "title": "Add bounded course ledger rehearsal to JollySandbox",
-            "url": "https://github.com/TheJollyLaMa/JollySandbox/pull/1",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-09T00:32:31Z"
-          }
-        ],
-        "recent": []
-      }
-    },
-    {
-      "repo": "thejollylama/qart-code",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:50.765Z",
-      "checkedAt": "2026-12-16T08:19:50.765Z",
-      "windowStart": "2026-12-09T08:19:51.081Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 0,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "246e8da017efc35471f447eb89403e42d04e942c",
-        "date": "2026-09-22T19:11:48Z",
-        "url": "https://github.com/TheJollyLaMa/qArt-code/commit/246e8da017efc35471f447eb89403e42d04e942c"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
+        "status": "unavailable",
         "capped": false,
         "open": [],
         "recent": []
       }
     },
     {
+      "repo": "thejollylama/jollysandbox",
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:37.957Z",
+      "error": "Public GitHub read failed (HTTP 503)."
+    },
+    {
+      "repo": "thejollylama/qart-code",
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:46.621Z",
+      "error": "Public GitHub read failed (HTTP 503)."
+    },
+    {
       "repo": "thejollylama/thegreenteaparty",
       "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:41.371Z",
-      "checkedAt": "2026-12-16T08:19:41.371Z",
-      "windowStart": "2026-12-09T08:19:41.728Z",
+      "attemptedAt": "2026-12-16T08:31:27.538Z",
+      "checkedAt": "2026-12-16T08:31:27.538Z",
+      "windowStart": "2026-12-09T08:31:27.861Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2827,78 +1527,15 @@
     },
     {
       "repo": "thejollylama/umbrellaacademy",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:43.485Z",
-      "checkedAt": "2026-12-16T08:19:43.485Z",
-      "windowStart": "2026-12-09T08:19:43.800Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 2,
-      "commits7d": 0,
-      "capped": false,
-      "latestCommit": {
-        "sha": "fc46c010c1eba7d65d2cc42f7cb60be88c679dd0",
-        "date": "2026-10-21T13:12:59Z",
-        "url": "https://github.com/TheJollyLaMa/UmbrellaAcademy/commit/fc46c010c1eba7d65d2cc42f7cb60be88c679dd0"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [
-          {
-            "number": 2,
-            "title": "Add contextual DecentHead header to Umbrella Academy",
-            "url": "https://github.com/TheJollyLaMa/UmbrellaAcademy/pull/2",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-11-09T00:32:31Z"
-          },
-          {
-            "number": 1,
-            "title": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/UmbrellaAcademy/issues/1",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-10-23T06:14:05Z"
-          }
-        ],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:36.383Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     },
     {
       "repo": "withinthevacuum/w8w-mandala-algorithm",
-      "status": "ok",
-      "attemptedAt": "2026-12-16T08:19:50.963Z",
-      "checkedAt": "2026-12-16T08:19:50.963Z",
-      "windowStart": "2026-12-09T08:19:51.285Z",
-      "defaultBranch": "main",
-      "archived": false,
-      "openIssuesAndPRs": 0,
-      "commits7d": 2,
-      "capped": false,
-      "latestCommit": {
-        "sha": "2ce630844d72e489f33b333d75f2f197de390ee2",
-        "date": "2026-12-12T19:13:48Z",
-        "url": "https://github.com/withinthevacuum/W8W-Mandala-Algorithm/commit/2ce630844d72e489f33b333d75f2f197de390ee2"
-      },
-      "release": null,
-      "error": "",
-      "crossReferences": [],
-      "crossReferenceStatus": "ok",
-      "referencesCapped": false,
-      "work": {
-        "status": "ok",
-        "capped": false,
-        "open": [],
-        "recent": []
-      }
+      "status": "unavailable",
+      "attemptedAt": "2026-12-16T08:31:46.852Z",
+      "error": "Public GitHub read failed (HTTP 503)."
     }
   ]
 }
