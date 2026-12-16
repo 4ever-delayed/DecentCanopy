@@ -2,6 +2,7 @@
   'use strict';
   const BUNDLED = {
     bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie: 'assets/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie.png',
+    bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi: 'assets/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi.webp',
   };
   function imageUrl(value) {
     let url;

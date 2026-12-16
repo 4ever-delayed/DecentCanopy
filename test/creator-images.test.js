@@ -22,20 +22,25 @@ test('unknown images and different IPFS paths remain unchanged', () => {
     `http://ipfs.io/ipfs/${cid}`, `https://name:secret@ipfs.io/ipfs/${cid}`,
   ]) assert.equal(imageUrl(url), url);
 });
-test('bundled avatar bytes match the raw SHA-256 CID and ship in Pages and IPFS staging', () => {
+test('bundled avatar bytes match their raw SHA-256 CIDs and ship in Pages and IPFS staging', () => {
   const alphabet = 'abcdefghijklmnopqrstuvwxyz234567';
-  let bits = 0, value = 0;
-  const bytes = [];
-  for (const char of cid.slice(1)) {
-    value = (value << 5) | alphabet.indexOf(char);
-    bits += 5;
-    if (bits >= 8) { bits -= 8; bytes.push((value >> bits) & 255); }
+  const signatures = { '.png': '89504e470d0a1a0a', '.webp': '52494646' };
+  assert.ok(Object.keys(BUNDLED).length >= 2);
+  for (const [bundled, asset] of Object.entries(BUNDLED)) {
+    let bits = 0, value = 0;
+    const bytes = [];
+    for (const char of bundled.slice(1)) {
+      value = (value << 5) | alphabet.indexOf(char);
+      bits += 5;
+      if (bits >= 8) { bits -= 8; bytes.push((value >> bits) & 255); }
+    }
+    const decoded = Buffer.from(bytes);
+    assert.equal(decoded.subarray(0, 4).toString('hex'), '01551220');
+    const file = fs.readFileSync(path.resolve(__dirname, '..', asset));
+    assert.deepEqual(crypto.createHash('sha256').update(file).digest(), decoded.subarray(4), asset);
+    const signature = signatures[path.extname(asset)];
+    assert.equal(file.subarray(0, signature.length / 2).toString('hex'), signature, asset);
+    assert.ok(listSiteFiles().includes(asset), asset);
   }
-  const decoded = Buffer.from(bytes);
-  assert.equal(decoded.subarray(0, 4).toString('hex'), '01551220');
-  const file = fs.readFileSync(path.resolve(__dirname, '..', BUNDLED[cid]));
-  assert.deepEqual(crypto.createHash('sha256').update(file).digest(), decoded.subarray(4));
-  assert.equal(file.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  assert.ok(listSiteFiles().includes(BUNDLED[cid]));
   assert.ok(listSiteFiles().includes('scripts/creator-images.js'));
 });

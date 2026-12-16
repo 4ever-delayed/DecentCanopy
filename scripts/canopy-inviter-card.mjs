@@ -103,9 +103,9 @@ function avatarNode(doc, lookup, small = false) {
     const img = doc.createElement('img');
     img.alt = '';
     img.referrerPolicy = 'no-referrer';
+    // The placeholder stays until the picture has loaded, so a slow gateway never leaves an empty circle.
+    img.onload = () => node.replaceChildren(img);
     img.src = found.avatar;
-    img.onerror = () => { node.textContent = '👽'; };
-    node.replaceChildren(img);
   });
   return node;
 }

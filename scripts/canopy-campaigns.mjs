@@ -997,7 +997,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
   async function showInviterCard(invite) {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261215-linked-inviter');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261215-inviter-avatar');
       mountInviterCard({ doc, invite, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);
