@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-16T06:45:08.386Z",
+  "generatedAt": "2026-12-16T12:44:15.389Z",
   "entryCount": 209,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T06:45:00.213Z",
+      "attemptedAt": "2026-12-16T12:44:07.611Z",
       "entries": 343
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T06:45:00.213Z",
+      "attemptedAt": "2026-12-16T12:44:07.611Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T06:45:00.213Z"
+      "attemptedAt": "2026-12-16T12:44:07.611Z"
     }
   },
   "apps": {
@@ -3850,24 +3850,6 @@
       ]
     },
     {
-      "cid": "bafybeibxb452at355qvs7xa2t2bzdvc2q6xfqtigpisnqpsxbzrigfuttm",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeibxcfbzj2y3t5gdcjim3v6wzj4ylypn74wmynpjgtuqknjb4k3odm",
       "kinds": [
         "ens-avatar",
@@ -4634,6 +4616,24 @@
       ],
       "titles": [
         "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihlrd7dsj3zatkv6ur7twdhrnu6seaacxhdjg7fqrl7deeh3mydxu",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
       ],
       "apps": [
         "decentcanopy"
@@ -5486,8 +5486,7 @@
         "dnft-metadata"
       ],
       "titles": [
-        "DecentMarket v0.3.1 Supporter DNFT",
-        "thejollylama/decentmarket v0.3.1 Supporter"
+        "DecentMarket v0.3.1 Supporter DNFT"
       ],
       "apps": [
         "decentmarket"
