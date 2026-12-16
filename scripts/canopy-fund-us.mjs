@@ -1,6 +1,6 @@
 // "⚸ ✨ Fund Us ✨ ⚸": public contributions to Canopy's named router funds.
 // Dialog flow adapted from TheJollyLaMa/DecentBusking js/fund-contribution.mjs at commit b8d7304 (Apache-2.0; see scripts/vendor/busking/NOTICE).
-import { sameWallet } from './canopy-wallet.mjs';
+import { sameWallet, walletProvider } from './canopy-wallet.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { CANOPY_FUNDS, canopyFund, contributeToFund, contributionUnits, FUND_ASSET_ORDER, formatFundUnits, journalKey,
   pendingContribution, readCanopyFunds, resolvePendingContribution, REWARD_ASSETS, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
@@ -42,12 +42,12 @@ export function mountFundUs({ dialog, doc = document }) {
     return w?.address && w.chainId === 8453 ? w.address : '';
   };
   async function wallet() {
-    const current = win.decentCanopyWallet;
-    if (!current?.address || current.chainId !== 8453 || !win.ethereum || !win.ethers) throw new Error('Connect your wallet on Base using the header');
-    const provider = new win.ethers.BrowserProvider(win.ethereum);
+    const current = win.decentCanopyWallet, raw = walletProvider(win);
+    if (!current?.address || current.chainId !== 8453 || !raw || !win.ethers) throw new Error('Connect your wallet on Base using the header');
+    const provider = new win.ethers.BrowserProvider(raw);
     const signer = await provider.getSigner();
-    const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-    if (!sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
+    const accounts = await raw.request({ method: 'eth_accounts' });
+    if (raw !== walletProvider(win) || !sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
         (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet changed; refresh before continuing');
     return signer;
   }

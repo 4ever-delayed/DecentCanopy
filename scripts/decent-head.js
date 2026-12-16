@@ -8,7 +8,46 @@
   // Resolved against this script, so the orb shares primary-ens.mjs and its lookup cache with the page's modules.
   const ENS_MODULE = new URL('primary-ens.mjs', document.currentScript?.src || new URL('scripts/', location.href)).href;
   const ensNames = new Map();
+  const providerKey = 'decentcanopy:wallet-provider';
+  const announced = [];
+  let active, detach, preferred = '', discovering = false;
   let wallet = null, walletRead = 0;
+  try { preferred = sessionStorage.getItem(providerKey) || ''; }
+  catch (error) { console.warn('[Canopy wallet] Cannot read wallet preference', error); }
+
+  // Adapted from DecentBusking js/wallet.js (fa14492, Apache-2.0; see vendor/busking/NOTICE).
+  function available() {
+    const options = [...announced];
+    const injected = window.ethereum;
+    const legacy = Array.isArray(injected?.providers) && injected.providers.length ? injected.providers : [injected];
+    for (const provider of legacy) {
+      if (typeof provider?.request !== 'function' || options.some(item => item.provider === provider)) continue;
+      const name = provider.isAmbire ? 'Ambire' : provider.isRainbow ? 'Rainbow' : provider.isMetaMask ? 'MetaMask' : 'Browser wallet';
+      options.push({ provider, name, rdns: '' });
+    }
+    return options;
+  }
+
+  function announce({ detail }) {
+    const { info, provider } = detail || {};
+    if (typeof provider?.request !== 'function' || typeof info?.uuid !== 'string' || !info.uuid ||
+        typeof info.name !== 'string' || !info.name.trim() ||
+        announced.some(entry => entry.provider === provider || entry.uuid === info.uuid)) return;
+    announced.push({ provider, uuid: info.uuid, name: info.name.trim(), rdns: typeof info.rdns === 'string' ? info.rdns : '' });
+    if (!active && !discovering) restoreProvider();
+    window.dispatchEvent(new Event('decentcanopy:wallet-options'));
+  }
+
+  function restoreProvider() {
+    const options = available();
+    const matches = options.filter(entry => entry.rdns === preferred);
+    const provider = preferred ? (matches.length === 1 && matches[0].provider) :
+      (window.ethereum?.request ? window.ethereum : options[0]?.provider);
+    if (provider) {
+      watch(provider);
+      syncWalletState().catch(error => showWalletMessage(`Could not read wallet state: ${error.message}`));
+    } else paintWallet();
+  }
 
   function shortAddress(address) {
     return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
@@ -29,7 +68,7 @@
     address.title = wallet ? wallet.address : 'No wallet connected';
     button.setAttribute('aria-label', wallet
       ? `Wallet connected: ${name ? `${name}, ` : ''}${wallet.address}`
-      : 'Connect wallet using MetaMask');
+      : 'Connect wallet');
     return true;
   }
 
@@ -105,33 +144,128 @@
     }
   }
 
+  async function readAccount(provider) {
+    const [accounts, chainHex] = await Promise.all([
+      provider.request({ method: 'eth_accounts' }),
+      provider.request({ method: 'eth_chainId' }),
+    ]);
+    if (!Array.isArray(accounts) || (accounts.length && !/^0x[0-9a-f]{40}$/i.test(accounts[0])) ||
+        !Number.isSafeInteger(Number(chainHex)) || Number(chainHex) <= 0) throw new Error('Invalid wallet response.');
+    return accounts[0] ? { address: accounts[0], chainId: Number(chainHex) } : null;
+  }
+
   async function syncWalletState() {
     const read = ++walletRead;
-    if (!window.ethereum) {
+    if (!active) {
       publishWalletState(null);
       return;
     }
-    const [accounts, chainHex] = await Promise.all([
-      window.ethereum.request({ method: 'eth_accounts' }),
-      window.ethereum.request({ method: 'eth_chainId' }),
-    ]);
-    const address = Array.isArray(accounts) ? accounts[0] : null;
-    const chainId = Number.parseInt(chainHex, 16);
-    if (read === walletRead) publishWalletState(address ? { address, chainId } : null);
+    const next = await readAccount(active);
+    if (read === walletRead) publishWalletState(next);
+  }
+
+  function watch(provider) {
+    ++walletRead;
+    detach?.();
+    active = provider;
+    const refresh = () => {
+      if (active !== provider) return;
+      syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
+    };
+    const accountsChanged = accounts => {
+      if (active !== provider || wallet && accounts?.[0]?.toLowerCase() === wallet.address.toLowerCase()) return;
+      if (wallet) publishWalletState(null);
+      refresh();
+    };
+    // A same-account network switch must not close an ENS step or interrupt an in-flight signature.
+    const chainChanged = hex => {
+      const chainId = Number(hex);
+      if (active !== provider || wallet?.chainId === chainId) return;
+      if (wallet && Number.isSafeInteger(chainId)) publishWalletState({ ...wallet, chainId });
+      refresh();
+    };
+    const disconnect = () => {
+      if (active !== provider) return;
+      ++walletRead;
+      publishWalletState(null);
+    };
+    provider.on?.('accountsChanged', accountsChanged);
+    provider.on?.('chainChanged', chainChanged);
+    provider.on?.('disconnect', disconnect);
+    detach = () => {
+      provider.removeListener?.('accountsChanged', accountsChanged);
+      provider.removeListener?.('chainChanged', chainChanged);
+      provider.removeListener?.('disconnect', disconnect);
+    };
+  }
+
+  async function useWallet(entry, expected = '', { passive = false, signal } = {}) {
+    const { provider, rdns } = entry;
+    const previous = active, address = wallet?.address;
+    if (!passive) {
+      const accounts = await provider.request({ method: 'eth_accounts' });
+      if (signal?.aborted) return;
+      if (!accounts?.length) await provider.request({ method: 'eth_requestAccounts' });
+      else if (expected && accounts[0].toLowerCase() !== expected) {
+        await provider.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+      }
+    }
+    const next = await readAccount(provider);
+    if (signal?.aborted || active !== previous) return;
+    if (passive && (wallet?.address !== address || !expected || next?.address.toLowerCase() !== expected)) return;
+    if (!next) throw new Error('Unlock your wallet and connect an account.');
+    if (expected && next.address.toLowerCase() !== expected) throw new Error(`Select ${shortAddress(expected)} in ${entry.name} and try again.`);
+    preferred = rdns;
+    try {
+      if (preferred) sessionStorage.setItem(providerKey, preferred);
+      else sessionStorage.removeItem(providerKey);
+    } catch (error) { console.warn('[Canopy wallet] Cannot remember wallet choice', error); }
+    if (active !== provider) watch(provider);
+    else ++walletRead;
+    publishWalletState(next);
   }
 
   async function connectWallet() {
     const button = document.getElementById('wallet-connect-button');
-    if (!window.ethereum) {
+    const options = available();
+    if (!options.length) {
       showWalletMessage('No injected wallet detected. Install or enable your wallet to continue.');
       return;
     }
     if (button) button.disabled = true;
     showWalletMessage('');
     try {
-      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      if (!Array.isArray(accounts) || !accounts[0]) throw new Error('The wallet did not return an account.');
-      await syncWalletState();
+      if (options.length === 1) await useWallet(options[0]);
+      else {
+        const picker = document.getElementById('canopy-wallet-picker');
+        const group = picker.querySelector('[data-wallet-options]');
+        const status = picker.querySelector('[role="status"]');
+        const lifetime = new AbortController();
+        picker.addEventListener('close', () => lifetime.abort(), { once: true });
+        status.textContent = '';
+        group.inert = false;
+        group.replaceChildren(...options.map(entry => {
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'toolbar-btn';
+          choice.textContent = entry.name;
+          choice.onclick = async () => {
+            status.textContent = `Connecting to ${entry.name}…`;
+            group.inert = true;
+            try {
+              await useWallet(entry, '', { signal: lifetime.signal });
+              if (!lifetime.signal.aborted) picker.close();
+            } catch (error) {
+              if (!lifetime.signal.aborted) {
+                status.textContent = error.message || 'Wallet connection cancelled.';
+                group.inert = false;
+              }
+            }
+          };
+          return choice;
+        }));
+        picker.showModal();
+      }
     } catch (error) {
       showWalletMessage(`Wallet connection failed: ${error.message || 'request rejected'}`);
     } finally {
@@ -140,15 +274,15 @@
   }
 
   async function selectAccount() {
-    if (!window.ethereum?.request) throw new Error('Enable your browser wallet to connect an account.');
+    if (!active?.request) throw new Error('Enable your browser wallet to connect an account.');
     if (wallet) {
-      await window.ethereum.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+      await active.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
     } else {
-      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      await active.request({ method: 'eth_requestAccounts' });
     }
     await syncWalletState();
   }
-  window.CanopyWalletAccounts = { selectAccount };
+  window.CanopyWalletAccounts = { selectAccount, available, useWallet, refresh: syncWalletState, get provider() { return active; } };
 
   function linePathsWithTrees(scene) {
     if (!scene) return;
@@ -283,35 +417,17 @@
     });
     ipfsButton?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('decentcanopy:pinners-open')));
 
-    if (window.ethereum?.on) {
-      const changed = () => {
-        if (wallet) publishWalletState(null);
-        syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
-      };
-      // MetaMask can re-announce the same account or chain (e.g. while waking for a signature);
-      // clearing the wallet then would abort the signed action in progress.
-      window.ethereum.on('accountsChanged', accounts => {
-        if (wallet && Array.isArray(accounts) && String(accounts[0] || '').toLowerCase() === wallet.address.toLowerCase()) return;
-        changed();
-      });
-      // The same account on another chain is not a logout: steward panels stay open through ENS steps on Ethereum.
-      window.ethereum.on('chainChanged', chainHex => {
-        const chainId = Number.parseInt(chainHex, 16);
-        if (wallet && chainId === wallet.chainId) return;
-        if (!wallet || !Number.isSafeInteger(chainId)) return changed();
-        publishWalletState({ ...wallet, chainId });
-        syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
-      });
-    }
+    window.addEventListener('eip6963:announceProvider', announce);
+    discovering = true;
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+    discovering = false;
+    restoreProvider();
 
     window.addEventListener('decentcanopy:supporter-purchased', () => {
       syncWalletState().catch(error => {
         console.error('[Canopy purchase wallet refresh]', error);
         showWalletMessage(`Purchase confirmed, but wallet display could not refresh: ${error.message || 'provider error'}`);
       });
-    });
-    syncWalletState().catch(error => {
-      showWalletMessage(`Could not read wallet state: ${error.message || 'provider error'}`);
     });
   }
 

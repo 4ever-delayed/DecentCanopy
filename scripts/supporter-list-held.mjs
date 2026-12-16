@@ -1,5 +1,6 @@
 // 🏷 List Supporter editions already in the creator's wallet, e.g. a series minted with nothing set "For sale".
 import { SELLER_LISTINGS_ABI, CREATOR_USDC } from './vendor/market/supporter-listings.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
 const BASE_RPC = 'https://mainnet.base.org';
@@ -73,13 +74,13 @@ export function unlistedHeld(tokens, listings, dismissed = new Set()) {
 }
 
 async function signerFor(owner) {
-  const ethers = window.ethers, raw = window.ethereum, current = window.decentCanopyWallet;
+  const ethers = window.ethers, raw = walletProvider(), current = window.decentCanopyWallet;
   if (!raw || current?.address?.toLowerCase() !== owner || current.chainId !== 8453) throw Error('Connect the selling wallet on Base.');
   const provider = new ethers.BrowserProvider(raw, 'any');
   const signer = await provider.getSigner(owner);
   const check = async () => {
     const [accounts, chain] = await Promise.all([raw.request({ method: 'eth_accounts' }), raw.request({ method: 'eth_chainId' })]);
-    if (accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453) throw Error('Switch back to the selling wallet on Base.');
+    if (raw !== walletProvider() || accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453) throw Error('Switch back to the selling wallet on Base.');
   };
   await check();
   return { signer, check };
@@ -216,7 +217,7 @@ export function holderControls(tokenId, issuer, refresh, projectKey) {
     if (!owner || window.decentCanopyWallet?.chainId !== 8453) { body.textContent = 'Connect your holding wallet on Base to list copies.'; return; }
     reading = true; body.textContent = 'Checking your wallet and listings…';
     try {
-      const eth = window.ethers, config = await saleConfig(), provider = new eth.BrowserProvider(window.ethereum, 'any');
+      const eth = window.ethers, config = await saleConfig(), provider = new eth.BrowserProvider(walletProvider(), 'any');
       let held, listings, creator, fee, royalty;
       try {
         if ((await provider.getNetwork()).chainId !== 8453n || window.decentCanopyWallet?.address?.toLowerCase() !== owner) throw Error('Reconnect the selling wallet on Base.');

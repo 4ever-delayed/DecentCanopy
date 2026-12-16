@@ -45,15 +45,19 @@
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-checkbox-batches" />
     <script type="importmap">
       {"imports":{
-        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261215-one-press-join",
+        "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261216-wallet-choice",
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261216-wallet-choice",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261212-one-click-release",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261211-nudge-editions",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261216-linked-invite",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261216-wallet-choice",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
-        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261212-trade-quantities",
+        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261216-wallet-choice",
+        "./scripts/edition-wallet.mjs":"./scripts/edition-wallet.mjs?v=20261216-wallet-choice",
+        "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20261216-wallet-choice",
+        "./scripts/calendar-worker-gas.mjs":"./scripts/calendar-worker-gas.mjs?v=20261216-wallet-choice",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261211-relayed-mint",
-        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261211-keep-one",
+        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261216-wallet-choice",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261212-for-you",
         "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20261212-one-click-release",
         "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20261212-trade-quantities",
@@ -72,14 +76,14 @@
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
         "./scripts/creator-tree-panel.mjs":"./scripts/creator-tree-panel.mjs?v=20261215-supporter-orbits",
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
-        "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=f02cf00fcea9",
+        "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=f918a9deb07f",
         "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261212-for-you",
-        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261214-checkbox-batches",
-        "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261213-finish-ens",
+        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261216-wallet-choice",
+        "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261216-wallet-choice",
         "./scripts/agency-ens-directory.mjs":"./scripts/agency-ens-directory.mjs?v=20261213-finish-ens",
         "./scripts/supporter-ens-lists.mjs":"./scripts/supporter-ens-lists.mjs?v=20261212-agency-supporters",
         "./scripts/supporter-holders.mjs":"./scripts/supporter-holders.mjs?v=20261212-agency-supporters",
-        "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=f02cf00fcea9"
+        "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=f918a9deb07f"
       }}
     </script>
   </head>
@@ -187,6 +191,13 @@
       </div>
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
     </header>
+
+    <dialog id="canopy-wallet-picker" class="participation-dialog" aria-labelledby="canopy-wallet-title">
+      <h2 id="canopy-wallet-title">Choose your wallet</h2>
+      <div data-wallet-options></div>
+      <p role="status"></p>
+      <form method="dialog"><button class="toolbar-btn">Close</button></form>
+    </dialog>
 
     <dialog id="canopy-about-dialog" class="canopy-about-dialog" aria-labelledby="canopy-about-title">
       <form method="dialog">
@@ -1232,10 +1243,10 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
-    <script src="scripts/decent-head.js?v=20261214-orb-name-only"></script>
+    <script src="scripts/decent-head.js?v=20261216-wallet-choice"></script>
     <script src="scripts/canopy-radio.js?v=20261213-radio-broadcast"></script>
-    <script src="scripts/payroll-admin.js?v=20261213-marketing-outlook"></script>
-    <script src="scripts/router-admin.js"></script>
+    <script src="scripts/payroll-admin.js?v=20261216-wallet-choice"></script>
+    <script src="scripts/router-admin.js?v=20261216-wallet-choice"></script>
     <script>
       // Close details panel button wired here before spiral.js so it works
       // even if the module fails to load.
@@ -1283,11 +1294,11 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=agency-passport-1"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261213-ens-tree"></script>
-    <script src="scripts/decent-creators.js?v=20261216-ens-tree"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
+    <script src="scripts/decent-creators.js?v=20261216-wallet-choice"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20261213-ens-home"></script>
-    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261214-checkbox-batches"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/onboarding.js?v=20261216-linked-invite"></script>
     <script src="scripts/share-view.js"></script>
     <script src="scripts/spiral.js?v=contract-passports-1"></script>
@@ -1295,11 +1306,11 @@
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>
     <script type="module" src="scripts/creator-portfolio.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261215-one-press-join"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261216-wallet-choice"></script>
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261212-worker-tank"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
-    <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
-    <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261216-linked-invite"></script>
+    <script type="module" src="scripts/canopy-pinners.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/canopy-fund-us.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261216-wallet-choice"></script>
   </body>
 </html>

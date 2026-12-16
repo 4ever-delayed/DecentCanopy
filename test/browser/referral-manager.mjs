@@ -95,8 +95,10 @@ try {
       });
       return json(Array.isArray(body) ? out : out[0]);
     }
-    if (u.origin === 'https://mainnet.base.org' || u.origin === 'https://base-rpc.publicnode.com') {
+    if (u.origin === 'https://mainnet.base.org' || u.origin === 'https://base-rpc.publicnode.com' || u.origin === 'https://base.gateway.tenderly.co') {
       const { id, method, params } = route.request().postDataJSON();
+      // The connected account's sale inbox probes public Base RPCs separately from campaign funds.
+      if (method === 'eth_chainId') return route.abort();
       assert.equal(method, 'eth_call');
       const { name } = router.parseTransaction(params[0]);
       return json({ id, jsonrpc: '2.0', result: router.encodeFunctionResult(name, name === 'funds' ? ['',true,true] : [0n]) });
@@ -284,7 +286,7 @@ try {
   await gift.getByRole('button',{name:'✍️ Choose'}).click();
   await gift.getByText('Steward review').waitFor();
   await page.keyboard.press('Escape');
-  const ensRow = page.locator('[data-cc-ens-admin="successor|' + a + '"]');
+  const ensRow = page.locator(`[data-cc-ens-admin="successor|${a}|ens-name"]`);
   await ensRow.getByRole('button',{name:'🪪 Approve · register'}).waitFor();
   await page.evaluate(() => { window.prompt = () => 'Pick one closer to your artist name'; });
   await ensRow.getByRole('button',{name:'↻ Ask for another'}).click();
@@ -302,7 +304,7 @@ try {
   await manager.getByRole('button',{name:'✍️ Sign .eth gift'}).click();
   await manager.getByText('🪪 Gift offered · they pick a name in Campaigns.').waitFor();
   assert.equal(await manager.getByLabel('🪪 Gift a .eth name to').count(), 0, 'every participant now has a gift');
-  await ensRow.locator('xpath=..').locator(`[data-cc-ens-admin="successor|${b}"]`).waitFor({ state:'attached' });
+  await ensRow.locator('xpath=..').locator(`[data-cc-ens-admin="successor|${b}|ens-name"]`).waitFor({ state:'attached' });
   await button('New offer · change prizes').click();
   await fill();
   const ensOpt = manager.getByRole('checkbox',{name:/Also offer each #79 recipient a \.eth name/});

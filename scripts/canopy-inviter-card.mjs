@@ -4,7 +4,9 @@
 // campaign join in canopy-campaigns.mjs for direct links and unfinished invitations on a migrated wallet.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { rewardChips } from './first-project-campaigns.mjs';
-import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, ensNameOf } from './canopy-campaigns.mjs';
+import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, referralWalletTarget, ensNameOf } from './canopy-campaigns.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
+import { walletHtml } from './wallet-display.mjs';
 import { isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
 
@@ -139,6 +141,8 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       <h2 id="cc-inviter-title">Who brought you here?</h2>
       <button type="button" class="inviter-info" aria-label="How Canopy referrals work" aria-expanded="false" aria-controls="cc-inviter-about">ⓘ</button>
       <ol id="cc-inviter-about" class="inviter-info-text" hidden></ol>
+      <div class="inviter-actions" data-inviter-wallets hidden></div>
+      <small data-inviter-account hidden></small>
       <div class="inviter-chips" role="radiogroup" aria-label="Who brought you here?"></div>
       <div data-inviter-start class="creator-start-fields" hidden>
         <h3>What are you working on?</h3>
@@ -166,6 +170,8 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   const path = $('.inviter-path'), status = $('.inviter-status'), skip = $('[data-view="ask"] .inviter-skip');
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
+  const walletChoices = $('[data-inviter-wallets]'), accounts = win.CanopyWalletAccounts;
+  let recoveryFrom = '', searching, connecting = '';
   let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
   let canCloseAsk = false;
   let creatorIndex = null, creatorLoaded = false, loading = false;
@@ -248,7 +254,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     const closed = !inv.campaign || campaignPhase(inv.campaign, now) !== 'open';
     const problem = !state ? (loading ? '⏳' : '⚠️ Campaign service unavailable · try again soon')
       : !target && chipBox.children.length && !closed ? '' : inv.problem;
-    canCloseAsk = split || canCloseInviter({ loading, state, closed, choices: chipBox.children.length, problem, walletAvailable: !!win.ethereum });
+    canCloseAsk = split || canCloseInviter({ loading, state, closed, choices: chipBox.children.length, problem, walletAvailable: !!walletProvider(win) });
     skip.hidden = !canCloseAsk;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
     confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem));
@@ -311,27 +317,84 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       : creatorLoaded && !creatorIndex ? '⚠️ Creator status unavailable · check 🌱 My creator' : '';
   }
 
+  function renderRecovery(target) {
+    title.innerHTML = `Continue with ${walletHtml(target)}`;
+    canCloseAsk = true;
+    skip.hidden = false;
+    skip.textContent = 'Close referral';
+    const choices = accounts?.available?.() || [];
+    status.textContent = !creatorLoaded ? 'Checking your invitation…' : !creatorIndex ? 'Creator status unavailable. Reload to try again.'
+      : connecting ? `Connecting to ${connecting}…` : lastError || (choices.length === 1 ?
+        'Select this account, or open this link in the wallet that holds it.' : 'Select your current account in your wallet, then connect it here.');
+    walletChoices.replaceChildren();
+    if (!creatorIndex) return;
+    if (!choices.length) { status.textContent = 'Enable your current browser wallet, then reload.'; return; }
+    const check = !searching && !connecting;
+    if (check) searching = new AbortController();
+    for (const entry of choices) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = 'inviter-confirm';
+      button.disabled = !!connecting;
+      button.textContent = entry.name;
+      button.onclick = async () => {
+        searching?.abort();
+        connecting = entry.name;
+        lastError = '';
+        render();
+        try { await accounts.useWallet(entry, target, { signal: listeners.signal }); }
+        catch (error) { lastError = error.code === 4001 ? 'Connection cancelled. Choose your current wallet to continue.' : error.message; }
+        finally { connecting = ''; if (!listeners.signal.aborted) render(); }
+      };
+      walletChoices.append(button);
+      if (check && entry.provider !== accounts.provider) {
+        void accounts.useWallet(entry, target, { passive: true, signal: searching.signal })
+          .catch(error => console.warn('[Canopy inviter] Could not check wallet', error));
+      }
+    }
+  }
+
   function render() {
-    const mode = inviterCardMode(campaigns.state(), invite, campaigns.viewer());
+    const state = campaigns.state(), address = lower(win.decentCanopyWallet?.address);
+    const target = referralWalletTarget(state, invite.campaignId, recoveryFrom || address, creatorIndex);
+    const recovering = target && address !== target;
+    recoveryFrom = recovering ? recoveryFrom || address : '';
+    const mode = inviterCardMode(state, invite, campaigns.viewer());
     // A wallet that already refers in this offer has nothing to answer here; step aside instead of nagging.
     if (mode === 'none' && !busy && view !== 'path') { finish(true); return; }
     preview = mode === 'preview';
-    const next = mode === 'path' ? 'path' : 'ask';
+    const next = recovering ? 'wallet' : mode === 'path' ? 'path' : 'ask';
     const switched = next !== view;
     view = next;
-    askActions.hidden = view !== 'ask';
+    walletChoices.hidden = view !== 'wallet';
+    const account = $('[data-inviter-account]'), link = state?.profileLinks?.[address];
+    account.hidden = recovering || !address || link?.currentWallet !== address || link.recordWallet === address || !isSplitReferral(campaign());
+    if (!account.hidden) {
+      const selected = accounts?.available?.().find(entry => entry.provider === accounts.provider);
+      account.innerHTML = walletHtml(address);
+      if (selected) account.prepend(`${selected.name} · `);
+      if (campaigns.viewer()) account.append(' · Base');
+    }
+    askActions.hidden = view === 'path';
+    confirm.hidden = view === 'wallet';
     $('[data-inviter-start]').hidden = true;
     $('[data-inviter-steps]').hidden = view !== 'path';
     path.hidden = pathActions.hidden = view !== 'path';
     if (view !== 'ask') chipBox.hidden = true;
     renderAbout();
-    if (view === 'ask') {
+    if (view === 'wallet') {
+      $('[data-split-prizes]').hidden = true;
+      pathKey = '';
+      renderRecovery(target);
+    } else if (view === 'ask') {
       if (switched) { title.textContent = 'Who brought you here?'; pathKey = ''; }
       renderAsk();
     } else renderPath();
+    if (!recovering) { searching?.abort(); searching = null; }
     if (switched && dialog.open) firstControl()?.focus();
   }
   function firstControl() {
+    if (view === 'wallet') return walletChoices.querySelector('button') || skip;
     return view === 'ask' ? chipBox.querySelector('[tabindex="0"]') || confirm :
       $('[data-inviter-start]').hidden ? $('[data-inviter-steps] summary') : $('[name="project"]');
   }
@@ -340,6 +403,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   function finish(now = false) {
     if (current !== handle) return;
     current = null;
+    searching?.abort();
     listeners.abort();
     const close = () => { dialog.close(); dialog.remove(); };
     if (now) close();
@@ -347,10 +411,13 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   }
 
   async function connect() {
-    const wallet = win.decentCanopyWallet;
-    if (!win.ethereum) { lastError = '🦊 No browser wallet found'; render(); return; }
+    const wallet = win.decentCanopyWallet, raw = walletProvider(win);
+    if (!raw && !accounts?.available?.().length) { lastError = 'No browser wallet found'; render(); return; }
     if (!wallet?.address) { doc.getElementById('wallet-connect-button')?.click(); return; }
-    try { await win.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] }); }
+    try {
+      await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
+      if (raw === walletProvider(win) && !campaigns.viewer()) await accounts?.refresh?.();
+    }
     catch (error) { lastError = `⛓️ ${error.shortMessage || error.message || 'Switch to Base in your wallet'}`; render(); }
   }
 
@@ -379,7 +446,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   });
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy || preview) return;
+    if (busy || preview || view === 'wallet') return;
     if (view === 'path') {
       if ($('[data-inviter-start]').hidden) return;
       const input = $('[name="project"]'), name = input.value.trim();
@@ -409,6 +476,13 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   win.addEventListener('decentcanopy:wallet-change', () => {
     if (resumeFor && campaigns.viewer() !== resumeFor) { finish(true); return; }
     lastError = '';
+    touched = false;
+    render();
+  }, { signal: listeners.signal });
+  win.addEventListener('decentcanopy:wallet-options', () => {
+    if (view !== 'wallet' || connecting) return;
+    searching?.abort();
+    searching = null;
     render();
   }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:canopy-campaigns', () => { if (!busy) render(); }, { signal: listeners.signal });

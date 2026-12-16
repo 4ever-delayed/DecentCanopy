@@ -8,7 +8,7 @@ import {
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
-  storedInvite, rememberInvite, resolveInvite, landingInvite, linkedReferralInvite, INVITE_KEY,
+  storedInvite, rememberInvite, resolveInvite, landingInvite, linkedReferralInvite, referralWalletTarget, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
@@ -388,6 +388,25 @@ test('a homepage visit restores only the current wallet’s unfinished split inv
   assert.equal(resume({ inviters: [{ wallet: B, referrer: C }] }), null);
   assert.equal(resume({ campaigns: [{ ...c, status: 'closed' }] }), null);
   assert.equal(resume({ campaigns: [{ ...c, remainingAwards: 0 }] }), null);
+});
+
+test('an old account only needs a wallet switch for its own unfinished linked referral', () => {
+  const c = splitOffer(), link = { recordWallet: B, currentWallet: D };
+  const state = { features, campaigns: [c], members: [{ campaignId: c.id, wallet: B, referrer: A }],
+    inviters: [{ wallet: B, referrer: A }], profileLinks: { [B]: link, [D]: link }, claims: [] };
+  const target = (patch, index = {}) => referralWalletTarget({ ...state, ...patch }, c.id, B, index, NOW);
+  assert.equal(target(), D);
+  assert.equal(target({ members: [...state.members, { campaignId: c.id, wallet: D, referrer: A }] }), D);
+  assert.equal(referralWalletTarget(state, 'another', B, {}, NOW), '');
+  assert.equal(referralWalletTarget(state, c.id, D, {}, NOW), '');
+  assert.equal(target({ profileLinks: { [B]: link } }), '');
+  assert.equal(target({ campaigns: [{ ...c, remainingAwards: 0 }] }), '');
+  assert.equal(target({ campaigns: [{ ...c, status: 'closed' }] }), '');
+  for (const wallet of [B, D]) {
+    assert.equal(target({ claims: [{ campaignId: c.id, subjectWallet: wallet }] }), '');
+    assert.equal(target({}, { creators: [{ record: { wallet } }] }), '');
+    assert.equal(target({}, { publications: [{ wallet, status: 'published' }] }), '');
+  }
 });
 
 test('a referrer gift doubles the #79 reserve and appears in the prizes', () => {

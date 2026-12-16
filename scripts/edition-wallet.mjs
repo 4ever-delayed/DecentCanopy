@@ -1,4 +1,5 @@
 import { NFT } from './supporter-connections.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 
 let scheduled = false, generation = 0;
 const cache = new Map();
@@ -17,11 +18,12 @@ function schedule() {
 async function refresh() {
   const me = account(), run = generation;
   const badges = [...document.querySelectorAll('[data-owned-id]')];
-  if (!me || !window.ethereum || !badges.length) return;
+  const raw = walletProvider();
+  if (!me || !raw || !badges.length) return;
   const ids = [...new Set(badges.map(b => b.dataset.ownedId))].filter(id => !cache.has(id));
   if (ids.length) {
     try {
-      const eth = window.ethers, provider = new eth.BrowserProvider(window.ethereum, 'any');
+      const eth = window.ethers, provider = new eth.BrowserProvider(raw, 'any');
       try {
         if ((await provider.getNetwork()).chainId !== 8453n) return;
         const nft = new eth.Contract(NFT, ['function balanceOfBatch(address[],uint256[]) view returns(uint256[])'], provider);

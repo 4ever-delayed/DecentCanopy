@@ -2,6 +2,7 @@
   'use strict';
 
   const ROLES = new Set(['contributor', 'implementer', 'idea-originator', 'tester', 'airdrop', 'pinner']);
+  const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
 
   function claimantOf(row) {
     return String(row?.github || row?.claimant || '').toLowerCase();
@@ -200,7 +201,7 @@
   }
 
   async function refreshAuthorization() {
-    if (!state.wallet || !window.ethereum || !state.config || !state.routerState) {
+    if (!state.wallet || !walletProvider() || !state.config || !state.routerState) {
       state.routerState.hasPayrollRole = false;
       return;
     }
@@ -359,18 +360,18 @@
     }
   }
 
-  async function switchToBase() {
+  async function switchToBase(raw) {
     const chainId = state.config.chainId;
-    const currentHex = await window.ethereum.request({ method: 'eth_chainId' });
+    const currentHex = await raw.request({ method: 'eth_chainId' });
     if (Number.parseInt(currentHex, 16) === chainId) return;
     try {
-      await window.ethereum.request({
+      await raw.request({
         method: 'wallet_switchEthereumChain',
         params: [{ chainId: `0x${chainId.toString(16)}` }],
       });
     } catch (error) {
       if (error.code !== 4902) throw error;
-      await window.ethereum.request({
+      await raw.request({
         method: 'wallet_addEthereumChain',
         params: [{
           chainId: `0x${chainId.toString(16)}`,
@@ -413,7 +414,8 @@
   async function payEntry(index) {
     const entry = state.queue?.pending?.[index];
     if (!entry || state.busyIndex !== null || state.adminBusy || state.campaignBusy) return;
-    if (!window.ethereum || !state.wallet) {
+    const raw = walletProvider();
+    if (!raw || !state.wallet) {
       setStatus('Connect the registered repository owner wallet from the header before paying.', 'error');
       return;
     }
@@ -433,8 +435,8 @@
       if (!recipientMatches(entry)) {
         throw new Error('The queue recipient does not match the registered wallet for this payout role.');
       }
-      await switchToBase();
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      await switchToBase(raw);
+      const provider = new ethers.BrowserProvider(raw);
       const signer = await provider.getSigner();
       const connectedAddress = await signer.getAddress();
       if (!state.ownerAddress || connectedAddress.toLowerCase() !== state.ownerAddress.toLowerCase()) {
@@ -442,10 +444,10 @@
       }
       const assertConnectedOwner = async () => {
         const [accounts, chain] = await Promise.all([
-          window.ethereum.request({ method: 'eth_accounts' }),
-          window.ethereum.request({ method: 'eth_chainId' }),
+          raw.request({ method: 'eth_accounts' }),
+          raw.request({ method: 'eth_chainId' }),
         ]);
-        if (accounts[0]?.toLowerCase() !== connectedAddress.toLowerCase() ||
+        if (raw !== walletProvider() || accounts[0]?.toLowerCase() !== connectedAddress.toLowerCase() ||
           Number.parseInt(chain, 16) !== state.config.chainId || !isOwnerWallet(state.wallet)) {
           throw new Error('The wallet or network changed. Reconnect the owner on Base before paying.');
         }

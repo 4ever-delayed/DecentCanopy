@@ -1,7 +1,7 @@
 // Canopy pinner and Supporter referral campaigns: the participant dialog, the steward's campaign cards and claim settlement.
 // Worker client, review and payout flow follow scripts/first-project-campaigns.mjs; cards and progress follow
 // TheJollyLaMa/DecentBusking js/promotions.mjs at commit 0963fb7 (Apache-2.0; see scripts/vendor/busking/NOTICE).
-import { sameWallet } from './canopy-wallet.mjs';
+import { campaignWallet } from './canopy-wallet.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { firstProjectAuthorization, rewardChips, ROUTER_ABI } from './first-project-campaigns.mjs';
 import { REWARD_ASSETS, campaignRewards, payClaim, readPaymentJournal, rewardJournal, rewardSupported, sendFirstProjectReward,
@@ -64,18 +64,43 @@ export function recordedInviter(state, wallet) {
   return inviters.find(i => i.wallet === me) || inviters.find(i => linked.includes(i.wallet)) || null;
 }
 
-// Recover the invitation, never the other wallet's acceptance or claim.
-export function linkedReferralInvite(state, wallet, now = Date.now()) {
+function previousReferral(state, wallet, campaignId) {
   const me = lower(wallet), link = state?.profileLinks?.[me];
   if (!me || link?.currentWallet !== me || !link.recordWallet || link.recordWallet === me) return null;
   const referrer = recordedInviter(state, me)?.referrer;
   if (!referrer || referrer === link.recordWallet) return null;
-  const previous = (state.members || []).find(m => m.wallet === link.recordWallet && m.referrer === referrer &&
+  const previous = (state.members || []).find(m => (!campaignId || m.campaignId === campaignId) &&
+    m.wallet === link.recordWallet && m.referrer === referrer &&
     state.campaigns.some(c => c.id === m.campaignId && isSplitReferral(c)));
   if (!previous || state.claims?.some(c => c.campaignId === previous.campaignId &&
     (c.subjectWallet === previous.wallet || c.subjectWallet === me))) return null;
-  const invite = { campaignId: previous.campaignId, referrer };
-  return referralInvite(state, invite, me, now).problem ? null : invite;
+  return { campaignId: previous.campaignId, referrer };
+}
+
+// Recover the invitation, never the other wallet's acceptance or claim.
+export function linkedReferralInvite(state, wallet, now = Date.now()) {
+  const invite = previousReferral(state, wallet);
+  return invite && !referralInvite(state, invite, wallet, now).problem ? invite : null;
+}
+
+function hasPublishedCreator(index, wallets) {
+  return index?.creators?.some(c => wallets.includes(lower(c.record?.wallet))) ||
+    index?.publications?.some(p => p.status === 'published' && wallets.includes(lower(p.wallet)));
+}
+
+// The link suggests an account to connect. It never makes that account a member or a signer.
+export function referralWalletTarget(state, campaignId, wallet, index, now = Date.now()) {
+  const old = lower(wallet), link = state?.profileLinks?.[old], target = link?.currentWallet;
+  if (!old || link?.recordWallet !== old || !/^0x[0-9a-f]{40}$/.test(target) || target === old ||
+      state.profileLinks[target]?.recordWallet !== old || state.profileLinks[target].currentWallet !== target ||
+      hasPublishedCreator(index, [old, target])) return '';
+  const invite = previousReferral(state, target, campaignId);
+  if (!invite) return '';
+  const { campaign, problem } = referralInvite(state, invite, target, now);
+  if (!problem) return target;
+  // A new tab can reconnect the old wallet even after the current wallet signed its own join.
+  return campaign && campaignPhase(campaign, now) === 'open' && campaign.remainingAwards !== 0 &&
+    referralProgress(state, campaignId, target).referrer === invite.referrer ? target : '';
 }
 
 // Mirrors the worker's join checks so a bad invite explains itself before anyone signs.
@@ -213,20 +238,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       campaignPhase(c) === 'open' && referralProgress(state, c.id, address).role === 'referee');
     return offers.length === 1 ? offers[0].id : '';
   };
-  async function wallet() {
-    const current = win.decentCanopyWallet;
-    if (!current?.address || current.chainId !== 8453 || !win.ethereum) throw new Error('Connect your wallet on Base using the header');
-    const provider = new win.ethers.BrowserProvider(win.ethereum);
-    const signer = await provider.getSigner();
-    const check = async () => {
-      const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-      if (!sameWallet(win.decentCanopyWallet, current) || lower(accounts[0]) !== lower(current.address) ||
-          Number(await win.ethereum.request({ method: 'eth_chainId' })) !== 8453 ||
-          lower(await signer.getAddress()) !== lower(current.address)) throw new Error('Wallet or Base network changed; refresh before continuing');
-    };
-    await check();
-    return { address: current.address, signer, provider, ethers: win.ethers, check };
-  }
+  const wallet = () => campaignWallet(win);
   async function request(body) {
     if (!config?.serviceUrl) throw new Error('Campaign service is not configured');
     const url = new URL(config.serviceUrl);
@@ -455,11 +467,13 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
 
   function referralCard(c, me, now) {
     const phase = campaignPhase(c, now), r = referralProgress(state, c.id, me);
+    const target = referralWalletTarget(state, c.id, me, creatorIndex, now);
     const invite = storedInvite(win.sessionStorage);
     const inv = invite?.campaignId === c.id ? referralInvite(state, invite, me, now) : null;
     const left = Number.isInteger(c.remainingAwards) ? c.remainingAwards : c.maxAwards;
     let body = '';
     if (!me) body = `<p class="fp-muted">👛 Connect on Base to join${inv ? ` · invited by ${person(inv.referrer)}` : ''}</p>`;
+    else if (target) body = `<p class="fp-muted">👛 Connect your current wallet ${person(target, true)} on Base to continue this referral.</p>`;
     else if (r.role === 'none') {
       const invited = inv && !inv.problem;
       body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}</p>` : ''}
@@ -1011,13 +1025,13 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261216-linked-invite');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261216-wallet-choice');
       if (resumeFor) {
         const index = await loadCreators();
         const pending = linkedReferralInvite(state, resumeFor);
         const wallets = [resumeFor, state?.profileLinks?.[resumeFor]?.recordWallet];
         if (viewer() !== resumeFor || pending?.campaignId !== invite.campaignId || pending.referrer !== invite.referrer ||
-          !index || wallets.some(creatorFor) || index.publications?.some(p => p.status === 'published' && wallets.includes(lower(p.wallet))) ||
+          !index || hasPublishedCreator(index, wallets) ||
           doc.querySelector('dialog[open]:not(#canopy-tour-dialog)')) return;
         const tour = doc.getElementById('canopy-tour-dialog');
         if (tour?.open && !doc.getElementById('tour-back')?.disabled) return;

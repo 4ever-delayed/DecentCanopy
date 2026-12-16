@@ -207,17 +207,19 @@
       updateControls();
     }
     async function context() {
-      if (!enabled() || !window.ethereum) throw new Error('Connect the registered admin wallet on Base.');
+      const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
+      const raw = walletProvider();
+      if (!enabled() || !raw) throw new Error('Connect the registered admin wallet on Base.');
       const ethers = window.ethers;
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider(raw);
       const signer = await provider.getSigner();
       const expectedOwner = owner;
       const assertOwner = async () => {
         const [accounts, chain] = await Promise.all([
-          window.ethereum.request({ method: 'eth_accounts' }),
-          window.ethereum.request({ method: 'eth_chainId' }),
+          raw.request({ method: 'eth_accounts' }),
+          raw.request({ method: 'eth_chainId' }),
         ]);
-        if (Number.parseInt(chain, 16) !== 8453 || accounts[0]?.toLowerCase() !== expectedOwner.toLowerCase() ||
+        if (raw !== walletProvider() || Number.parseInt(chain, 16) !== 8453 || accounts[0]?.toLowerCase() !== expectedOwner.toLowerCase() ||
           (await signer.getAddress()).toLowerCase() !== expectedOwner.toLowerCase()) {
           throw new Error('The wallet or network changed. Reconnect the registered admin on Base.');
         }

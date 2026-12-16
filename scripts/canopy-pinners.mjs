@@ -1,7 +1,7 @@
 // Canopy pinner network: the Pinner Canopy map of every pinning branch, "My node" enrollment and steward approvals.
 // Pinning flow adapted from TheJollyLaMa/DecentBusking js/pinner-rewards-ui.mjs and js/pinner-network-view.mjs
 // at commit b8d7304 (Apache-2.0; see scripts/vendor/busking/NOTICE).
-import { sameWallet } from './canopy-wallet.mjs';
+import { sameWallet, walletProvider } from './canopy-wallet.mjs';
 import { pinnedKey, rememberCanopyNode } from './canopy-local-node.mjs';
 import { buildPinnerCommandMessage, inspectLocalPinnerSetup, pinCommunityManifest,
   PINNER_POLICY, pinPinnerOwnership, readLocalPinnerIdentity } from './vendor/busking/pinner-client.mjs';
@@ -235,13 +235,13 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     return validatePinnerState(value);
   }
   async function wallet() {
-    const current = win.decentCanopyWallet;
-    if (!current?.address || current.chainId !== 8453 || !win.ethereum) throw new Error('Connect your wallet on Base using the header');
-    const provider = new win.ethers.BrowserProvider(win.ethereum);
+    const current = win.decentCanopyWallet, raw = walletProvider(win);
+    if (!current?.address || current.chainId !== 8453 || !raw) throw new Error('Connect your wallet on Base using the header');
+    const provider = new win.ethers.BrowserProvider(raw);
     const signer = await provider.getSigner();
     const check = async () => {
-      const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-      if (!sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
+      const accounts = await raw.request({ method: 'eth_accounts' });
+      if (raw !== walletProvider(win) || !sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
           (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet changed; refresh before continuing');
     };
     await check();

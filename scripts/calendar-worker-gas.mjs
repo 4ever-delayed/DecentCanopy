@@ -1,4 +1,5 @@
 // Adapted from DecentBusking js/worker-gas.mjs; see vendor/busking/NOTICE.
+import { walletProvider } from './canopy-wallet.mjs';
 export const DJUKE = '0xf51D2F7892cF9D49e14DF4afDf227a59ee170A51';
 const TARGET = 3_000_000_000_000_000n, CAP = 100_000_000_000_000_000n;
 export async function workerState(provider, eth) {
@@ -48,7 +49,7 @@ export function mountWorkerGas(root, view, owner) {
     const eth = view.ethers;
     let provider;
     try {
-      provider = new eth.BrowserProvider(view.ethereum,'any',{cacheTimeout:-1});
+      provider = new eth.BrowserProvider(walletProvider(view),'any',{cacheTimeout:-1});
       const result = await workerState(provider,eth);
       if (revision !== generation || !owner()) return;
       state = result; meter.hidden = false; meter.value = Number(state.balance > TARGET ? TARGET : state.balance) / Number(TARGET);
@@ -70,7 +71,7 @@ export function mountWorkerGas(root, view, owner) {
     let provider, hash;
     try {
       const eth = view.ethers;
-      provider = new eth.BrowserProvider(view.ethereum,'any',{cacheTimeout:-1});
+      provider = new eth.BrowserProvider(walletProvider(view),'any',{cacheTimeout:-1});
       const confirmed = await topUp({provider,eth,owner,shown:state.worker,value:eth.parseEther(input.value),
         status:(text,submitted) => { hash ||= submitted; status(text,hash); }});
       status('Top-up confirmed.',confirmed); input.value = '';

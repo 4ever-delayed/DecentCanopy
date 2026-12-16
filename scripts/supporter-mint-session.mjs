@@ -1,4 +1,5 @@
 import { loadPublishedCreator } from './published-creator.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 import { pinLocalFile, verifyPublicPin } from './creator-project-art.mjs';
 import { usesCanopyNode } from './canopy-local-node.mjs';
 import { editionBytes, editionCid, editionFields, editionSaveMessage, MAX_EDITION_BYTES } from './supporter-edition.mjs';
@@ -43,12 +44,12 @@ export function mintPlan(d) {
   return plan;
 }
 export function mintWallet(owner) {
-  const raw = window.ethereum;
+  const raw = walletProvider();
   if (!raw || !window.ethers) throw Error('Connect your creator wallet on Base using the header.');
   const provider = new window.ethers.BrowserProvider(raw,'any',{cacheTimeout:-1});
   const check = async () => {
     const [accounts, chain] = await Promise.all([raw.request({method:'eth_accounts'}),raw.request({method:'eth_chainId'})]);
-    if (raw !== window.ethereum || accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453 ||
+    if (raw !== walletProvider() || accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453 ||
       window.decentCanopyWallet?.address?.toLowerCase() !== owner || window.decentCanopyWallet?.chainId !== 8453)
       throw Error('Switch back to the project creator’s account on Base. No new action was requested.');
   };

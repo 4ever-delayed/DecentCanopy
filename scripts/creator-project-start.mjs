@@ -2,6 +2,7 @@ import { canopySupporters } from './canopy-emblems.mjs';
 import { rememberCanopyNode } from './canopy-local-node.mjs';
 import { prepareImage, publicImage, pinPreparedImage } from './creator-project-art.mjs';
 import { UPLOAD_STAGES, uploadPublicImage, walletSigner } from './creator-image-upload.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 
 let active;
 export function open({ wallet = '', name = '', description = '', adding = false } = {}) {
@@ -192,14 +193,15 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     const current = window.decentCanopyWallet?.address?.toLowerCase();
     if (wallet && current !== wallet) { note.textContent = 'Switch back to the wallet that started this project before continuing.'; return; }
     if (blob && !url.value && !$('[data-omit]').checked) {
-      if (!current || !window.ethereum) {
+      const raw = walletProvider();
+      if (!current || !raw) {
         note.textContent = '🔌 Connect your wallet to upload your image, then press continue again.';
         document.getElementById('wallet-connect-button')?.click(); return;
       }
       const preview = $('[data-step="preview"]'), uploading = blob;
       busy = true; preview.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
       try {
-        const uploaded = await uploadPublicImage(blob, { address: current, signer: walletSigner(window.ethereum, current),
+        const uploaded = await uploadPublicImage(blob, { address: current, signer: walletSigner(raw, current),
           name: 'project-art', onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
         if (!dialog.open || blob !== uploading) return;
         url.value = uploaded;

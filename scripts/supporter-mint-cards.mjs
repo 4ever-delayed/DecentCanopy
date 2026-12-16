@@ -1,5 +1,6 @@
 import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
 import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -311,7 +312,7 @@ body.addEventListener('change',event=>{
     remember(s); identity(s);
     s.w ||= mintWallet(s.owner);
     await s.w.check();
-    const signer=walletSigner(window.ethereum,s.owner);
+    const signer=walletSigner(walletProvider(),s.owner);
     const {url}=await prepareAndUpload(file,{address:s.owner,name:`supporter-${key==='image'?'front':'back'}`,
       signer:{async signMessage(message){await s.w.check(); return signer.signMessage(message);}},
       onStage:stage=>{if(state===s && stage!=='done') status.textContent=UPLOAD_STAGES[stage];}});

@@ -2,6 +2,7 @@
 // recipient picks a name or declines, and the steward registers it to them on Ethereum mainnet. Payouts stay on Base.
 // Adapts TheJollyLaMa/DecentBusking js/profile-inbox.mjs and js/referral-campaign-editor.mjs at c3622bc
 // (Apache-2.0; see scripts/vendor/busking/NOTICE).
+import { walletProvider } from './canopy-wallet.mjs';
 import { ENS_GIFT_PAYMENT, ENS_GRACE_PERIOD_DAYS, ensGiftCommitState, ensGiftEthText, ensGiftJournal, ensGiftMaxValueWei, ensGiftReadProvider,
   ensGiftUsdcText, normalizeEnsGiftLabel, prepareEnsGiftPlan, quoteEnsGiftName, runEnsGiftRegistration, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 
@@ -171,13 +172,13 @@ export async function waitForBase(win, address, timeoutMs = 60000) {
 // Canopy signs on Base and registers .eth names on Ethereum, so a steward may press from either chain. The wallet is asked
 // to switch only when needed, and a switch made from the wallet's own network menu counts just the same.
 const chainNow = async win => {
-  try { return Number(await win.ethereum.request({ method: 'eth_chainId' })); }
+  try { return Number(await walletProvider(win).request({ method: 'eth_chainId' })); }
   catch { return Number(win.decentCanopyWallet?.chainId) || 0; }
 };
 export async function ensureChain(win, chainId, notice = () => {}, everyMs = 1000) {
   if (await chainNow(win) === chainId) return;
   notice(`🔀 Approve “switch to ${chainId === 1 ? 'Ethereum' : 'Base'}” in your wallet…`);
-  const asked = switchInjectedChain(`0x${chainId.toString(16)}`, win.ethereum);
+  const asked = switchInjectedChain(`0x${chainId.toString(16)}`, walletProvider(win));
   asked.catch(() => {});
   let waiting = true;
   const switched = (async () => {
@@ -191,7 +192,7 @@ export async function ensureChain(win, chainId, notice = () => {}, everyMs = 100
 // The shared runner switches chains through this wallet, so its switches get the same handling.
 const switchAware = (win, notice) => ({
   request: args => args?.method === 'wallet_switchEthereumChain'
-    ? ensureChain(win, Number(args.params?.[0]?.chainId), notice).then(() => null) : win.ethereum.request(args),
+    ? ensureChain(win, Number(args.params?.[0]?.chainId), notice).then(() => null) : walletProvider(win).request(args),
 });
 export const onBase = (win, address, command, notice) => async input => {
   await ensureChain(win, 8453, notice);

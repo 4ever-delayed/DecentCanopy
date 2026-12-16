@@ -1,3 +1,4 @@
+import { walletProvider } from './canopy-wallet.mjs';
 import { catalogRequests, checkedTreeBatch, checkedTreeTransaction, contractRequest, directoryRequest, editionRequests, ETH_TRANSACTION_GAS_LIMIT,
   indexedChildren, indexerEndpoint, prepareTreeBatch, prepareTreeStep, readTreeName, releaseTreeLink, scopedProjects, treeBatchCapability,
   verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261214-checkbox-batches';
@@ -305,9 +306,9 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     if (!win.navigator.locks) throw Error('This browser needs Web Locks to protect ENS requests across tabs.');
     await win.navigator.locks.request(lockKey(), { ifAvailable: true }, async lock => {
       if (!lock || pending() || batchPending()) throw Error('An ENS request is already in progress. Check its receipt instead.');
-      returnChain ??= await win.ethereum.request({ method: 'eth_chainId' });
-      await switchInjectedChain('0x1', win.ethereum);
-      const signingProvider = new eth.BrowserProvider(win.ethereum, 'any', { cacheTimeout: -1 });
+      returnChain ??= await walletProvider(win).request({ method: 'eth_chainId' });
+      await switchInjectedChain('0x1', walletProvider(win));
+      const signingProvider = new eth.BrowserProvider(walletProvider(win), 'any', { cacheTimeout: -1 });
       try {
         const signer = await signingProvider.getSigner();
         if (lower(await signer.getAddress()) !== approved.owner || account() !== approved.owner ||
@@ -365,7 +366,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       review = null; at('[data-tree-review]').replaceChildren(); at('[data-tree-plan]').replaceChildren();
       say('The selected ENS identities already match. No transaction needed.'); return;
     }
-    const capability = await treeBatchCapability(win.ethereum, owner);
+    const capability = await treeBatchCapability(walletProvider(win), owner);
     const native = capability === 'supported', direct = !native && step.calls.length === 1;
     let fee, tx, blocked = '';
     if (direct) {
@@ -409,7 +410,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       outcome = Number(receipt.status) === 1 ? 'confirmed' : 'reverted';
     } else {
       const id = entry.walletId || entry.id;
-      const status = await win.ethereum.request({ method: 'wallet_getCallsStatus', params: [id] });
+      const status = await walletProvider(win).request({ method: 'wallet_getCallsStatus', params: [id] });
       outcome = await checkedTreeBatch(eth, { ...entry, id }, status, provider);
     }
     if (outcome === 'pending') { say('The wallet is still processing this batch. Its saved ID can be checked here without signing again.'); return false; }
@@ -448,14 +449,14 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
           return lockProject(index + 1);
         });
       checkNoPending(approved.owner, approved.requests);
-      returnChain ??= await win.ethereum.request({ method: 'eth_chainId' });
-      await switchInjectedChain('0x1', win.ethereum);
-      const signingProvider = new eth.BrowserProvider(win.ethereum, 'any', { cacheTimeout: -1 });
+      returnChain ??= await walletProvider(win).request({ method: 'eth_chainId' });
+      await switchInjectedChain('0x1', walletProvider(win));
+      const signingProvider = new eth.BrowserProvider(walletProvider(win), 'any', { cacheTimeout: -1 });
       try {
         const signer = await signingProvider.getSigner();
         if (lower(await signer.getAddress()) !== approved.owner || account() !== approved.owner ||
           (await signingProvider.getNetwork()).chainId !== 1n) throw Error('Wallet or network changed; review again.');
-        if (approved.mode === 'wallet-batch' && await treeBatchCapability(win.ethereum, approved.owner) !== 'supported')
+        if (approved.mode === 'wallet-batch' && await treeBatchCapability(walletProvider(win), approved.owner) !== 'supported')
           throw Error('Wallet batch support changed. Review again; no upgrade or transaction was requested.');
         await verifyPlan(signingProvider, approved.requests, approved.proofs);
         const fresh = await prepareTreeBatch(eth, approved.requests, approved.owner, { provider: signingProvider });
@@ -474,7 +475,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
         let sent;
         try {
           if (entry.mode === 'wallet-batch') {
-            const result = await win.ethereum.request({ method: 'wallet_sendCalls', params: [{
+            const result = await walletProvider(win).request({ method: 'wallet_sendCalls', params: [{
               version: '2.0.0', id: entry.id, chainId: '0x1', from: entry.account, atomicRequired: true, calls: entry.calls,
             }] });
             if (result?.id !== entry.id) {
@@ -648,8 +649,8 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
   dialog.addEventListener('close', async () => {
     win.removeEventListener('decentcanopy:wallet-change', walletChanged); dialog.remove();
-    if (returnChain && await win.ethereum.request({ method: 'eth_chainId' }).catch(() => '') === '0x1')
-      await switchInjectedChain(returnChain, win.ethereum).catch(error => console.warn('[ENS tree] Return to the previous network in your wallet.', error));
+    if (returnChain && await walletProvider(win).request({ method: 'eth_chainId' }).catch(() => '') === '0x1')
+      await switchInjectedChain(returnChain, walletProvider(win)).catch(error => console.warn('[ENS tree] Return to the previous network in your wallet.', error));
   }, { once: true });
   await run(async () => {
     endpoint = win.sessionStorage.getItem(endpointKey) || '';

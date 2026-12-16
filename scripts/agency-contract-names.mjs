@@ -1,3 +1,4 @@
+import { walletProvider } from './canopy-wallet.mjs';
 import { ensNameControl, openEnsHome, subnameTransaction } from './canopy-ens-home.mjs';
 import { ENS_MAINNET, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { readAgencyTree, readEnsDirectory, renderContractDirectory } from './agency-ens-directory.mjs';
@@ -123,7 +124,7 @@ function install(panel, initialRows, changed) {
     review = null; button.textContent = 'Check name on ENS';
     try {
       note.textContent = 'Checking Ethereum ENS control, Base address record and deployed bytecode…';
-      if (prior) await switchInjectedChain('0x1',window.ethereum);
+      if (prior) await switchInjectedChain('0x1',walletProvider());
       const {step,tx} = await inspect(row,account);
       if (wallet() !== account) throw Error('Wallet changed; check again');
       if (step === 'verified') {
@@ -137,7 +138,7 @@ function install(panel, initialRows, changed) {
         note.textContent = `${action}: ${row.name} → Base ${row.address}. ENS owner stays ${account}. Ethereum mainnet gas applies.`;
         button.textContent = `${action} in wallet`; return;
       }
-      const provider = new window.ethers.BrowserProvider(window.ethereum);
+      const provider = new window.ethers.BrowserProvider(walletProvider());
       if ((await provider.getNetwork()).chainId !== 1n) throw Error('Switch to Ethereum mainnet');
       const signer = await provider.getSigner();
       if (lower(await signer.getAddress())!==account) throw Error('Wallet changed; check again');

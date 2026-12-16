@@ -1,5 +1,6 @@
 // Creator-owned ENS homes: project subnames under a creator's own .eth name, and one-transaction record saves.
 // Everything is signed and paid by the creator's wallet on Ethereum mainnet; DecentCanopy never holds a name.
+import { walletProvider } from './canopy-wallet.mjs';
 import { ENS_MAINNET, ENS_GIFT_CHAIN_HEX, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { walletHtml } from './wallet-display.mjs';
 import { SUPPORTER_LIST, SUPPORTER_EDITIONS, SUPPORTER_KEYS, listNote, supporterRecords } from './supporter-ens-lists.mjs';
@@ -201,8 +202,8 @@ export async function ensRootChoices(wallet, names, { ethers, provider = ensGift
 }
 
 async function mainnetSigner(win, wallet) {
-  await switchInjectedChain(ENS_GIFT_CHAIN_HEX, win.ethereum);
-  const provider = new win.ethers.BrowserProvider(win.ethereum);
+  await switchInjectedChain(ENS_GIFT_CHAIN_HEX, walletProvider(win));
+  const provider = new win.ethers.BrowserProvider(walletProvider(win));
   if ((await provider.getNetwork()).chainId !== 1n) throw new Error('Switch your wallet to Ethereum mainnet');
   const signer = await provider.getSigner();
   if (lower(await signer.getAddress()) !== lower(wallet)) throw new Error('Switch back to the wallet that owns this project');
@@ -252,7 +253,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
     };
     dialog.onclose = async () => {
       dialog.remove();
-      if (signer) await switchInjectedChain(BASE_HEX, win.ethereum).catch(() => {});
+      if (signer) await switchInjectedChain(BASE_HEX, walletProvider(win)).catch(() => {});
       if (linked) await Promise.resolve(onLinked(linked.key, linked.name)).catch(error => console.warn('[ENS home] Link failed.', error));
       resolve(linked);
     };
@@ -264,7 +265,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
       finally { busy = false; dialog.querySelectorAll('button, input, select').forEach(node => { node.disabled = false; }); }
     };
     $('[data-project-tree]')?.addEventListener('click', event => run(event.currentTarget, async () => {
-      const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261214-checkbox-batches');
+      const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
       await openProjectEnsTree({ win, wallet, entries, focusKey, agencyTree });
     }));
 
@@ -433,7 +434,7 @@ export function openEnsDelegate({ win = window, owner, delegate, names }) {
     };
     dialog.onclose = async () => {
       dialog.remove();
-      if (signer) await switchInjectedChain(BASE_HEX, win.ethereum).catch(() => {});
+      if (signer) await switchInjectedChain(BASE_HEX, walletProvider(win)).catch(() => {});
       resolve(saved);
     };
     async function render() {
@@ -485,7 +486,7 @@ export async function ensPendingCount(wallet, entries, { ethers, provider, lists
 
 async function openAgencyTree(win) {
   try {
-    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261214-checkbox-batches');
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
     const wallet = lower(win.decentCanopyWallet?.address);
     return await openProjectEnsTree({ win, wallet, entries: win.DecentCreators?.ensEntries?.(wallet) || [], agencyTree: true });
   } catch (error) {
@@ -579,7 +580,7 @@ if (typeof document !== 'undefined') {
   }
   const tree = async (options = {}) => {
     const wallet = lower(options.wallet || window.decentCanopyWallet?.address);
-    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261214-checkbox-batches');
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
     return openProjectEnsTree({ wallet, entries: entriesFor(wallet), agencyTree: await agencyViewer(wallet), ...options });
   };
   window.addEventListener('decentcanopy:ens-tree-refresh', () => {
@@ -587,7 +588,7 @@ if (typeof document !== 'undefined') {
     mount(document);
   });
   if (new URL(location.href).searchParams.get('ens-tree') === 'project') {
-    import('./ens-project-tree-ui.mjs?v=20261214-checkbox-batches').then(({ openProjectEnsTree }) => openProjectEnsTree({ link: location.search }))
+    import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice').then(({ openProjectEnsTree }) => openProjectEnsTree({ link: location.search }))
       .catch(error => {
         console.warn('[ENS tree] Review link unavailable.', error);
         const status = document.getElementById('wallet-status-message');

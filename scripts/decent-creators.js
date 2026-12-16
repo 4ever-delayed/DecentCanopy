@@ -82,6 +82,7 @@
     }
   }
   const wallet = () => window.decentCanopyWallet?.address?.toLowerCase() || null;
+  const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
   function panelUrl(address, projectKey = '') {
     const url = new URL('index.html', location.href);
     url.searchParams.set('canopy', 'creators');
@@ -268,11 +269,12 @@
     if (!file || !picker) return;
     const target = picker.querySelector('input[type="url"]'), note = picker.querySelector('[data-image-status]'), button = picker.querySelector('[data-image-upload]');
     const selected = editingWallet, request = generation;
-    if (!selected || wallet() !== selected || !window.ethereum) { note.textContent = '🔌 Connect the wallet that signs this profile, then upload.'; return; }
+    const raw = walletProvider();
+    if (!selected || wallet() !== selected || !raw) { note.textContent = '🔌 Connect the wallet that signs this profile, then upload.'; return; }
     uploads++; button.disabled = true; picker.dataset.state = 'busy';
     try {
       const { prepareAndUpload, walletSigner, UPLOAD_STAGES } = await import(new URL('creator-image-upload.mjs', scriptUrl || new URL('scripts/', document.baseURI)).href);
-      const { url } = await prepareAndUpload(file, { address: selected, signer: walletSigner(window.ethereum, selected),
+      const { url } = await prepareAndUpload(file, { address: selected, signer: walletSigner(raw, selected),
         name: target.id ? target.id : `project-${target.dataset.field}`, onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
       if (generation !== request || wallet() !== selected || !target.isConnected) throw new Error('The wallet or editor changed during the upload.');
       target.value = url;
@@ -609,9 +611,12 @@
     const hex = '0x' + [...new TextEncoder().encode(message)].map(b => b.toString(16).padStart(2, '0')).join('');
     publicationStage('Approve the signature in your wallet', 'Review the profile in your wallet. Signing is free and authorizes publication, not a payment.',
       'Approve the signature in your wallet when prompted. No gas or payment is needed. Please keep this tab open; editing is paused.');
-    const signature = await window.ethereum.request({ method: 'personal_sign', params: [hex, record.wallet] });
-    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-    if (wallet() !== record.wallet || accounts[0]?.toLowerCase() !== record.wallet) throw new Error('Wallet changed while signing. Please sign again.');
+    const raw = walletProvider();
+    if (!raw || (await raw.request({ method: 'eth_accounts' }))[0]?.toLowerCase() !== record.wallet || raw !== walletProvider())
+      throw new Error('Connect the wallet that signs this profile.');
+    const signature = await raw.request({ method: 'personal_sign', params: [hex, record.wallet] });
+    const accounts = await raw.request({ method: 'eth_accounts' });
+    if (raw !== walletProvider() || wallet() !== record.wallet || accounts[0]?.toLowerCase() !== record.wallet) throw new Error('Wallet changed while signing. Please sign again.');
     signed = { message, signature };
     DecentCreatorRecords.verify(signed, ethers.verifyMessage);
     return signed;

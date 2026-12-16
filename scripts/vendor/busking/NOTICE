@@ -96,6 +96,12 @@ commit's js/pinner-campaign-editor.mjs, js/promotions.mjs and
 css/radio-programming.css, recoloured to the Canopy palette.
 Licensed under Apache-2.0; see LICENSE.
 
+The Canopy header (scripts/decent-head.js) adapts browser wallet discovery,
+selection and provider listeners from TheJollyLaMa/DecentBusking js/wallet.js
+at commit fa14492, adding linked-address checks for Canopy invitations.
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
+Licensed under Apache-2.0; see LICENSE.
+
 The Canopy inviter card (scripts/canopy-inviter-card.mjs) adapts
 TheJollyLaMa/DecentBusking js/inviter-prompt.mjs (openInviterPrompt,
 inviterChoices, avatarNode, referrerLabel), and styles/canopy-inviter.css

@@ -1,5 +1,6 @@
 import { CREATOR_USDC } from './vendor/market/supporter-listings.mjs';
 import { SELLER } from './supporter-connections.mjs';
+import { walletProvider } from './canopy-wallet.mjs';
 import { recentWindow, verifyPage, withBase } from './creator-history-reader.mjs';
 
 export const NATIVE = '0x0000000000000000000000000000000000000000';
@@ -50,7 +51,7 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
     pending = b.disabled = true;
     try {
       if (viewer() !== me || ![CREATOR_USDC,NATIVE].includes(token)) throw Error('Reconnect the recipient on Base.');
-      provider = new eth.BrowserProvider(win.ethereum, 'any');
+      provider = new eth.BrowserProvider(walletProvider(win), 'any');
       const signer = await provider.getSigner(me);
       if ((await provider.getNetwork()).chainId !== 8453n || (await signer.getAddress()).toLowerCase() !== me) throw Error('Select the recipient on Base.');
       const market = new eth.Contract(SELLER, PAYOUT_ABI, signer);

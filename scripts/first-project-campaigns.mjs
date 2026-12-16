@@ -1,4 +1,4 @@
-import { sameWallet } from './canopy-wallet.mjs';
+import { campaignWallet } from './canopy-wallet.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
@@ -130,20 +130,7 @@ export async function mountFirstProject(admin, dialog) {
     if (!response.ok) throw new Error(`Campaign source unavailable (HTTP ${response.status})`);
     return response.json();
   };
-  async function wallet() {
-    const current = window.decentCanopyWallet;
-    if (!current?.address || current.chainId !== 8453 || !window.ethereum) throw new Error('Connect your wallet on Base using the header');
-    const provider = new window.ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
-    const check = async () => {
-      const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-      if (!sameWallet(window.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
-          Number(await window.ethereum.request({ method: 'eth_chainId' })) !== 8453 ||
-          (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet or Base network changed; refresh before continuing');
-    };
-    await check();
-    return { address: current.address, signer, provider, ethers: window.ethers, check };
-  }
+  const wallet = () => campaignWallet(window);
   async function request(body) {
     if (!config?.serviceUrl) throw new Error('First Project service is not configured');
     const url = new URL(config.serviceUrl);
