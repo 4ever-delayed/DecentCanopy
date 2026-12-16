@@ -64,6 +64,20 @@ export function recordedInviter(state, wallet) {
   return inviters.find(i => i.wallet === me) || inviters.find(i => linked.includes(i.wallet)) || null;
 }
 
+// Recover the invitation, never the other wallet's acceptance or claim.
+export function linkedReferralInvite(state, wallet, now = Date.now()) {
+  const me = lower(wallet), link = state?.profileLinks?.[me];
+  if (!me || link?.currentWallet !== me || !link.recordWallet || link.recordWallet === me) return null;
+  const referrer = recordedInviter(state, me)?.referrer;
+  if (!referrer || referrer === link.recordWallet) return null;
+  const previous = (state.members || []).find(m => m.wallet === link.recordWallet && m.referrer === referrer &&
+    state.campaigns.some(c => c.id === m.campaignId && isSplitReferral(c)));
+  if (!previous || state.claims?.some(c => c.campaignId === previous.campaignId &&
+    (c.subjectWallet === previous.wallet || c.subjectWallet === me))) return null;
+  const invite = { campaignId: previous.campaignId, referrer };
+  return referralInvite(state, invite, me, now).problem ? null : invite;
+}
+
 // Mirrors the worker's join checks so a bad invite explains itself before anyone signs.
 export function referralInvite(state, invite, wallet, now = Date.now()) {
   if (!invite?.campaignId) return null;
@@ -995,13 +1009,24 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     void refresh().catch(error => { notice(error.message); console.error('[Canopy campaign Payroll]', error); });
   });
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
-  async function showInviterCard(invite) {
+  async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261215-one-press-join');
-      mountInviterCard({ doc, invite, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261216-linked-invite');
+      if (resumeFor) {
+        const index = await loadCreators();
+        const pending = linkedReferralInvite(state, resumeFor);
+        const wallets = [resumeFor, state?.profileLinks?.[resumeFor]?.recordWallet];
+        if (viewer() !== resumeFor || pending?.campaignId !== invite.campaignId || pending.referrer !== invite.referrer ||
+          !index || wallets.some(creatorFor) || index.publications?.some(p => p.status === 'published' && wallets.includes(lower(p.wallet))) ||
+          doc.querySelector('dialog[open]:not(#canopy-tour-dialog)')) return;
+        const tour = doc.getElementById('canopy-tour-dialog');
+        if (tour?.open && !doc.getElementById('tour-back')?.disabled) return;
+        tour?.close();
+      }
+      mountInviterCard({ doc, invite, resumeFor, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);
-      openDialog(invite.campaignId);
+      if (!resumeFor || viewer() === resumeFor) openDialog(invite.campaignId);
     }
   }
 
@@ -1049,7 +1074,19 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   if (!linkedInvite && resolved?.referrer) render();
   const linked = params.get('canopyCampaign');
   if (invite) void showInviterCard(invite);
-  else if (!params.has('creatorMint') && linked && canopyCampaigns(state).some(c => c.id === linked)) {
+  else if (!params.size && !win.location.hash && !reloaded?.pending) {
+    const prompted = new Set();
+    const resume = () => {
+      const me = viewer();
+      if (!me || prompted.has(me) || busy || externalBusy.size) return;
+      const pending = linkedReferralInvite(state, me);
+      if (!pending) return;
+      prompted.add(me);
+      void showInviterCard(pending, me);
+    };
+    win.addEventListener('decentcanopy:wallet-change', resume);
+    resume();
+  } else if (!params.has('creatorMint') && linked && canopyCampaigns(state).some(c => c.id === linked)) {
     const mint = params.get('mintTxHash') || '';
     if (TX.test(mint)) pendingMint = { campaignId: linked, mintTxHash: mint };
     openDialog(linked);
