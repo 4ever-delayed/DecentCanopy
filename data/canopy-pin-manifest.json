@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-15T18:49:04.312Z",
+  "generatedAt": "2026-12-16T00:51:49.643Z",
   "entryCount": 209,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-15T18:48:57.380Z",
-      "entries": 342
+      "attemptedAt": "2026-12-16T00:51:37.165Z",
+      "entries": 343
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-15T18:48:57.380Z",
+      "attemptedAt": "2026-12-16T00:51:37.165Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-15T18:48:57.380Z"
+      "attemptedAt": "2026-12-16T00:51:37.165Z"
     }
   },
   "apps": {
@@ -78,11 +78,11 @@
       "holds": "music, albums and DBusk DNFTs",
       "stateUrl": "https://decentbusking.onrender.com/api/pinners",
       "joinUrl": "https://thejollylama.github.io/DecentBusking/?pinning=mine",
-      "entryCount": 342,
+      "entryCount": 343,
       "kinds": {
-        "audio": 324,
-        "album": 17,
-        "playlist-checkpoint": 1
+        "audio": 325,
+        "playlist-checkpoint": 1,
+        "album": 17
       },
       "sharedApps": {
         "decentmarket": 62
@@ -4132,24 +4132,6 @@
       ]
     },
     {
-      "cid": "bafybeieax4xn77ck2j3iujjx4bkglaujxcumqe5v4lwaal2ui6lxzo7otq",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiej23xtrwxroy3ku3itnxnihkbkwlhasfsivw4j4krlh5mft7hg6a",
       "kinds": [
         "agency-site"
@@ -4573,6 +4555,24 @@
       "sources": [
         "decentcanopy",
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeih4f6rtjyxviryrqpbi5xsmftoygvmfo63awllo3zoq65vnv7wdai",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
