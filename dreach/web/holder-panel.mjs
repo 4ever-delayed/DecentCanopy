@@ -1,13 +1,9 @@
 import {walletOK,contactData} from './contact-data.mjs';
 import {walletMark} from './links.mjs';
 import {holderStatus,canEnter} from './holder-status.mjs';
-import {clearEmbedSession,EMBEDDED} from './studio-url.mjs';
+import {clearEmbedSession,EMBEDDED,host} from './studio-url.mjs';
 import {api,esc,acceptHolder,gate,signedIn} from './creator.mjs';
 
-function host(){
-  try{return parent!==window&&parent.location.origin===location.origin?parent.CanopyDReach:null;}
-  catch(error){if(error.name==='SecurityError')return null;throw error;}
-}
 export const holderPanel=()=>!!host()||EMBEDDED;
 export function hostIdentity(){return host()?.identity;}
 let identity,allowed;

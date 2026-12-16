@@ -31,6 +31,20 @@ export function pastedSupporterId(href){
   if(page!==MARKET&&page!==MARKET+'index.html'||!same(url.searchParams.get('nftContract'))||(url.searchParams.get('chainId')??'8453')!=='8453')return '';
   return supporterTokenId(href);
 }
+// DVert ads are minted on the DecentNFT collection on Base and sold from their DecentMarket page.
+export const AD_COLLECTION='0x64D5aDc50E5513975EfF7e9ba366B7eE58586fa3';
+export const adSaleURL=tokenId=>tokenOK.test(String(tokenId??''))?`${MARKET}?${new URLSearchParams({chainId:'8453',contract:AD_COLLECTION,tokenId:String(tokenId)})}`:'';
+/** An ad's token number from "250", "#250" or its DecentMarket page: '' when empty, null when it names something else. */
+export function adTokenId(input){
+  const raw=String(input??'').trim().replace(/^#/,'');
+  if(!raw)return '';
+  if(tokenOK.test(raw))return raw;
+  if(!URL.canParse(raw))return null;
+  const url=new URL(raw),page=url.origin+url.pathname,id=url.searchParams.get('tokenId')||'';
+  const contract=(url.searchParams.get('contract')||url.searchParams.get('nftContract')||'').toLowerCase();
+  return (page===MARKET||page===MARKET+'index.html')&&contract===AD_COLLECTION.toLowerCase()&&
+    (url.searchParams.get('chainId')??'8453')==='8453'&&tokenOK.test(id)?id:null;
+}
 const shortRef=ref=>/^0x[0-9a-f]{40}$/i.test(ref)?`${ref.slice(0,6)}…${ref.slice(-4)}`:ref;
 const clip=text=>text.length>48?text.slice(0,47)+'…':text;
 /** Short, readable text for a long project link; the full URL stays in the href. */

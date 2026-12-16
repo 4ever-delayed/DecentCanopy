@@ -70,6 +70,24 @@ const topics={
       <li><b>${icon('book')}</b><span>In a brainstorm this is yours alone. The session’s opening note speaks to every participant in the recap; your campaign introduction speaks to your own contact list.</span></li>
       <li><b>${icon('mic')}</b><span>When voicemails are attached, your introduction is also read in your own AI voice and attached first. Approve the exact words before recording.</span></li>
     </ol>`},
+  'campaign-ad':{kicker:'DVERT AD',title:'Open with your ad',body:`
+    <ol class="info-steps">
+      <li><b>${icon('play')}</b><span>Enter a minted DVert ad’s token number (for example <code>250</code>) or paste its DecentMarket link. An ad you just minted in the DecentBusking Studio is filled in for you.</span></li>
+      <li><b>${icon('ipfs')}</b><span>On save, the studio reads the ad from Base: its title, makers and cover. The email opens with the cover, a <strong>Watch the ad</strong> button and a <strong>Collect the commemorative token</strong> button.</span></li>
+      <li><b>${icon('mail')}</b><span>Your campaign introduction follows the ad. Leave this empty to send without an ad.</span></li>
+    </ol>`},
+  'campaign-closing':{kicker:'CLOSING',title:'Close with an invitation',body:`
+    <ol class="info-steps">
+      <li><b>${icon('canopy')}</b><span>After the last project, the email ends with your invitation and one button, by default to DecentCanopy, where people meet these projects and their creators.</span></li>
+      <li><b>${icon('person')}</b><span><code>{first name}</code> is filled with each contact’s first name.</span></li>
+      <li><b>${icon('edit')}</b><span>Clear both boxes to end without an invitation.</span></li>
+    </ol>`},
+  'canopy-project':{kicker:'DECENTCANOPY',title:'Start from a Canopy project',body:`
+    <ol class="info-steps">
+      <li><b>${icon('canopy')}</b><span>Pick a project published on DecentCanopy: one of yours, or a collaborator’s you want to feature.</span></li>
+      <li><b>${icon('edit')}</b><span>Its name, description (shortened to 220 characters), link, newest Supporter token on Base and image fill this form. Change anything, then create the project.</span></li>
+      <li><b>${icon('mic')}</b><span>You still write its message and record its voicemail here, and the email goes from your own mailbox.</span></li>
+    </ol>`},
   'sender-file':{kicker:'SENDING',title:'Send from your own mailbox',body:`
     <ol class="info-steps">
       <li><b>${icon('mail')}</b><span>Link a verified Google email in Campaigns. This does not grant mail-sending access.</span></li>

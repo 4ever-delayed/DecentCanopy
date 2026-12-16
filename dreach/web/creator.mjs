@@ -10,8 +10,9 @@ import {mountRolodex} from './rolodex.mjs';
 import {infoButton} from './info.mjs';
 import {mountAudienceLabels} from './label-audience.mjs';
 import {mountSender,senderEmail,senderReminder,sendWith} from './sender.mjs';
-import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft,RECIPIENT_MAX} from './campaign-message.mjs';
-import {EMBEDDED,clearEmbedSession,storeEmbedSession,studioFetch} from './studio-url.mjs';
+import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft,RECIPIENT_MAX,CLOSING_MAX,CANOPY_URL,closingDraft} from './campaign-message.mjs';
+import {EMBEDDED,clearEmbedSession,storeEmbedSession,studioFetch,hostAdvert} from './studio-url.mjs';
+import {loadCanopyChoices,canopyImageFile} from './canopy-projects.mjs';
 
 export const esc = value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const $ = s=>document.querySelector(s);
@@ -282,7 +283,10 @@ export function refreshProjectContacts() {
 }
 export function projectForm(withContacts=true) {
   return `<div class="creator-panel" id="project-create"><button type="button" class="mini" id="new-project" aria-controls="project-form">+ New project</button>
-    <form id="project-form" class="project-compose" ${space.projects.length?'hidden':''}><h3 id="identity-title">New project details</h3><div class="ens-row">${field('ens','Project ENS (optional)','','text','maxlength="255" placeholder="project.eth" autocomplete="off"')}
+    <form id="project-form" class="project-compose" ${space.projects.length?'hidden':''}><h3 id="identity-title">New project details</h3>
+    <div class="field" id="canopy-pick" hidden><div class="label-row"><label for="canopy-project">${icon('canopy')} From DecentCanopy (optional)</label>${infoButton('canopy-project')}</div>
+      <select id="canopy-project" name="canopy"><option value="">Choose a Canopy project…</option></select><small role="status" id="canopy-status"></small></div>
+    <div class="ens-row">${field('ens','Project ENS (optional)','','text','maxlength="255" placeholder="project.eth" autocomplete="off"')}
       ${space.user.wallet?'<button type="button" id="ens-lookup" class="mini">From my wallet</button>':''}</div>
     <div class="ens-search" role="status" id="ens-status"></div>
     ${artFields()}
@@ -308,6 +312,45 @@ export function mountProjectForm(created,scope='projects') {
   formAudience(f.querySelector('#project-contacts'));
   const imageKey=(project,kind)=>[owner,scope,'project-draft',project||'new',kind];
   let timer,sequence=0,original=null;
+  const pickRow=$('#canopy-pick'),pick=$('#canopy-project'),pickStatus=$('#canopy-status');
+  let choices=null,placed=null,pickSeq=0;
+  function drawPick(){
+    const have=new Set(space.projects.map(p=>p.name.trim().toLowerCase()));
+    pick.innerHTML='<option value="">Choose a Canopy project…</option>'+choices.map((g,gi)=>`<optgroup label="${esc(g.creator)}">${g.projects.map((c,pi)=>have.has(c.name.toLowerCase())?
+      `<option disabled>${esc(c.name)} · already in your projects</option>`:`<option value="${gi}:${pi}">${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
+  }
+  async function offerCanopy(){
+    pickRow.hidden=false;
+    if(choices){drawPick();return;}
+    if(pick.disabled)return;
+    pick.disabled=true;pickStatus.textContent='Loading DecentCanopy projects…';
+    try{choices=await loadCanopyChoices();if(f.isConnected){drawPick();pickStatus.textContent='';}}
+    catch(err){pickStatus.textContent=`DecentCanopy projects are unavailable right now. ${err.message}`;}
+    finally{pick.disabled=false;}
+  }
+  // A pick fills the details and puts its image in an empty art slot; a later pick replaces only what the previous pick placed.
+  pick.onchange=async()=>{
+    const [gi,pi]=pick.value.split(':').map(Number),group=choices?.[gi],c=group?.projects[pi],seq=++pickSeq;
+    if(placed&&placed.input.files[0]===placed.file){placed.input.value='';placed.input.dispatchEvent(new Event('change',{bubbles:true}));}
+    placed=null;
+    if(!c){pickStatus.textContent='';return;}
+    for(const [k,v] of Object.entries({name:c.name,description:c.description,link:c.link,supporterId:c.supporterId})){
+      f.elements[k].value=v;f.elements[k].dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    const done=`Filled from ${group.creator}’s DecentCanopy profile. Review, then create the project.`;
+    if(!c.image){pickStatus.textContent=`${done} No image to bring over; add art below if you like.`;return;}
+    pickStatus.textContent='Loading the project image…';
+    try{
+      const file=await canopyImageFile(c.image);
+      const wide=await createImageBitmap(file).then(b=>{const w=b.width>=480;b.close();return w;},()=>false);
+      if(seq!==pickSeq||!f.isConnected)return;
+      const input=f.querySelector(`[data-slot="${wide?'header':'avatar'}"] input`);
+      if(input.files.length){pickStatus.textContent=`${done} Your own ${wide?'banner':'avatar'} stays.`;return;}
+      const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;placed={input,file:input.files[0]};
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+      pickStatus.textContent=`${done} Its image is the ${wide?'banner':'avatar'}.`;
+    }catch(err){if(seq===pickSeq&&f.isConnected)pickStatus.textContent=`${done} The image did not load (${err.message}); add art below if you like.`;}
+  };
   function saveDraft(){
     if(f.hidden)return;
     const values=Object.fromEntries(fields.map(k=>[k,f.elements[k].value]));
@@ -336,11 +379,13 @@ export function mountProjectForm(created,scope='projects') {
       f.elements.art.checked=p.ensArt??p.art;
     }
     art.reset(p);f.hidden=!show;open.setAttribute('aria-expanded',String(show));
+    pickSeq++;placed=null;pickStatus.textContent='';pickRow.hidden=true;if(show&&!p)offerCanopy();
     $('#identity-title').textContent=p?'Edit project details':'New project details';$('#identity-save').textContent=p?'Save project details':'Create project';
     $('#edit-effect').hidden=!p;if($('#initial-contacts'))$('#initial-contacts').hidden=!!p;
     if(show)ens.focus();
   }
   open.setAttribute('aria-expanded',String(!f.hidden));
+  if(!f.hidden)offerCanopy();
   open.onclick=()=>{if(!f.hidden&&!original){ens.focus();return;}reset(null,true);};
   $('#identity-cancel').onclick=async()=>{try{await clearDraft();reset();open.focus();}catch(err){alertAt(f,err);}};
   f.addEventListener('input',e=>{if(e.target!==ens){edited.add(e.target.name);filled.delete(e.target.name);}});
@@ -501,11 +546,17 @@ export function mountCampaignIntro(box,{scope,id,projects,state,refresh}){
 let openBundle=null;
 const projectReady=p=>!p.pitch.saved?'Save its message (step 3)':!p.mint?'Rehearse its Supporter mint':'';
 function bundleForm(b){
-  const chosen=new Set(b?.projects||[]);
+  const chosen=new Set(b?.projects||[]),offered=b?null:hostAdvert(),closing=b?b.closing:{note:closingDraft(),url:CANOPY_URL};
   return `<form id="bundle-form" class="bundle-form"><div class="field"><label for="bundle-name">Campaign name</label><input id="bundle-name" name="name" maxlength="80" required value="${esc(b?.name||'')}" placeholder="Decent Agency winter outreach"></div>
+    <div class="field"><div class="label-row"><label for="bundle-ad">${icon('play')} Open with an ad (optional)</label>${infoButton('campaign-ad')}</div>
+      <input id="bundle-ad" name="advert" maxlength="400" autocomplete="off" value="${esc(b?.advert?.tokenId||offered?.tokenId||'')}" placeholder="Ad token number, e.g. 250, or its DecentMarket link">
+      ${offered?`<small>${icon('check')} Your new ad${offered.title?` “${esc(offered.title)}”`:''} · token #${esc(offered.tokenId)}</small>`:''}</div>
     <fieldset><legend>Projects (2–5)</legend>${catalogProjects([...chosen]).map(p=>`<label class="solo"><input type="checkbox" name="project" value="${esc(p.id)}" ${chosen.has(p.id)?'checked':''}> ${esc(p.name)}</label>`).join('')||'<p class="hint">Create projects first.</p>'}</fieldset>
     <fieldset><legend>Contacts</legend><p class="hint">Choose consenting contacts now or save a draft without them. If a project needs a new audience or has a past campaign, it starts a fresh run without old messages or voice permissions.</p>
       <div class="bundle-contacts"></div></fieldset>
+    <div class="field"><div class="label-row"><label for="bundle-closing">${icon('canopy')} Closing invitation (optional)</label>${infoButton('campaign-closing')}</div>
+      <textarea id="bundle-closing" name="closingNote" rows="3" maxlength="${CLOSING_MAX}">${esc(closing?.note||'')}</textarea>
+      <input name="closingUrl" type="url" inputmode="url" maxlength="300" aria-label="Closing invitation link" value="${esc(closing?.url||'')}" placeholder="https://…"></div>
     <div class="chips"><button type="submit" class="btn finalize">${icon('check')}Save campaign</button><button type="button" class="mini" id="bundle-cancel">Cancel</button></div><p role="status" class="alert" id="bundle-form-status"></p></form>`;
 }
 function bundleDetail(b){
@@ -513,7 +564,9 @@ function bundleDetail(b){
   const list=b.contacts.map(id=>space.contacts.find(c=>c.id===id)).filter(c=>c?.email),fresh=list.filter(c=>!sent.has(c.id));
   const blockers=projects.map(p=>[p,projectReady(p)]).filter(([,r])=>r),recorded=projects.every(allRecorded),session=!!b.session,locked=b.sends.length>0||session;
   return `<h3>${esc(b.name)}</h3>
+    ${b.advert?`<p class="link-row">${icon('play')} Opens with <a class="project-link" href="${esc(b.advert.saleURL)}" target="_blank" rel="noreferrer">${esc(b.advert.title)} · ad #${esc(b.advert.tokenId)} ↗</a></p>`:''}
     <ol class="bundle-projects">${projects.map(p=>`<li><button type="button" class="mini" data-prepare="${esc(p.id)}">${esc(p.name)} · ${locked?'View':'Prepare'}</button> <span class="state${projectReady(p)?'':' ok'}">${esc(projectReady(p)||(allRecorded(p)?'Ready · voicemail recorded':'Ready · no voicemail yet'))}</span></li>`).join('')}</ol>
+    ${b.closing?`<p class="hint">${icon('canopy')} Closes with your invitation${b.closing.url?` to ${esc(linkLabel(b.closing.url))}`:''}.</p>`:''}
     ${b.missing?'<p class="alert">A project in this campaign was deleted. Edit the campaign.</p>':''}
     ${list.length?list.map(c=>`<div class="recipient">${esc(c.name)} · ${esc(c.email)} <span class="state">${esc(sent.get(c.id)||'ready')}</span></div>`).join(''):'<p class="hint">No contacts chosen yet.</p>'}
     ${session||projects.length<2?'':'<div id="bundle-intro"></div>'}
@@ -533,9 +586,11 @@ function mountBundles(prepare,refreshProjects){
     formAudience(f.querySelector('.bundle-contacts'),'contact',new Set(b?.contacts||[]));
     $('#bundle-cancel').onclick=()=>{draw();};
     f.onsubmit=async e=>{e.preventDefault();
-      const data={id:b?.id,name:f.elements.name.value,projects:[...f.querySelectorAll('[name=project]:checked')].map(n=>n.value),contacts:[...f.querySelectorAll('[name=contact]:checked')].map(n=>n.value)};
-      const button=f.querySelector('[type=submit]');button.disabled=true;
-      try{const saved=await api('bundle-save',data);await reload(saved.id);}catch(err){$('#bundle-form-status').textContent=err.message;}finally{button.disabled=false;}};
+      const data={id:b?.id,name:f.elements.name.value,projects:[...f.querySelectorAll('[name=project]:checked')].map(n=>n.value),contacts:[...f.querySelectorAll('[name=contact]:checked')].map(n=>n.value),
+        advert:f.elements.advert.value.trim(),closing:{note:f.elements.closingNote.value,url:f.elements.closingUrl.value.trim()}};
+      const button=f.querySelector('[type=submit]'),label=button.innerHTML;button.disabled=true;$('#bundle-form-status').textContent='';
+      button.textContent=data.advert&&data.advert!==String(b?.advert?.tokenId||'')?'Reading the ad from Base…':'Saving…';
+      try{const saved=await api('bundle-save',data);await reload(saved.id);}catch(err){$('#bundle-form-status').textContent=err.message;}finally{button.disabled=false;button.innerHTML=label;}};
   };
   function draw(){
     const list=space.bundles||[];

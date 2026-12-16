@@ -47,7 +47,16 @@ export function messageRules(message,personal){
 
 // A multi-project campaign opens with its owner's intent, written for that owner's contacts.
 export const INTRO_MAX=600;
-const nameList=names=>names.length>1?`${names.slice(0,-1).join(', ')} and ${names.at(-1)}`:names[0]||'these projects';
+export const nameList=names=>names.length>1?`${names.slice(0,-1).join(', ')} and ${names.at(-1)}`:names[0]||'these projects';
+// It closes with one invitation after the projects, usually to meet them on DecentCanopy.
+export const CLOSING_MAX=400,CANOPY_URL='https://thejollylama.github.io/DecentCanopy/';
+export const closingDraft=()=>`Thanks for listening, ${SLOT}. Come meet these projects on DecentCanopy: follow their creators, collect a Supporter token, or bring a project of your own.`;
+export function closingRules(note){
+  const t=typeof note==='string'?note.trim():'';
+  if(t.length>CLOSING_MAX)return `Keep the closing invitation under ${CLOSING_MAX} characters.`;
+  if(/[{}]/.test(t.replaceAll(SLOT,'')))return `Only ${SLOT} is filled in automatically. Remove other { } placeholders.`;
+  return '';
+}
 export function introRules(note){
   const t=typeof note==='string'?note.trim():'';
   if(!t||t.length>INTRO_MAX)return `Write a campaign introduction (1–${INTRO_MAX} characters).`;
