@@ -8,7 +8,7 @@ import {
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
-  storedInvite, rememberInvite, resolveInvite, landingInvite, INVITE_KEY,
+  storedInvite, rememberInvite, resolveInvite, landingInvite, linkedReferralInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
@@ -370,6 +370,24 @@ test('a migrated wallet joins fresh but only through the inviter recorded for it
   assert.match(problem(D, C), /different inviter is already recorded/);
   assert.equal(problem(D, C, { ...state, profileLinks: {} }), '', 'an unlinked wallet may pick any listed referrer');
   assert.equal(recordedInviter(state, D).referrer, A);
+});
+
+test('a homepage visit restores only the current wallet’s unfinished split invite, not its acceptance', () => {
+  const c = splitOffer(), link = { recordWallet: B, currentWallet: D };
+  const member = { campaignId: c.id, wallet: B, referrer: A };
+  const state = { features, campaigns: [c], members: [member], inviters: [{ wallet: B, referrer: A }],
+    profileLinks: { [B]: link, [D]: link }, claims: [] };
+  const resume = patch => linkedReferralInvite({ ...state, ...patch }, D, NOW);
+  assert.deepEqual(resume(), { campaignId: c.id, referrer: A });
+  assert.equal(inviterCardMode(state, resume(), D), 'ask');
+  assert.equal(linkedReferralInvite(state, B, NOW), null);
+  assert.equal(linkedReferralInvite(state, C, NOW), null);
+  assert.equal(resume({ members: [] }), null);
+  assert.equal(resume({ members: [member, { ...member, wallet: D }] }), null);
+  assert.equal(resume({ claims: [{ campaignId: c.id, subjectWallet: B }] }), null);
+  assert.equal(resume({ inviters: [{ wallet: B, referrer: C }] }), null);
+  assert.equal(resume({ campaigns: [{ ...c, status: 'closed' }] }), null);
+  assert.equal(resume({ campaigns: [{ ...c, remainingAwards: 0 }] }), null);
 });
 
 test('a referrer gift doubles the #79 reserve and appears in the prizes', () => {

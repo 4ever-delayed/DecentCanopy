@@ -150,7 +150,7 @@
     if (params.get('supporters') === '1' || params.has('creatorMint') || params.has('projectCanopy') || params.get('ens-tree') === 'agency') return;
     if (params.get('canopyCampaign') || params.get('canopyReferral') || params.get('mintTxHash') || params.has('pinning') || el('first-project-dialog')?.open) return;
     if (params.get('tour') === '1') { openTour(); return; }
-    if (event.detail?.agency) return;
+    if (event.detail?.agency || document.querySelector('.cc-inviter[open]')) return;
     if (!load(TOUR_KEY)) {
       openTour();
       return;

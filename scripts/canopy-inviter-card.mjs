@@ -1,7 +1,7 @@
 // "🛸 Who brought you here?" for Canopy referral links: pick the inviter, sign the campaign join, then follow the path.
 // Adapted from TheJollyLaMa/DecentBusking js/inviter-prompt.mjs (openInviterPrompt, inviterChoices, avatarNode,
 // referrerLabel) at commit f77bf81 (Apache-2.0; see scripts/vendor/busking/NOTICE). Joining reuses the signed
-// campaign join in canopy-campaigns.mjs, which loads this module only when a visitor arrives with an invite link.
+// campaign join in canopy-campaigns.mjs for direct links and unfinished invitations on a migrated wallet.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { rewardChips } from './first-project-campaigns.mjs';
 import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, ensNameOf } from './canopy-campaigns.mjs';
@@ -127,7 +127,7 @@ let current = null;
  * Shows the card for an arrival invite. `campaigns` is the mounted campaigns module:
  * { state, viewer, refresh, withBusy, join(campaignId, referrer), openDialog(campaignId), creators }.
  */
-export function mountInviterCard({ doc = document, invite, campaigns }) {
+export function mountInviterCard({ doc = document, invite, campaigns, resumeFor = '' }) {
   const win = doc.defaultView;
   if (current || !invite?.campaignId || inviterCardMode(campaigns.state(), invite, campaigns.viewer()) === 'none') return current;
   const dialog = doc.createElement('dialog');
@@ -406,7 +406,11 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
       render();
     }
   });
-  win.addEventListener('decentcanopy:wallet-change', () => { lastError = ''; render(); }, { signal: listeners.signal });
+  win.addEventListener('decentcanopy:wallet-change', () => {
+    if (resumeFor && campaigns.viewer() !== resumeFor) { finish(true); return; }
+    lastError = '';
+    render();
+  }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:canopy-campaigns', () => { if (!busy) render(); }, { signal: listeners.signal });
 
   const handle = { dialog, close: finish, render };
