@@ -4,7 +4,7 @@
 // campaign join in canopy-campaigns.mjs, which loads this module only when a visitor arrives with an invite link.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { rewardChips } from './first-project-campaigns.mjs';
-import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, ensNameOf } from './canopy-campaigns.mjs';
+import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, ensNameOf } from './canopy-campaigns.mjs';
 import { isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
 
@@ -188,8 +188,10 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     render();
     if (focus) chipBox.querySelector('[aria-checked="true"]')?.focus();
   }
-  function renderChips(choices, me = '') {
-    if (!touched || !choices.includes(chosen)) chosen = choices.includes(lower(invite.referrer)) ? lower(invite.referrer) : '';
+  function renderChips(choices, me = '', known = '') {
+    // An inviter already on record is the only one the join accepts, so it is picked ahead of the link's.
+    const first = choices.includes(known) ? known : lower(invite.referrer);
+    if (!touched || !choices.includes(chosen)) chosen = choices.includes(first) ? first : '';
     const key = `${me}:${choices.join()}`;
     if (key !== chipKey) {
       chipKey = key;
@@ -229,7 +231,8 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     prizes.hidden = !split;
     if (split) prizes.textContent = referralPrizes(offer).join(' · ');
     $('[data-split-accept]').hidden = !split || preview || !me;
-    renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '');
+    renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '',
+      preview ? '' : recordedInviter(state, me)?.referrer || '');
     skip.textContent = preview ? '✓ Close' : 'Close referral';
     // The link's owner sees exactly what newcomers see, without a join button that would only refuse them.
     if (preview) {

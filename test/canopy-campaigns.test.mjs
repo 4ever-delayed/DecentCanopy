@@ -7,7 +7,7 @@ import {
 } from '../scripts/canopy-campaign-rules.mjs';
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
-  campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, pinnerProgress, claimEvidence,
+  campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
   storedInvite, rememberInvite, resolveInvite, landingInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
@@ -359,6 +359,17 @@ test('the displayed ETH and NFT shortfall includes already-underfunded offers, i
   assert.throws(() => splitOffer({ curatedReferrers: [A, A] }), /twice/);
   assert.throws(() => referralPrizes({ ...p, creatorRewardUnits: '32' }), /budget/);
   assert.throws(() => referralPrizes({ ...p, supporterRewards: [{ ...CANOPY_GIFT, tokenId: '80' }] }), /#79/);
+});
+
+test('a migrated wallet joins fresh but only through the inviter recorded for its linked wallet', () => {
+  const c = splitOffer(), link = { recordWallet: B, currentWallet: D }, state = { features, campaigns: [c],
+    members: [{ campaignId: c.id, wallet: B, referrer: A }], inviters: [{ wallet: B, referrer: A }], claims: [],
+    profileLinks: { [B]: link, [D]: link } };
+  const problem = (wallet, referrer, at = state) => referralInvite(at, { campaignId: c.id, referrer }, wallet, NOW).problem;
+  assert.equal(problem(D, A), '', 'the new wallet is not treated as already joined');
+  assert.match(problem(D, C), /different inviter is already recorded/);
+  assert.equal(problem(D, C, { ...state, profileLinks: {} }), '', 'an unlinked wallet may pick any listed referrer');
+  assert.equal(recordedInviter(state, D).referrer, A);
 });
 
 test('a referrer gift doubles the #79 reserve and appears in the prizes', () => {

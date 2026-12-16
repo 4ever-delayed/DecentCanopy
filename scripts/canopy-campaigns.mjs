@@ -55,12 +55,21 @@ export function referralProgress(state, campaignId, wallet) {
     eligibleReferee: !!member?.referrer && !ownClaim };
 }
 
+// The inviter recorded for this wallet, or for a wallet the worker links to it (a Busking wallet migration).
+// The worker moves nothing across the link, but a join must still name that same inviter.
+export function recordedInviter(state, wallet) {
+  const me = lower(wallet), links = state?.profileLinks || {}, inviters = state?.inviters || [];
+  const record = lower(links[me]?.recordWallet);
+  const linked = record ? Object.keys(links).filter(w => lower(links[w]?.recordWallet) === record).map(lower) : [];
+  return inviters.find(i => i.wallet === me) || inviters.find(i => linked.includes(i.wallet)) || null;
+}
+
 // Mirrors the worker's join checks so a bad invite explains itself before anyone signs.
 export function referralInvite(state, invite, wallet, now = Date.now()) {
   if (!invite?.campaignId) return null;
   const campaign = canopyCampaigns(state).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') || null;
   const me = lower(wallet), referrer = lower(invite.referrer), members = state?.members || [];
-  const recorded = (state?.inviters || []).find(i => i.wallet === me);
+  const recorded = recordedInviter(state, me);
   const phase = campaign && campaignPhase(campaign, now);
   const split = isSplitReferral(campaign), curated = split && campaign.curatedReferrers?.includes(referrer);
   const canopyRefs = new Set(split ? state.campaigns.filter(c => c.application === 'decentcanopy' && c.template === 'supporter-referral').map(c => c.id) : []);
@@ -988,7 +997,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
   async function showInviterCard(invite) {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261210-referral-pilot');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261215-linked-inviter');
       mountInviterCard({ doc, invite, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);
