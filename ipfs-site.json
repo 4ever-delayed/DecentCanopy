@@ -2,19 +2,24 @@
   "format": "decentcanopy-site-pin",
   "version": 1,
   "provider": "Pinata",
-  "cid": "bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm",
-  "uri": "ipfs://bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm",
+  "cid": "bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca",
+  "uri": "ipfs://bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca",
   "urls": {
-    "inbrowser": "https://bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm.ipfs.inbrowser.link/",
-    "dweb": "https://bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm.ipfs.dweb.link/",
-    "pinata": "https://gateway.pinata.cloud/ipfs/bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm/"
+    "inbrowser": "https://bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca.ipfs.inbrowser.link/",
+    "dweb": "https://bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca.ipfs.dweb.link/",
+    "pinata": "https://gateway.pinata.cloud/ipfs/bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca/"
   },
-  "pinnedAt": "2026-12-16T12:55:54.173Z",
-  "commit": "1570163af603b48f3820ddcf82b9a4ea336e38f9",
-  "siteSha256": "c8864cfa7c78883b989432ecd4dc22d49373158837423e559be01354892e6c39",
+  "pinnedAt": "2026-12-16T13:41:17.959Z",
+  "commit": "bd6551b9e36ca70b6e37569d7e8b8c16e5ae01f1",
+  "siteSha256": "5ab7dec9171e99414b59dedd8dee8b54fb970a1649a3fb5081a7e3695e39ff49",
   "fileCount": 457,
   "bytes": 40461489,
   "recent": [
+    {
+      "cid": "bafybeih3imnm4ijzt6svp66srropctnqiml6zgj24wtr6fufhxxlst7rca",
+      "pinnedAt": "2026-12-16T13:41:17.959Z",
+      "commit": "bd6551b9e36ca70b6e37569d7e8b8c16e5ae01f1"
+    },
     {
       "cid": "bafybeibdfl3bij2nydixza56pem7gbdnwt5pjbzcsz2elpjk4khlz2snnm",
       "pinnedAt": "2026-12-16T12:55:54.173Z",
@@ -34,11 +39,6 @@
       "cid": "bafybeicbsjlpkgnbbeihjrbezs3qn6nafhlyc34suq2o2ntus5uv4fj5km",
       "pinnedAt": "2026-12-16T12:28:29.888Z",
       "commit": "31f825bc52355c3322736c2a1f63e56297599686"
-    },
-    {
-      "cid": "bafybeid7eoyxfssckdpvazkf6o6uczsoutxpl4egfz4tzivd5qmzocj4xa",
-      "pinnedAt": "2026-12-16T11:55:37.908Z",
-      "commit": "63e1e365e69cc94722e7ba6840d00038e8c38b4e"
     }
   ]
 }
