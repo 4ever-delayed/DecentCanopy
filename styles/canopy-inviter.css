@@ -122,6 +122,7 @@ dialog.inviter-prompt {
 .inviter-status:empty { min-height: 0; margin-top: -14px; }
 .inviter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .cc-inviter [data-split-prizes] { flex-basis: 100%; margin: 0; color: #cfe3cf; text-align: center; font-size: .82rem; overflow-wrap: anywhere; }
+.cc-inviter [data-split-prizes] span { display: block; line-height: 1.5; }
 .inviter-prompt .inviter-skip { padding: 7px 16px; min-height: 0; border: 1px solid rgba(242, 209, 123, .3); background: transparent; opacity: .8; }
 .inviter-prompt .inviter-confirm { padding: 7px 18px; min-height: 0; border: 0; background: linear-gradient(135deg, #7ff3e6, #f2d17b); color: #0e241b; font-weight: 600; }
 .inviter-prompt .inviter-confirm:disabled { opacity: .4; cursor: default; }

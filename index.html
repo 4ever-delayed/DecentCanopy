@@ -41,14 +41,14 @@
     <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261212-worker-tank" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
-    <link rel="stylesheet" href="styles/canopy-inviter.css" />
+    <link rel="stylesheet" href="styles/canopy-inviter.css?v=20261215-one-press-join" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-checkbox-batches" />
     <script type="importmap">
       {"imports":{
-        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261212-one-click-release",
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261215-one-press-join",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261212-one-click-release",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261211-nudge-editions",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261215-inviter-avatar",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261215-one-press-join",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
         "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261212-trade-quantities",
@@ -1071,7 +1071,6 @@
             <div id="fp-info-join" class="fp-info" hidden><p data-participant-terms></p></div>
             <div class="fp-step-body">
               <label class="fp-compact">🗓️<span class="sr-only">Published campaign</span><select name="campaignId" required></select></label>
-              <label class="fp-check"><input type="checkbox" name="acceptTerms"> I accept the terms (ⓘ)</label>
               <button type="submit" value="join" class="toolbar-btn">✍️ Sign &amp; join</button>
             </div>
           </li>
@@ -1296,11 +1295,11 @@
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>
     <script type="module" src="scripts/creator-portfolio.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261212-one-click-release"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261215-one-press-join"></script>
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261212-worker-tank"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261215-inviter-avatar"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261215-one-press-join"></script>
   </body>
 </html>

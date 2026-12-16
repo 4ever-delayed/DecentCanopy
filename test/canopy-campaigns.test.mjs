@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   canopyCampaignPayload, campaignEditorValues, workerReady, fundAvailability, campaignNextStep, referralLink, parseReferralParams,
@@ -658,4 +658,14 @@ test('a person shows the creator name, else the ENS name, else first 6 · four b
     /withinthevacuum <span class="cc-person-id"><span class="wallet-short"[^>]*>0x405b(<img[^>]+>){4}235f<\/span><\/span>/);
   assert.match(personHtml({ wallet, name: 'withinthevacuum', ens: 'vacuum.eth', detail: true }), /<span class="cc-person-id">vacuum\.eth<\/span>/);
   assert.match(personHtml({ wallet, name: '<b>x</b>', art: 'a"b.png' }), /^<img src="a&quot;b\.png"[^>]*>&lt;b&gt;x&lt;\/b&gt;$/);
+});
+
+test('joining a campaign is one press: no terms tick box on the join card or the First Project step', () => {
+  const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const card = read('scripts/canopy-inviter-card.mjs'), page = read('index.html');
+  assert.doesNotMatch(card, /type="checkbox"/);
+  assert.doesNotMatch(page.slice(page.indexOf('data-fp-step="join"'), page.indexOf('data-fp-step="approve"')), /type="checkbox"/);
+  // The worker still requires acceptance; pressing join is the acceptance, and the terms stay behind ⓘ.
+  for (const file of ['scripts/canopy-campaigns.mjs', 'scripts/first-project-campaigns.mjs']) assert.match(read(file), /action: 'join'[^\n]*acceptTerms: true/);
+  assert.match(page, /data-participant-terms/);
 });

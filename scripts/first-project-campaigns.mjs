@@ -494,7 +494,7 @@ export async function mountFirstProject(admin, dialog) {
       const campaign = campaigns().find(c => c.id === form.elements.campaignId.value);
       if (!campaign) throw new Error('Choose a published offer');
       const action = event.submitter?.value;
-      if (action === 'join') await command({ action: 'join', campaignId: campaign.id, acceptTerms: form.elements.acceptTerms.checked, termsVersion: campaign.version });
+      if (action === 'join') await command({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version });
       else await command({ action: 'claim', campaignId: campaign.id, projectKey: form.elements.projectKey.value.trim(),
         mintTxHash: form.elements.mintTxHash.value.trim(), listingId: form.elements.listingId.value.trim(),
         evidence: `Published Canopy project ${form.elements.projectKey.value.trim()}; Supporter mint and active sale listing submitted for steward review.` });

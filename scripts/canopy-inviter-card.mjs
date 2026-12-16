@@ -152,7 +152,6 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
       <p class="inviter-status" role="status" aria-live="polite"></p>
       <div class="inviter-actions" data-view="ask">
         <p data-split-prizes hidden></p>
-        <label class="fp-check" data-split-accept hidden><input type="checkbox"> I accept this split offer’s terms (ⓘ)</label>
         <button type="button" class="inviter-skip" hidden>Close</button>
         <button type="submit" class="inviter-confirm" disabled>👽 That’s them</button>
       </div>
@@ -168,7 +167,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
   let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
-  let canCloseAsk = false, shownTerms = '';
+  let canCloseAsk = false;
   let creatorIndex = null, creatorLoaded = false, loading = false;
   const creators = () => campaigns.creators();
   const label = wallet => referrerLabel(win, wallet, creators);
@@ -226,11 +225,10 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   function renderAsk() {
     const state = campaigns.state(), me = campaigns.viewer(), wallet = win.decentCanopyWallet, now = Date.now();
     const offer = campaign(), split = isSplitReferral(offer);
-    const prizes = $('[data-split-prizes]'), terms = split ? JSON.stringify([offer.terms, offer.endsAt, offer.claimDeadline]) : '';
-    if (shownTerms !== terms) { $('[data-split-accept] input').checked = false; shownTerms = terms; }
+    const prizes = $('[data-split-prizes]');
     prizes.hidden = !split;
-    if (split) prizes.textContent = referralPrizes(offer).join(' · ');
-    $('[data-split-accept]').hidden = !split || preview || !me;
+    // One prize per line: who gets what reads at a glance.
+    if (split) prizes.replaceChildren(...referralPrizes(offer).map(line => Object.assign(doc.createElement('span'), { textContent: line })));
     renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '',
       preview ? '' : recordedInviter(state, me)?.referrer || '');
     skip.textContent = preview ? '✓ Close' : 'Close referral';
@@ -253,7 +251,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     canCloseAsk = split || canCloseInviter({ loading, state, closed, choices: chipBox.children.length, problem, walletAvailable: !!win.ethereum });
     skip.hidden = !canCloseAsk;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
-    confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem || split && !$('[data-split-accept] input').checked));
+    confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem));
     status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.' : lastError || problem;
   }
 
@@ -368,7 +366,6 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     select(chips[(index + delta + chips.length) % chips.length].dataset.wallet, true);
   });
   skip.addEventListener('click', () => { if (!busy && canCloseAsk) finish(); });
-  $('[data-split-accept] input').addEventListener('change', render);
   $('[data-inviter-done]').addEventListener('click', () => finish());
   $('[data-inviter-tour]').addEventListener('click', () => {
     if (!win.CanopyOnboarding?.openTour) { status.textContent = '🐇 Tour unavailable · try again later'; return; }
@@ -395,7 +392,6 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     }
     if (!campaigns.viewer()) { await connect(); return; }
     if (!chosen) return;
-    if (isSplitReferral(campaign()) && !$('[data-split-accept] input').checked) { status.textContent = 'Review and accept this offer’s terms.'; return; }
     busy = true;
     lastError = '';
     render();
@@ -410,7 +406,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
       render();
     }
   });
-  win.addEventListener('decentcanopy:wallet-change', () => { lastError = ''; $('[data-split-accept] input').checked = false; render(); }, { signal: listeners.signal });
+  win.addEventListener('decentcanopy:wallet-change', () => { lastError = ''; render(); }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:canopy-campaigns', () => { if (!busy) render(); }, { signal: listeners.signal });
 
   const handle = { dialog, close: finish, render };
