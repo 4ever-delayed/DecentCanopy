@@ -83,6 +83,18 @@ export function linkedReferralInvite(state, wallet, now = Date.now()) {
   return invite && !referralInvite(state, invite, wallet, now).problem ? invite : null;
 }
 
+// A session can contain a referrer's own preview. Only resume a usable invitation for a newcomer.
+export function homepageInvite(state, wallet, saved, now = Date.now()) {
+  const me = lower(wallet);
+  if (!me || !state) return null;
+  const linked = linkedReferralInvite(state, me, now);
+  if (!linked && (!saved || referralInvite(state, saved, me, now).problem)) return null;
+  const campaigns = state.campaigns.filter(c => c.application === 'decentcanopy');
+  if (campaigns.some(c => c.curatedReferrers?.includes(me)) ||
+    state.members?.some(m => m.wallet === me && campaigns.some(c => c.id === m.campaignId))) return null;
+  return linked || saved;
+}
+
 function hasPublishedCreator(index, wallets) {
   return index?.creators?.some(c => wallets.includes(lower(c.record?.wallet))) ||
     index?.publications?.some(p => p.status === 'published' && wallets.includes(lower(p.wallet)));
@@ -171,9 +183,8 @@ export function rememberInvite(storage, search) {
   return invite;
 }
 export function landingInvite(linkedInvite, resolvedInvite, params) {
-  if (params.has('creatorMint') || params.has('projectCanopy')) return null;
-  const direct = ['canopyCampaign', 'mintTxHash', 'creatorMint', 'projectCanopy', 'pinning', 'startProject', 'view'].some(key => params.has(key));
-  return linkedInvite || !direct ? resolvedInvite : null;
+  if (!linkedInvite || params.has('creatorMint') || params.has('projectCanopy')) return null;
+  return resolvedInvite;
 }
 // An ENS invite (`ref=name.eth`) is swapped for the wallet it resolves to; joins and the worker only see wallets.
 export async function resolveInvite(storage, invite, resolveName) {
@@ -1022,13 +1033,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (busy || externalBusy.size) return;
     void refresh().catch(error => { notice(error.message); console.error('[Canopy campaign Payroll]', error); });
   });
-  // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
+  const pendingInvite = me => isAdmin() ? null : homepageInvite(state, me, storedInvite(win.sessionStorage));
+  // Only an explicit invite link should open the campaign dialog if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
       const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261216-wallet-choice');
       if (resumeFor) {
         const index = await loadCreators();
-        const pending = linkedReferralInvite(state, resumeFor);
+        const pending = pendingInvite(resumeFor);
         const wallets = [resumeFor, state?.profileLinks?.[resumeFor]?.recordWallet];
         if (viewer() !== resumeFor || pending?.campaignId !== invite.campaignId || pending.referrer !== invite.referrer ||
           !index || hasPublishedCreator(index, wallets) ||
@@ -1040,7 +1052,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       mountInviterCard({ doc, invite, resumeFor, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);
-      if (!resumeFor || viewer() === resumeFor) openDialog(invite.campaignId);
+      if (!resumeFor) openDialog(invite.campaignId);
     }
   }
 
@@ -1093,7 +1105,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const resume = () => {
       const me = viewer();
       if (!me || prompted.has(me) || busy || externalBusy.size) return;
-      const pending = linkedReferralInvite(state, me);
+      const pending = pendingInvite(me);
       if (!pending) return;
       prompted.add(me);
       void showInviterCard(pending, me);

@@ -8,7 +8,7 @@ import {
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
-  storedInvite, rememberInvite, resolveInvite, landingInvite, linkedReferralInvite, referralWalletTarget, INVITE_KEY,
+  storedInvite, rememberInvite, resolveInvite, landingInvite, homepageInvite, linkedReferralInvite, referralWalletTarget, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
@@ -239,13 +239,16 @@ test('invite links survive the session and round-trip through the URL', () => {
   assert.equal(storedInvite(storage), null);
 });
 
-test('a pending referral resumes without overriding explicit campaign or mint links', () => {
-  const invite = { campaignId: 'ref', referrer: A };
-  assert.equal(landingInvite(null, invite, new URLSearchParams()), invite);
-  assert.equal(landingInvite(null, invite, new URLSearchParams('canopyCampaign=other')), null);
-  assert.equal(landingInvite(null, invite, new URLSearchParams('mintTxHash=abc')), null);
-  assert.equal(landingInvite(invite, invite, new URLSearchParams('canopyCampaign=other')), invite);
-  assert.equal(landingInvite(null, null, new URLSearchParams()), null);
+test('previewing a referral does not turn ordinary navigation into another invite link', () => {
+  const storage = memory(), search = `?canopyReferral=ref&ref=${A}`;
+  const invite = rememberInvite(storage, search);
+  assert.equal(landingInvite(invite, invite, new URLSearchParams(search)), invite);
+  for (const path of ['', '?canopy=agency', '?canopy=radar', '?canopyCampaign=other', '?mintTxHash=abc']) {
+    assert.equal(landingInvite(rememberInvite(storage, path), storedInvite(storage), new URLSearchParams(path)), null);
+  }
+  assert.deepEqual(storedInvite(storage), invite);
+  assert.equal(landingInvite(invite, invite, new URLSearchParams('creatorMint=abc')), null);
+  assert.equal(landingInvite(invite, invite, new URLSearchParams('projectCanopy=1')), null);
 });
 
 test('ENS invite links resolve to the inviter wallet before anyone joins', async () => {
@@ -372,6 +375,19 @@ test('a migrated wallet joins fresh but only through the inviter recorded for it
   assert.equal(recordedInviter(state, D).referrer, A);
 });
 
+test('homepage recovery waits for a connected newcomer, not a referrer or existing Canopy member', () => {
+  const c = splitOffer(), other = offer('pinner'), invite = { campaignId: c.id, referrer: A };
+  const state = { features, campaigns: [c, other], members: [{ campaignId: other.id, wallet: D }], claims: [] };
+  const resume = wallet => homepageInvite(state, wallet, invite, NOW);
+  assert.equal(resume(''), null);
+  assert.equal(resume(A), null, 'own preview');
+  assert.equal(resume(C), null, 'another listed referrer');
+  assert.equal(resume(D), null, 'member of a different Canopy campaign');
+  assert.equal(resume(B), invite);
+  state.members.push({ campaignId: c.id, wallet: B, referrer: A });
+  assert.equal(resume(B), null, 'already joined');
+});
+
 test('a homepage visit restores only the current wallet’s unfinished split invite, not its acceptance', () => {
   const c = splitOffer(), link = { recordWallet: B, currentWallet: D };
   const member = { campaignId: c.id, wallet: B, referrer: A };
@@ -379,6 +395,7 @@ test('a homepage visit restores only the current wallet’s unfinished split inv
     profileLinks: { [B]: link, [D]: link }, claims: [] };
   const resume = patch => linkedReferralInvite({ ...state, ...patch }, D, NOW);
   assert.deepEqual(resume(), { campaignId: c.id, referrer: A });
+  assert.deepEqual(homepageInvite(state, D, { campaignId: c.id, referrer: C }, NOW), resume());
   assert.equal(inviterCardMode(state, resume(), D), 'ask');
   assert.equal(linkedReferralInvite(state, B, NOW), null);
   assert.equal(linkedReferralInvite(state, C, NOW), null);
