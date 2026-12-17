@@ -2,28 +2,28 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-16T18:44:06.505Z",
-  "entryCount": 209,
+  "generatedAt": "2026-12-17T00:48:54.788Z",
+  "entryCount": 213,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T18:43:56.833Z",
+      "attemptedAt": "2026-12-17T00:48:47.314Z",
       "entries": 343
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T18:43:56.833Z",
+      "attemptedAt": "2026-12-17T00:48:47.314Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-16T18:43:56.833Z"
+      "attemptedAt": "2026-12-17T00:48:47.314Z"
     }
   },
   "apps": {
     "decentmarket": 158,
-    "decentcanopy": 28,
+    "decentcanopy": 32,
     "decentvoyager": 3,
     "decentjukebox": 2,
     "decenthead": 2,
@@ -48,10 +48,10 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 209,
+      "entryCount": 213,
       "apps": {
         "decentmarket": 158,
-        "decentcanopy": 28,
+        "decentcanopy": 32,
         "decentvoyager": 3,
         "decentjukebox": 2,
         "decenthead": 2,
@@ -2333,6 +2333,22 @@
       ]
     },
     {
+      "cid": "bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
+      "kinds": [
+        "project-media"
+      ],
+      "titles": [
+        "Impact Concerts"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreiaygtewpkyo5jl2rg6gs2ohu3hjxwqvklfrmdc5o4lvzadmb3il64",
       "kinds": [
         "dnft-metadata"
@@ -2531,6 +2547,22 @@
       ],
       "titles": [
         "TheJollyLaMa"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Joseph Goats"
       ],
       "apps": [
         "decentcanopy"
@@ -3707,24 +3739,6 @@
       ]
     },
     {
-      "cid": "bafybeia4ttroq3btwxco3j3afu2gmnoqhpb334bb4b5pci6hm2wvbvt63e",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiaatmheddg7ombowf45hyc7doq3mfz7quogbmy645xhcoviebi2vu",
       "kinds": [
         "canopy-database"
@@ -3881,6 +3895,22 @@
       "projects": [
         "a-decent-agency/a-decent-agency.github.io"
       ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Joseph Goats"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
@@ -4272,6 +4302,24 @@
       ]
     },
     {
+      "cid": "bafybeif3lwdme7yds4fsfpoficwnmssmyawd3orgtgqepflfjnedvipkla",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeif5cua7utcpnodvvleaut36y2ulbqpiqqivpp4n33pru27mi3nnwa",
       "kinds": [
         "project-site"
@@ -4413,6 +4461,22 @@
       "projects": [
         "thejollylama/decentcanopy"
       ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Joseph Goats"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
