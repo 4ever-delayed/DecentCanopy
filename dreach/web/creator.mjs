@@ -13,6 +13,7 @@ import {mountSender,senderEmail,senderReminder,sendWith} from './sender.mjs';
 import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft,RECIPIENT_MAX,CLOSING_MAX,CANOPY_URL,closingDraft} from './campaign-message.mjs';
 import {EMBEDDED,clearEmbedSession,storeEmbedSession,studioFetch,hostAdvert} from './studio-url.mjs';
 import {loadCanopyChoices,canopyImageFile} from './canopy-projects.mjs';
+import {VOICE_FIXES,directionTag} from './voice-direction.mjs';
 
 export const esc = value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const $ = s=>document.querySelector(s);
@@ -206,12 +207,33 @@ function takeList(p){
     ${t.ready?`<audio controls preload="none" aria-label="${esc(t.label)}" data-api-src="/api/audio/${p.id}/${t.key}"></audio>`:''}</article>`).join('');
   return p.takes.length>3?`<details class="desk-more"><summary>${icon('play')}All voicemails · ${p.clips.length}/${p.takes.length} recorded</summary>${rows}</details>`:rows;
 }
+function redoPanel(p){
+  if(!p.recorded||!p.takes.length||!p.takes.every(t=>t.ready)||p.archived||p.sends.length)return '';
+  const licensed=p.license&&!p.license.own,versions=p.redo.takes;
+  const symbols={loud:'🔉',pops:'💥',robotic:'🤖',flat:'😐'};
+  const chips=Object.entries(VOICE_FIXES).filter(([,fix])=>!licensed||fix.kind==='sound')
+    .map(([key,fix])=>`<label class="chip"><input type="checkbox" data-voice-fix="${key}">${symbols[key]} ${esc(fix.label)}</label>`).join('');
+  const history=versions.length>1?`<div class="voice-take-history">${versions.map(v=>`<article class="voice-take">
+      <div><strong>${v.take===0?'Original':`Take ${v.take+1}`}</strong><small>${esc(v.label)} · ${v.recorded}/${p.takes.length}</small></div>
+      <audio controls preload="none" aria-label="${esc(v.label)}" data-api-src="/api/audio/${p.id}/${p.takes[0].key}?take=${v.take}"></audio>
+      ${v.currentCount?`<span class="state ok">${v.current?'In use':`${v.currentCount} in use`}</span>`:''}
+      ${v.complete&&!v.current?`<button type="button" class="mini use-voice-take" data-take="${v.take}">Use for all</button>`:!v.complete?'<span class="state held">Incomplete</span>':''}
+    </article>`).join('')}</div>`:'';
+  return `<section class="redo-panel"><div class="label-row"><h4>${icon('wave')} Redo the voicemail</h4>${infoButton('voicemail-redo')}</div>
+    <p>Keep your words and voice. Tick what to change:</p><div class="chips voice-fixes">${chips}</div>
+    ${!licensed?`<label class="field" for="voice-direction-note">How should it sound? <small>Optional · 120 characters max</small>
+      <input id="voice-direction-note" maxlength="120" placeholder="Warm and excited, like telling a friend good news"></label>`:''}
+    <button type="button" id="redo-voicemail" class="btn finalize" disabled>Tick what to change</button>
+    ${p.redo.reserved?`<p class="hint">A voice request is unresolved. Check ElevenLabs history before clearing it.</p>
+      <button type="button" id="clear-voicemail-redo" class="mini danger">Clear reserved request</button>`:''}
+    ${history}</section>`;
+}
 function testEmail(p) {
   const list=space.contacts.filter(c=>p.audience.includes(c.id)&&c.email), sent=new Map(p.sends.map(x=>[x.contact,x.state]));
   const fresh=list.filter(c=>!sent.has(c.id));
   return `<div class="test-email">
     ${list.length?list.map(c=>`<div class="recipient">${esc(c.name)} · ${esc(c.email)} <span class="state">${esc(sent.get(c.id)||'ready')}</span></div>`).join(''):'<p class="hint">No project contacts with an email.</p>'}
-    ${allRecorded(p)?`<label class="solo"><input id="te-voice" type="checkbox" checked> Attach ${p.pitch.personal?'each contact’s own voicemail':'the voicemail'}</label>`:
+    ${allRecorded(p)?`<label class="solo"><input id="te-voice" type="checkbox" checked> Attach ${p.pitch.personal?'each contact’s own voicemail':'the voicemail'}</label><small class="voice-redo-hint">Sound off? Redo it in step 4 — your words stay.</small>`:
       p.clips.length?'<small>Record the remaining voicemails in step 4 to attach audio.</small>':'<small>No recordings yet. Record in step 4, or send the text only.</small>'}
     ${emailAd(p)}
     <iframe class="te-preview" title="Project email preview" sandbox data-api-src="/api/project-letter?id=${p.id}&amp;voice=${allRecorded(p)?1:0}"></iframe>
@@ -703,6 +725,7 @@ function recordStep(p){
       <button type="button" id="record-takes" class="btn finalize" aria-describedby="record-review record-blocked" ${space.voiceEnabled?'':'disabled'}>${icon('mic')}Approve words &amp; record ${todo.length>1?`${todo.length} voicemails`:'the voicemail'}</button>
       <small>Reads your saved message exactly · about ${todo.reduce((a,t)=>a+t.script.length,0)} ElevenLabs characters.</small>`:''}
     ${takeList(p)}
+    ${open&&allRecorded(p)?redoPanel(p):''}
     ${p.recorded&&open&&!p.license?.paid?'<button type="button" id="discard-takes" class="mini danger">Discard recordings to edit the words</button>':''}`;
 }
 // Unsaved words survive a refresh; they are dropped once saved or when the saved message changes elsewhere.
@@ -1001,6 +1024,41 @@ function showReel(reload) {
       catch(e){alertAt(box,e);}
       finally{actionBusy=false;controls.forEach((el,i)=>el.disabled=old[i]);if(b.isConnected)updateMessageActions();}};
   }
+  const redoButton=$('#redo-voicemail');
+  if(redoButton){
+    const paintRedo=()=>{
+      const fixes=[...box.querySelectorAll('[data-voice-fix]:checked')].map(input=>input.dataset.voiceFix);
+      const note=$('#voice-direction-note')?.value.trim()||'';
+      const button=$('#redo-voicemail');
+      if(!fixes.length){button.textContent='Tick what to change';button.disabled=true;return;}
+      const delivery=fixes.some(f=>VOICE_FIXES[f].kind==='delivery');
+      const characters=p.takes.reduce((sum,t)=>sum+t.script.length,0);
+      const tag=directionTag(fixes,note);
+      button.textContent=p.redo.reserved?'Clear reserved request first':delivery&&!space.voiceEnabled?'ElevenLabs is off':delivery?`Redo ${p.takes.length} voicemail${p.takes.length===1?'':'s'} · ~${characters+(tag?tag.length+1:0)*p.takes.length} characters`:'Fix the sound · free';
+      button.disabled=p.redo.reserved||delivery&&!space.voiceEnabled;
+    };
+    box.querySelectorAll('[data-voice-fix]').forEach(input=>input.addEventListener('change',paintRedo));
+    $('#voice-direction-note')?.addEventListener('input',paintRedo);
+    on('#redo-voicemail',async()=>{
+      const fixes=[...box.querySelectorAll('[data-voice-fix]:checked')].map(input=>input.dataset.voiceFix);
+      const result=await api('voicemail-redo',{id:p.id,fixes,note:$('#voice-direction-note')?.value||'',approved:true});
+      return result.characters?`New voicemail take ready · about ${result.characters} ElevenLabs characters used${result.mastered?'':'; mastering unavailable, so the original audio was kept'}.`:'Sound fixed for free. Listen again, then prepare the test email in step 5.';
+    });
+  }
+  for(const button of box.querySelectorAll('.use-voice-take')){
+    button.onclick=async()=>{
+      const controls=[...box.querySelectorAll('button,select,input,textarea')],old=controls.map(el=>el.disabled);controls.forEach(el=>el.disabled=true);
+      try{
+        if(isRecording())throw Error('Stop and review your recording before continuing.');
+        await api('voicemail-take',{id:p.id,take:Number(button.dataset.take)});
+        await reload();if(box.isConnected){showReel(reload);status('Voicemail take restored. Listen, then prepare the test email in step 5.');}
+      }catch(e){alertAt(box,e);}
+      finally{controls.forEach((el,i)=>el.disabled=old[i]);}
+    };
+  }
+  on('#clear-voicemail-redo',async()=>{
+    await api('voicemail-redo-clear',{id:p.id});return 'Reserved redo cleared. Check ElevenLabs history before trying again.';
+  });
   on('#creator-mint',async()=>{
     if(messageChanged(p))throw Error('Save your message changes in step 3 before preparing the email.');
     await api('mint',{id:p.id});return 'Test email prepared. Nothing sent.';
@@ -1015,14 +1073,16 @@ function showReel(reload) {
   on('#record-takes',async()=>{
     if(messageChanged(p))throw Error('Save your message changes in step 3, then review the exact words before recording.');
     const todo=p.takes.filter(t=>!t.ready);
+    let mastered=true;
     try{
       for(const [i,t] of todo.entries()){
         if(!box.isConnected)break;
         status(`Recording ${t.label}${todo.length>1?` · ${i+1} of ${todo.length}`:''}…`);
-        await api('synthesize',{id:p.id,key:t.key,script:t.script,approved:true});
+        const result=await api('synthesize',{id:p.id,key:t.key,script:t.script,approved:true});
+        mastered=mastered&&result.mastered!==false;
       }
     }catch(err){await reload();if(box.isConnected)showReel(reload);throw err;}
-    return `${todo.length>1?'Voicemails':'Voicemail'} recorded. Listen, then prepare the test email in step 5.`;
+    return `${todo.length>1?'Voicemails':'Voicemail'} recorded${mastered?'':'; audio mastering was unavailable, so the original audio was kept'}. Listen, then prepare the test email in step 5.`;
   });
   on('#discard-takes',async()=>{
     if(!confirm('Delete these recordings so you can change the words? ElevenLabs characters already used are not refunded.'))return '';

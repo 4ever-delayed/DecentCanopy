@@ -219,6 +219,20 @@ dd { margin:0; overflow-wrap:anywhere; font-size:13px }
 dd.mono { font-size:12px; letter-spacing:0 }
 .chip { font-size:12px; padding:6px 8px; color:var(--muted) }
 .chip[aria-pressed=true] { border-color:#aabe8d; background:#e6f1d4; color:#38462a }
+.chip:has(input:checked) { border-color:#aabe8d; background:#e6f1d4; color:#38462a }
+.chip input { accent-color:#607b43 }
+.voice-fixes { margin-block:12px }
+.redo-panel { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:12px; background:#f7f8f2 }
+.redo-panel h4 { display:flex; align-items:center; gap:7px; margin:0 }
+.redo-panel>p { color:var(--muted); font-size:13px }
+.redo-panel .field { max-width:540px }
+.voice-take-history { display:grid; gap:10px; margin-top:16px }
+.voice-take { display:grid; grid-template-columns:minmax(100px,1fr) minmax(180px,2fr) auto; gap:8px 14px; align-items:center; border-top:1px solid var(--line); padding-top:12px }
+.voice-take>div { display:grid; gap:4px }
+.voice-take small { color:var(--muted) }
+.voice-take audio { width:100% }
+.voice-redo-hint { display:block; margin-top:5px; color:var(--muted) }
+@media(max-width:560px){.voice-take{grid-template-columns:1fr auto}.voice-take audio{grid-column:1/-1;grid-row:2}}
 .about-art { height:110px; background:#182126 url('./assets/secret-pyramid.webp') center 48%/cover; border-radius:10px; margin-bottom:18px }
 .flow { font-weight:600; font-size:13px }
 .flow .icon { width:16px }
