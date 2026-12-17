@@ -127,6 +127,7 @@ export async function mountVoiceDesk(root,p,updated,session,part='library'){
       }catch(err){feedback(err.message,true);}
       finally{root.inert=false;}
     };
-    return chosen;
+    // The library part reports the newest saved reading, so step 1 can show where its take went.
+    return part==='library'?ready[0]||null:chosen;
   }catch(err){root.textContent=`Voice library unavailable: ${err.message}`;}
 }

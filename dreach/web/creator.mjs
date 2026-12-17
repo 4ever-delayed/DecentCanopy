@@ -632,6 +632,8 @@ function banner(p){
     <span class="banner-name"><span class="eyebrow">PROJECT DETAILS</span><strong>${esc(p.name)}</strong></span>${icon('next')}</span></summary>`;
 }
 let voiceWatcher;
+// Newest ready wallet voice per signed-in user, so a re-drawn step 1 doesn't flash "Not recorded yet" before the desk answers.
+const savedVoices=new Map();
 function watchVoice(fn){removeEventListener('dreach:voice',voiceWatcher);voiceWatcher=fn;addEventListener('dreach:voice',fn);}
 // Each brainstorm keeps one private copy of the speaker's take for their own inbox; it follows the take, one upload at a time.
 const takesSeen=new Map(),takeHashes=new WeakMap();
@@ -771,6 +773,7 @@ function showReel(reload) {
     <ol class="roadmap">
     ${road(1,'mic','Prepare your voice',p.voice!=='none',`<p>Connect your mic and read a short passage. Your take stays ${session?'private to you':'in this browser'}.</p>
       <div class="chips"><button type="button" id="prepare-voice" class="btn">${icon('mic')}Prepare voice</button><span id="take-state" class="state"></span></div>
+      <div id="saved-reading" hidden></div>
       ${session?'<p id="reading-return" class="reading-return" role="status" hidden></p>':''}`)}
     ${road(2,'wave',`Save your voice ${infoButton('voice-clone')}`,p.voice==='enrolled'||!!p.license,!space.voiceEnabled?'<p class="hint">Voice cloning is off. Add ELEVENLABS_API_KEY to the server’s .env and restart. The ⓘ above shows where to get one.</p>':`<p class="voice-on"><span class="state ok">${icon('check')} ElevenLabs key ready</span></p>
       ${projectVoice?'':'<div class="voice-library-panel" id="voice-desk"></div>'}
@@ -806,12 +809,22 @@ function showReel(reload) {
   };
   const take=$('#take-state'),returnLine=$('#reading-return');
   const copyKept=()=>!!session&&['queued','reserved','sent','uncertain'].includes(space.privateReadings?.find(r=>r.session===session)?.state);
+  // Saving a voice in step 2 moves the take out of this browser into the wallet library; step 1 plays it from there.
+  let savedVoice=savedVoices.get(space.user.id)||null;
   function pill(blob){
     if(!take.isConnected)return;
-    const kept=!blob&&copyKept();
-    take.textContent=blob?'Reading ready':p.voice!=='none'?'Voice already chosen':kept?'Reading saved':'Not recorded yet';
-    take.classList.toggle('held',!blob&&!kept&&p.voice==='none');
-    take.closest('.road-step').classList.toggle('done',!!blob||kept||p.voice!=='none');
+    const kept=!blob&&copyKept(),saved=!blob&&!kept&&p.voice==='none'?savedVoice:null;
+    if(saved)take.innerHTML=`${icon('check')} Saved to your voice · ${esc(saved.label)}`;
+    else take.textContent=blob?'Reading ready':p.voice!=='none'?'Voice already chosen':kept?'Reading saved':'Not recorded yet';
+    take.classList.toggle('held',!blob&&!kept&&!saved&&p.voice==='none');
+    take.classList.toggle('ok',!!saved);
+    take.closest('.road-step').classList.toggle('done',!!blob||kept||!!saved||p.voice!=='none');
+    const shelf=$('#saved-reading');if(!shelf)return;
+    shelf.hidden=!saved;
+    if(saved&&shelf.dataset.version!==saved.id){
+      shelf.dataset.version=saved.id;
+      shelf.innerHTML=`<audio controls preload="none" aria-label="My saved reading · ${esc(saved.label)}" data-api-src="/api/voice-reading?id=${encodeURIComponent(saved.id)}"></audio>`;
+    }
   }
   const takeState=async reason=>{
     let blob=null;try{blob=await localSample(takeKey(p));}catch{}
@@ -862,8 +875,11 @@ function showReel(reload) {
   let readerReady=!p.license&&p.voice==='enrolled',messageBusy=false,actionBusy=false;
   const desks=[['#voice-desk','library'],['#voice-order','order']];
   const mountDesks=q=>desks.forEach(([sel,part])=>{
-    const root=$(sel);if(root&&!root.contains(document.activeElement))mountVoiceDesk(root,q,refreshDesk,session,part).then(ready=>{
+    const root=$(sel);if(root&&!root.contains(document.activeElement))mountVoiceDesk(root,q,refreshDesk,session,part).then(async ready=>{
       if(part==='order'&&root.isConnected){readerReady=ready;updateMessageActions();}
+      if(part==='library'&&root.isConnected&&ready!==undefined&&ready?.id!==savedVoice?.id){
+        savedVoice=ready;savedVoices.set(space.user.id,ready);let blob=null;try{blob=await localSample(takeKey(p));}catch{}pill(blob);
+      }
     });
   });
   mountDesks(p);
