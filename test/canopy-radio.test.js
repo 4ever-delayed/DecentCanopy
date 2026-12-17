@@ -82,9 +82,8 @@ test('Canopy markup retains header placement without its old parallel audio/stre
   assert.doesNotMatch(html, /id="canopy-radio-(audio|play|station|volume)"/);
   assert.doesNotMatch(adapter, /pinata\.cloud|\/api\/radio\/vote|setInterval|new Audio/);
   const css = fs.readFileSync(require.resolve('../styles/spiral.css'), 'utf8');
-  assert.match(css, /top: 5\.9rem/);
-  assert.match(css, /top: 5\.45rem/);
-  assert.doesNotMatch(css, /top: var\(--decent-head-height, 5\.\d+rem\)/);
+  assert.match(css, /\.spiral-toolbar\s*\{[^}]*top: max\(5\.9rem, var\(--decent-head-height, 0px\)\)/);
+  assert.match(css, /\.spiral-toolbar\s*\{[^}]*top: max\(5\.45rem, var\(--decent-head-height, 0px\)\)/);
 });
 
 test('host renderer preserves original compact controls and makes extras opt-in and keyboard accessible', () => {

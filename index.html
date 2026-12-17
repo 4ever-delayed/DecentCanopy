@@ -28,7 +28,7 @@
     <title>DecentCanopy | Fractal Project Constellation</title>
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
-    <link rel="stylesheet" href="styles/spiral.css?v=20261213-ens-directory" />
+    <link rel="stylesheet" href="styles/spiral.css?v=radar-1" />
     <link rel="stylesheet" href="styles/decent-head.css?v=20261212-radio-avatar" />
     <link rel="stylesheet" href="styles/payroll.css?v=20261213-marketing-outlook" />
     <link rel="stylesheet" href="styles/participation.css" />
@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20261215-one-press-join" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-checkbox-batches" />
+    <link rel="stylesheet" href="styles/radar.css" />
     <script type="importmap">
       {"imports":{
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261216-wallet-choice",
@@ -359,6 +360,20 @@
         <button class="toolbar-btn" type="submit" autofocus>Back to panel</button>
       </form>
     </dialog>
+    <dialog id="radar-entry" class="participation-dialog" aria-labelledby="radar-title">
+      <form class="reward-form">
+        <button type="button" class="toolbar-btn" data-radar-close>Close ×</button>
+        <h2 id="radar-title">◎ On The Radar</h2>
+        <label>Public project or organization link<input name="website" type="url" placeholder="https://giveth.io/project/…" maxlength="2048" required></label>
+        <label>Name<input name="label" maxlength="100" placeholder="Giveth fills this in for you" required></label>
+        <label>Type<select name="kind"><option value="project">Project</option><option value="organization">Organization</option></select></label>
+        <label>My connection<select name="role"></select></label>
+        <small>Your signed creator journey will publicly show this link and your connection. IPFS copies can persist. No payment details are shared.</small>
+        <button type="submit" class="toolbar-btn">Sign &amp; share publicly</button>
+        <button type="button" class="toolbar-btn" data-radar-import hidden>🌱 Use for my Canopy project</button>
+        <p role="status"></p>
+      </form>
+    </dialog>
     <dialog id="creator-dialog" class="participation-dialog creator-dialog" aria-labelledby="creator-title">
       <button id="creator-close" class="toolbar-btn" type="button">Close editor ×</button>
       <h2 id="creator-title">Your Decent Creator</h2>
@@ -549,11 +564,16 @@
           <select id="canopy-map">
             <option value="agency">DecentAgency map</option>
             <option value="creators" selected>Whole Canopy · Decent Creators</option>
+            <option value="radar">◎ On The Radar</option>
             <option value="green-tea">Green Tea canopy</option>
             <option value="artizen">Artizen archive</option>
           </select>
         </label>
 
+        <div id="radar-controls" hidden>
+          <select id="radar-index" aria-label="Explore On The Radar"><option value="">Explore discoveries</option></select>
+          <button type="button" class="toolbar-btn" data-radar-add>＋ Add</button>
+        </div>
         <div class="toolbar-sep" role="separator"></div>
 
         <div class="toolbar-filter">
@@ -1267,7 +1287,7 @@
     <script src="scripts/agency-map.js?v=agency-passport-1"></script>
     <script src="scripts/participation-model.js"></script>
     <script src="scripts/participation.js"></script>
-    <script src="scripts/data-layer.js?v=agency-passport-1"></script>
+    <script src="scripts/data-layer.js?v=radar-1"></script>
     <script src="scripts/canopy-globe.js"></script>
     <script src="scripts/creator-records.js?v=20261211-creator-banner"></script>
     <script src="scripts/base-inventory.js"></script>
@@ -1289,19 +1309,20 @@
     <script src="scripts/supporter-dnfts.js?v=20261212-edition-share"></script>
     <script src="scripts/artizen-financials.js"></script>
     <script src="scripts/project-ens.js?v=20261212-agency-supporters"></script>
-    <script src="scripts/project-art.js?v=20261214-reviewed-ipfs-art"></script>
+    <script src="scripts/project-art.js?v=radar-1"></script>
     <script src="scripts/graph-identity.js?v=20261212-signed-banner"></script>
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
-    <script src="scripts/project-panel.js?v=agency-passport-1"></script>
+    <script src="scripts/project-panel.js?v=radar-1"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
-    <script src="scripts/decent-creators.js?v=20261216-wallet-choice"></script>
+    <script src="scripts/decent-creators.js?v=radar-1"></script>
+    <script type="module" src="scripts/radar-ui.mjs"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=radar-1"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261216-wallet-choice"></script>
-    <script src="scripts/onboarding.js?v=20261216-linked-invite"></script>
+    <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js?v=contract-passports-1"></script>
+    <script src="scripts/spiral.js?v=radar-1"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>

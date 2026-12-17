@@ -100,7 +100,7 @@ body {
 /* ---- Top toolbar ---- */
 .spiral-toolbar {
   position: absolute;
-  top: 5.9rem;
+  top: max(5.9rem, var(--decent-head-height, 0px));
   left: 0;
   right: 0;
   z-index: 20;
@@ -1068,7 +1068,7 @@ button.sale-edition-front { cursor: pointer; }
   }
 
   .spiral-toolbar {
-    top: 5.45rem;
+    top: max(5.45rem, var(--decent-head-height, 0px));
     padding: 0.5rem 0.6rem;
     gap: 0.45rem;
   }

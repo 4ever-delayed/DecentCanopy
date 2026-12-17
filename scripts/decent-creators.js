@@ -159,6 +159,8 @@
   }
   function projectDraft(record, saved) {
     if (!saved) return record;
+    const source = record.journey.find(j=>j.projectKey===editingProjectKey && window.CanopyRadar?.linked(j));
+    if (source && !saved.journey.some(j=>j.key===source.key)) saved = {...saved,journey:[...saved.journey,source]};
     if (!saved.projects.some(p => p.key === editingProjectKey)) {
       if (startingProject?.key === editingProjectKey) {
         return DecentCreatorRecords.copyProjectAttachments({ ...saved, projects: [...saved.projects, record.projects.find(p => p.key === editingProjectKey)] }, record, editingProjectKey);
@@ -333,6 +335,7 @@
         + '<span class="creator-editor-chevron" aria-hidden="true">⌄</span></summary><div class="creator-project-editor-body">'
         + '<section class="creator-editor-group" aria-label="Project identity"><h4>🌱 Project identity</h4>'
         + '<p class="details-muted">Give this project a name and tell people what you are building.</p>'
+        + '<label>Giveth project link (optional)<input type="url" data-link-giveth placeholder="https://giveth.io/project/…"></label><small data-giveth-result role="status"></small>'
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
         + field('ens', 'Project ENS (optional, e.g. yourproject.eth)', value.ens)
@@ -390,6 +393,35 @@
     row.querySelectorAll('[data-image-picker]').forEach(imagePreview);
     if (kind === 'projects') {
       const get = name => row.querySelector(`[data-field="${name}"]`);
+      const existing = editingRecord?.journey?.find(j=>j.projectKey===value.key && window.CanopyRadar?.linked(j));
+      const link = row.querySelector('[data-link-giveth]'), result = row.querySelector('[data-giveth-result]');
+      if (existing) {
+        link.value = existing.evidence;
+        link.readOnly = true;
+        result.textContent = 'Giveth updates linked. Your edits take priority. Remove the link in My creator → Journey to disconnect.';
+      } else link.oninput = async () => {
+        row.giveth = null;
+        const url = link.value, request = row.givethRequest = crypto.randomUUID();
+        link.setCustomValidity(url ? 'Wait for Giveth to verify the link.' : '');
+        result.textContent = url ? 'Checking Giveth…' : '';
+        if (!url) return;
+        await new Promise(resolve=>setTimeout(resolve,350));
+        if (request !== row.givethRequest || !row.isConnected) return;
+        try {
+          const {readProject} = await import('./giveth.mjs');
+          const source = await readProject(url);
+          if (request !== row.givethRequest || !row.isConnected) return;
+          if (!source) throw new Error('This Giveth project is not publicly listed.');
+          for (const field of ['name','description','website','image']) if (!get(field).value) get(field).value = source[field];
+          row.giveth = source;
+          link.setCustomValidity('');
+          row.querySelectorAll('[data-image-picker]').forEach(imagePreview);
+          updateProjectSummary(row);
+          result.textContent = 'Giveth filled empty fields. Your own details take priority.';
+        } catch (error) {
+          if (request === row.givethRequest) { result.textContent = error.message; link.setCustomValidity(error.message); }
+        }
+      };
       const input = get('ens');
       window.DecentENS?.bindIdentity(input, {display:get('name'),description:get('description'),website:get('website'),avatar:get('image'),header:get('banner')},
         row.querySelector('[data-identity-status]'), () => { signed = null; row.querySelectorAll('[data-image-picker]').forEach(imagePreview); updateProjectSummary(row); });
@@ -425,6 +457,13 @@
       return result;
     });
     const projects = readRows('projects'), banners = new Map(), ledgers = new Map();
+    const attachments = [];
+    for (const row of byId('creator-projects').children) {
+      if (!projects.some(p=>p.key===row.dataset.key)) continue;
+      const link = row.querySelector('[data-link-giveth]');
+      if (link && !link.validity.valid) throw new Error(link.validationMessage);
+      if (row.giveth) attachments.push(window.CanopyRadar.attachment(row.dataset.key,row.giveth,ethers));
+    }
     // Older signatures can carry archive metadata. Preserve it across edits
     // without offering the archive as an active project or fetching its records.
     for (const p of projects) {
@@ -440,7 +479,8 @@
     if (editingProjectKey) {
       if (projects.length !== 1 || projects[0].key !== editingProjectKey) throw new Error('The selected project could not be found. Reopen its editor.');
       const next = DecentCreatorRecords.setProjectBanner(
-        DecentCreatorRecords.replaceProject({ ...editingRecord, version: 2, revision, previousCid, updatedAt }, projects[0]), editingProjectKey, banners.get(editingProjectKey));
+        DecentCreatorRecords.replaceProject({ ...editingRecord, version: 2, revision, previousCid, updatedAt,
+          journey:[...editingRecord.journey,...attachments] }, projects[0]), editingProjectKey, banners.get(editingProjectKey));
       return DecentCreatorRecords.validate(DecentCreatorRecords.setProjectLedgers(next, editingProjectKey, ledgers.get(editingProjectKey)));
     }
     let next = {
@@ -449,7 +489,7 @@
       website: byId('creator-website').value, avatar: byId('creator-avatar').value,
       location: byId('creator-location-consent').checked ? { consent: true, label: byId('creator-location').value, precision: byId('creator-location-precision').value } : null,
       projects, funds: readRows('funds'), funding: readRows('funding'), journey: [
-        ...readRows('journey'), ...(editingRecord?.journey || []).filter(j => j.type === 'artizen-experience' ||
+        ...readRows('journey'), ...attachments, ...(editingRecord?.journey || []).filter(j => j.type === 'artizen-experience' ||
           (DecentCreatorRecords.isBanner(j) || DecentCreatorRecords.isLedger(j)) && banners.has(j.projectKey))],
       rabbitHole: byId('creator-rabbit-hole').checked,
     };
@@ -562,6 +602,10 @@
         const project = { key: start.key, name: start.name, description: start.description, image: start.image, ens:start.ens, website:start.website, status: 'active' };
         editingRecord = { ...base, projects: [...(base?.projects || []), project] };
         if (start.banner) editingRecord = DecentCreatorRecords.setProjectBanner({...editingRecord,updatedAt:new Date().toISOString()},start.key,start.banner);
+        if (start.giveth) {
+          const entry = window.CanopyRadar.attachment(start.key,start.giveth,ethers);
+          editingRecord.journey = [...(editingRecord.journey || []),entry];
+        }
         editingProjectKey = published ? start.key : null;
       }
       if (editingProjectKey && !editingRecord?.projects.some(p => p.key === editingProjectKey)) throw new Error('This project is no longer in your profile. Open your creator profile to check the latest projects.');
@@ -607,9 +651,13 @@
     await finishIdentityReads();
     const record = collect();
     if (record.revision === 1 && !record.bio.trim()) throw new Error('Add a short bio so visitors know who is making the project.');
+    signed = await signRecord(record,publicationStage);
+    return signed;
+  }
+  async function signRecord(record,stage) {
     const message = DecentCreatorRecords.message(record);
     const hex = '0x' + [...new TextEncoder().encode(message)].map(b => b.toString(16).padStart(2, '0')).join('');
-    publicationStage('Approve the signature in your wallet', 'Review the profile in your wallet. Signing is free and authorizes publication, not a payment.',
+    stage('Approve the signature in your wallet', 'Review the profile in your wallet. Signing is free and authorizes publication, not a payment.',
       'Approve the signature in your wallet when prompted. No gas or payment is needed. Please keep this tab open; editing is paused.');
     const raw = walletProvider();
     if (!raw || (await raw.request({ method: 'eth_accounts' }))[0]?.toLowerCase() !== record.wallet || raw !== walletProvider())
@@ -617,23 +665,24 @@
     const signature = await raw.request({ method: 'personal_sign', params: [hex, record.wallet] });
     const accounts = await raw.request({ method: 'eth_accounts' });
     if (raw !== walletProvider() || wallet() !== record.wallet || accounts[0]?.toLowerCase() !== record.wallet) throw new Error('Wallet changed while signing. Please sign again.');
-    signed = { message, signature };
-    DecentCreatorRecords.verify(signed, ethers.verifyMessage);
-    return signed;
+    const envelope = { message, signature };
+    DecentCreatorRecords.verify(envelope, ethers.verifyMessage);
+    return envelope;
   }
-  async function publish() {
-    const envelope = await sign(), record = DecentCreatorRecords.parse(envelope.message), selected = record.wallet;
-    publicationStage('Sending your signed record', 'Signature checked. Sending your record to the publishing relay…');
+  async function sendPublication(envelope,stage) {
+    const record = DecentCreatorRecords.parse(envelope.message), selected = record.wallet;
+    stage('Sending your signed record', 'Signature checked. Sending your record to the publishing relay…');
     const configResponse = await fetch('community-rewards.json', { cache: 'no-store' });
     if (!configResponse.ok) throw new Error('Publishing configuration could not be loaded.');
     const config = await configResponse.json(), relay = config.relay?.url?.replace(/\/+$/, '');
     if (!relay) throw new Error('Publishing relay is not configured. Download your signed record instead.');
+    if (wallet() !== selected) throw new Error('Wallet changed. Sign again with the original wallet.');
     const response = await fetch(`${relay}/requests`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(envelope), signal: AbortSignal.timeout(75000),
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || `Publishing failed (${response.status}).`);
-    publicationStage('Verifying & pinning to IPFS', 'Signed record sent; not yet published. Waiting for signature verification and IPFS pinning…');
+    stage('Verifying & pinning to IPFS', 'Signed record sent; not yet published. Waiting for signature verification and IPFS pinning…');
     for (let attempt = 0; attempt < 30; attempt++) {
       if (wallet() !== selected) throw new Error('Wallet changed. The signed request may still publish; reopen the original wallet profile to check.');
       if (result.status === 'published') break;
@@ -653,6 +702,33 @@
       recent[selected] = { ...envelope, cid: result.cid, savedAt: Date.now() };
       localStorage.setItem(RECENT, JSON.stringify(recent));
     } catch (error) { console.warn('[Decent Creators] Could not keep the recent publication locally.', error); }
+    return {record,selected,result};
+  }
+  async function publishRadar(selected,entry,stage) {
+    const active = () => selected && wallet() === selected && window.decentCanopyWallet.chainId === 8453;
+    if (!active() || publishing || byId('creator-dialog').open) throw new Error('Close the editor and connect your creator wallet on Base.');
+    const prior = (await readIndex()).creators.find(e=>e.record.wallet === selected);
+    if (!prior) throw new Error('Publish your creator profile first, then share this connection.');
+    if (!active() || !(window.CanopyRadar.sighting(entry) || window.CanopyRadar.report(entry))) throw new Error('Check your wallet and connection details.');
+    const record = prior.record;
+    if (record.journey.some(j=>j.key === entry.key)) throw new Error('Already shared. Edit the entry in My creator to change it.');
+    const next = DecentCreatorRecords.validate({...record,revision:record.revision+1,previousCid:prior.cid,
+      updatedAt:new Date().toISOString(),journey:[...record.journey,entry]});
+    const envelope = await signRecord(next,stage);
+    if (!active()) throw new Error('Switch back to your creator wallet on Base.');
+    await sendPublication(envelope,stage);
+    try {
+      const saved = drafts();
+      if (saved[selected] && !saved[selected].journey.some(j=>j.key===entry.key)) {
+        saved[selected].journey.push(next.journey.at(-1));
+        localStorage.setItem(KEY,JSON.stringify(saved));
+      }
+    } catch {
+      return 'Published, but your local draft could not be updated. Review it before publishing again.';
+    }
+  }
+  async function publish() {
+    const {record,selected,result} = await sendPublication(await sign(),publicationStage);
     let draftNotice = '';
     try {
       const saved = drafts();
@@ -779,7 +855,7 @@
       return e([p.name, p.status, ...(p.repositories || []), entry?.name, entry?.status, entry?.repoURL].join(' ').toLowerCase());
     };
     const thumbnail = (id,name) => `<span class="creator-project-thumb" aria-hidden="true">${e(name.slice(0,2))}<img data-project-avatar data-art-for="${e(id)}" hidden alt="" referrerpolicy="no-referrer"></span>`;
-    const projectCards = projects.map(p => `<details class="creator-project-card" name="creator-public-project" data-search="${projectSearch(p)}">
+    const projectCards = projects.map(p => !node.creatorDraft && window.CanopyRadar?.display(r,p) || p).map(p => `<details class="creator-project-card" name="creator-public-project" data-search="${projectSearch(p)}">
       <summary>${thumbnail(`decent-project:${r.wallet}:${p.key}`,p.name)}
         <span><strong>${e(p.name)}</strong><small>${e(p.status)}</small></span></summary>
       <div class="creator-project-card-body">${studio(p, cardActions(p))}${published ? '' : cardActions(p)}
@@ -880,7 +956,8 @@
       status(`🪪 ${name} is yours. Sign & publish to show it on your panel.`);
     } });
   }
-  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns };
+  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar,
+    publicRecords:() => index.creators.map(entry=>entry.record) };
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('creator-form');
     document.addEventListener('click', event => {

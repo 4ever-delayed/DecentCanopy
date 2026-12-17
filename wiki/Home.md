@@ -5,6 +5,7 @@ A home for independent creators to stay connected, document their projects and f
 | Guide | Start here when you want to... |
 | --- | --- |
 | [Creators & archive](Creators-and-Archive.md) | Put yourself on the map, edit your journey, understand sources, open your [Rabbit Hole](Creators-and-Archive.md#rabbit-hole-meeting-rooms) |
+| [On The Radar](On-The-Radar.md) | Find funding communities, bring a Giveth project over, or share a dated experience |
 | [Your .eth name](Your-ENS-Name.md) | Wake up a gifted .eth name, set your primary name and profile, and see how we use ours |
 | [Development payroll](Development-Payroll.md) | Join the whitelist, earn a bounty, contribute an idea or test |
 | [Admin playbook](Admin-Playbook.md) | Create/fund allocations, pay queued entries, settle the ledger |

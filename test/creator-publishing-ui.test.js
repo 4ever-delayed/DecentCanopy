@@ -82,6 +82,8 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
     row.querySelector = selector => {
       const fieldMatch = selector.match(/^\[data-field="([^"]+)"\]$/);
       if (fieldMatch) return controls.find(control => control.dataset.field === fieldMatch[1]) || null;
+      if (selector === '[data-link-giveth]') return row.givethLink ||= {value:'',validity:{valid:true}};
+      if (selector === '[data-giveth-result]') return row.givethResult ||= {textContent:''};
       if (selector === '[data-preview-repositories]') return row.previewButton ||= { disabled: false };
       if (selector === '[data-repository-preview]') return row.previewOutput ||= { textContent: '' };
       if (selector === '[data-remove-entry]') return row.removeButton ||= {

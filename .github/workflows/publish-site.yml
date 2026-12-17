@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_run:
-    workflows: [Publish Decent Creator, Pin Canopy Data to IPFS, Refresh Supporter DNFTs, Refresh Public Repository Activity]
+    workflows: [Publish Decent Creator, Pin Canopy Data to IPFS, Refresh Supporter DNFTs, Refresh Public Repository Activity, Refresh Canopy Radar]
     types: [completed]
 permissions:
   contents: read

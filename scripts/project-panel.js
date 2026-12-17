@@ -76,7 +76,7 @@
   }
   function render(node, graph = {}) {
     if (node.id==='office-project:decent-agency' && node.officeProject?.role==='umbrella') return agencyPanel(node,graph);
-    const planned = node.officeProject, r = node.creatorRecord, p = r?.projects.find(p => p.key === node.creatorProjectKey);
+    const planned = node.officeProject, r = node.creatorRecord, p = node.giveth?.display || r?.projects.find(p => p.key === node.creatorProjectKey);
     const name = p?.name || planned?.name || node.name;
     const own = !!p && root.decentCanopyWallet?.address?.toLowerCase() === r.wallet;
     const signed = !!p && !node.creatorDraft && root.DecentCreatorRecords.CID.test(node.creatorCid || '');
@@ -121,6 +121,7 @@
     const ensName = own && root.DecentENS?.nameFor(r.wallet,p);
     const reminder = ensName ? '<span class="project-review-badge" data-ens-review-badge hidden>Weekly check due</span>' : '';
     return `<article class="decent-project-panel">${title}${launch}
+      ${node.giveth ? `<small>${e(node.giveth.status)} · ${link('Giveth',https(node.giveth.url))} Canopy edits take priority. The signed record is unchanged.</small>` : ''}
       <section class="project-editions" data-project-editions><h3>Supporter editions</h3>
       <div data-project-edition-offers role="status">Checking editions…</div></section><div data-project-mint-shares>${mintShares(node,graph)}</div>
       ${root.CanopyLedgerThreads ? section('ledgers','Project ledgers & receipts',

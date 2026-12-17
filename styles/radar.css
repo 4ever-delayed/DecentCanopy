@@ -1,0 +1,26 @@
+.spiral-toolbar:has(#radar-controls:not([hidden])) :is(#participation-open,#participation-replay,#globe-open,#tour-open,[data-creator-open]) { display:none; }
+@media (max-width:650px) {
+  .spiral-toolbar:has(#radar-controls:not([hidden])) :is(.mode-badge,.toolbar-filter,.toolbar-search,#toggle-focus,#toggle-assoc) { display:none; }
+}
+#radar-controls:not([hidden]) { display:flex; align-items:center; gap:.4rem; }
+#radar-index { max-width:min(45vw,15rem); color:#dcfff7; background:#112c34; border:1px solid #58b3aa; border-radius:8px; padding:.45rem; }
+#radar-entry { width:min(92vw,28rem); max-height:90dvh; overflow:auto; }
+#radar-entry [hidden] { display:none; }
+#radar-entry form { display:grid; gap:1rem; }
+#radar-entry h2, .radar-panel h3 { color:#91f2df; margin:.35rem 0; }
+#radar-entry label { display:grid; gap:.35rem; }
+#radar-entry input, #radar-entry select { width:100%; min-width:0; box-sizing:border-box; }
+#radar-entry [data-radar-close] { justify-self:end; }
+.radar-panel { display:grid; gap:.8rem; overflow-wrap:anywhere; color:#dcf2f1; line-height:1.5; }
+.radar-panel p { margin:0; }
+.radar-panel [data-treasury] { white-space:pre-line; }
+.radar-panel img { max-height:12rem; width:100%; object-fit:cover; border-radius:14px; }
+.radar-panel small, #radar-entry small { color:#b6c9d6; }
+.radar-panel .related-entity { display:grid; text-align:left; gap:.3rem; }
+.radar-note { border-left:2px solid #91f2df; padding:.6rem; background:#122034; }
+.radar-note p { margin:.6rem 0; }
+.radar-panel form { display:grid; gap:.7rem; min-width:0; }
+.radar-panel form :is(select,input,textarea) { max-width:100%; min-width:0; box-sizing:border-box; }
+.radar-link, .radar-link:visited { display:inline-block; color:#9af7dd; background:#123734; text-decoration:none; font-weight:650; border-radius:9px; padding:.5rem .75rem; }
+.radar-link:hover, .radar-link:focus-visible { color:#fff; background:#155c53; }
+[data-radar-key] [role=status] { display:block; margin-top:.6rem; }

@@ -21,6 +21,7 @@
     Repositories: '#60a5fa',
     Contracts: '#c4b5fd',
     Editions: '#73ebde',
+    Radar: '#77e5dc',
     Initiatives: '#fbbf24'
   };
 
@@ -84,6 +85,7 @@
   let isArtizenMode = false;
   let isGreenTeaMode = false;
   let isCreatorMode = false;
+  let isRadarMode = false;
   let isAgencyMode = false;
   let agencyLens = 'all';
   let archiveOnly = false;
@@ -186,7 +188,8 @@
     const canopy = new URLSearchParams(window.location.search).get('canopy');
     isAgencyMode = canopy === 'agency';
     isGreenTeaMode = canopy === 'green-tea';
-    isCreatorMode = canopy === 'creators' ||
+    isRadarMode = canopy === 'radar';
+    isCreatorMode = isRadarMode || canopy === 'creators' ||
       (!canopy && GTPModeRouter.getModeInfo(window.location).mode === 'prototype');
     archiveOnly = canopy === 'artizen';
     isArtizenMode = isAgencyMode || archiveOnly || isCreatorMode || isGreenTeaMode ||
@@ -214,6 +217,11 @@
         allAssociations = await aRes.json();
       }
 
+      if (isCreatorMode && window.CanopyRadar) {
+        const graph = await window.CanopyRadar.load({projects:allProjects,associations:allAssociations},isRadarMode);
+        allProjects = graph.projects;
+        allAssociations = graph.associations;
+      }
       if (isGreenTeaMode) filterToGreenTeaCluster();
       if (archiveOnly) {
         allProjects = allProjects.filter(p => !p.creatorRecord);
@@ -263,7 +271,7 @@
       agencyWallet:window.DecentENS?.publishedProfile?.('decentagency.eth')?.records?.['addr(Base)']?.toLowerCase()};
     let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, mintShares, routeEditions, linkedEdition;
     let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
-    if (isCreatorMode) {
+    if (isCreatorMode && !isRadarMode) {
       try {
         const [model, panel] = await Promise.all([import('./creator-tree.mjs'), import('./creator-tree-panel.mjs')]);
         tree = model.createCreatorTree(fixed,{records:window.DecentCreatorRecords,weave:window.CanopyWeave,changed:() => queueMicrotask(() => compose())});
@@ -354,7 +362,7 @@
       })().catch(error => console.warn('[Canopy supporter transfer history]', error));
     }
     let refreshSupport;
-    if (isCreatorMode && allProjects.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft)) {
+    if (isCreatorMode && !isRadarMode && allProjects.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft)) {
       let busy = false;
       refreshSupport = async (initial = false) => {
         if (busy) return;
@@ -387,7 +395,7 @@
     if (tree) compose(true);
     buildGlobalNeighbors();
     if (!archiveOnly) syncSaleOrbits = window.CanopyProjectSales?.createSaleOrbits(canvas.parentElement, undefined, scheduleRender);
-    if (isCreatorMode) syncContractMarks = window.CanopyLedgerThreads?.marks(canvas.parentElement);
+    if (isCreatorMode && !isRadarMode) syncContractMarks = window.CanopyLedgerThreads?.marks(canvas.parentElement);
     updateCanopyDescription();
     populateFilters();
     if (isAgencyMode) populateAgencyIndex();
@@ -408,7 +416,7 @@
     if (isCreatorMode && window.CanopyLedgerThreads) {
       // Same graph the user sees, including the source evidence on each edge.
       window.CanopyWeave.currentGraph = () => structuredClone({projects:allProjects,associations:allAssociations});
-      window.CanopyLedgerThreads.start(fixed, () => {
+      if (!isRadarMode) window.CanopyLedgerThreads.start(fixed, () => {
         compose();
         const slot = detailsContentEl.querySelector('[data-ledger-receipts]');
         if (slot && selectedNode) window.CanopyLedgerThreads.updateReceipts(slot,selectedNode,fixed);
@@ -759,6 +767,7 @@
       }
       if (isCreatorMode && node.kind === 'project') node.size = node.officeProject?.role === 'umbrella' ? 16 : node.creatorProjectKey ? 12 : 10;
       if (isCreatorMode && node.kind === 'contract') node.size = 12;
+      if (node.radar) node.size = node.kind === 'organization' ? 22 : node.kind === 'mystery' ? 9 : 16;
       if (isAgencyMode) {
         node.size = node.kind === 'initiative' ? 25 : node.kind === 'repository' ? 14
           : node.status === 'now' ? 24 : node.status === 'next' ? 22 : 20;
@@ -1523,7 +1532,7 @@
       if (!edgeVisible(source, target, world)) return;
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
       const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
-      if (overview && !touchesSelection &&
+      if (overview && !touchesSelection && type !== 'radar' &&
           !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by','creator-path','agency-path','office-context','office-project'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
       if (focusMode && !touchesSelection && !inFocusContext) return;
@@ -1649,9 +1658,9 @@
       const avatar = identity?.image, mark = !avatar && projectMark && identity?.badge;
       if (syncContractMarks && node.kind === 'contract' && !avatar) contractPlaces.push({id:node.id,...worldToScreen(node.x,node.y),size:visSize*zoom*1.95,alpha});
       ctx.beginPath();
-      if (avatar || mark) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
+      if (avatar || mark || node.radar) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
       else traceNodeShape(node, visSize);
-      ctx.fillStyle = mark ? mark.color : hexAlpha(color, alpha * (lod === 'far' ? 0.55 : 0.74));
+      ctx.fillStyle = node.kind === 'mystery' ? '#0a1122' : mark ? mark.color : hexAlpha(color, alpha * (lod === 'far' ? 0.55 : 0.74));
       ctx.save();
       if (mark) ctx.globalAlpha = alpha;
       ctx.fill();
@@ -1663,6 +1672,11 @@
         const side = Math.min(avatar.naturalWidth, avatar.naturalHeight);
         ctx.drawImage(avatar, (avatar.naturalWidth - side) / 2, (avatar.naturalHeight - side) / 2, side, side,
           node.x - visSize, node.y - visSize, visSize * 2, visSize * 2);
+        ctx.restore();
+      } else if (node.radar) {
+        ctx.save(); ctx.fillStyle = node.kind === 'mystery' ? '#87b4c9' : '#062433';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `bold ${visSize}px system-ui`;
+        ctx.fillText(node.kind === 'mystery' ? '?' : node.kind === 'contract' ? '◇' : node.name.slice(0,1),node.x,node.y);
         ctx.restore();
       } else if (mark) {
         ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#f1fff4';
@@ -1746,6 +1760,7 @@
   function shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed) {
     if (isHovered || isSelected) return true;
     if (isDimmed) return false;
+    if (node.radar) return true;
     if (filterSearch && nodes.length <= 6) return true;
     if (isCreatorMode || isAgencyMode || isGreenTeaMode) {
       if (zoom < 1.45) return node.kind === 'creator' || node.officeProject?.role === 'umbrella' || node.kind === 'initiative';
@@ -1760,7 +1775,7 @@
   function drawNodeLabel(node, visSize, lod, alpha, labels) {
     const nameSize = 11 / zoom, metaSize = 10 / zoom;
     const screen = worldToScreen(node.x, node.y);
-    const lines = [node.name];
+    const lines = [node.radar && node.name.length > 28 && zoom < 2 ? `${node.name.slice(0,26)}…` : node.name];
 
     const nameOnly = isCreatorMode || isAgencyMode || isGreenTeaMode;
     if (!nameOnly && isArtizenMode && lod !== 'far' && zoom >= META_LOD_ZOOM) {
@@ -1834,6 +1849,16 @@
   // ---- Events -------------------------------------------------------------------
 
   function bindEvents() {
+    document.getElementById('radar-index')?.addEventListener('change',event=>{
+      const node = allEntitiesById[event.target.value];
+      if (!node) return;
+      filterTrack = trackSel.value = 'all';
+      filterStatus = statusSel.value = 'all';
+      filterSearch = searchInput.value = '';
+      buildLayout();
+      focusNode(nodeMap[node.id],{recordHistory:true,openDetails:true});
+      event.target.value = '';
+    });
     document.getElementById('canopy-map').addEventListener('change', event => {
       const url = new URL(window.location.href);
       url.search = '';
@@ -2328,7 +2353,7 @@
     const H = Math.max(1, ch());
     const width = maxX - minX + 160;
     const height = maxY - minY + 180;
-    const topInset = isAgencyMode ? Math.min(H * 0.55,
+    const topInset = isAgencyMode || isRadarMode ? Math.min(H * 0.55,
       document.querySelector('.spiral-toolbar').getBoundingClientRect().bottom - canvas.getBoundingClientRect().top + 30) : 0;
     const fitZoom = clamp(Math.min(W / width, (H - topInset) / height), MIN_ZOOM, 1.05);
     const centerX = (minX + maxX) / 2;
@@ -2451,12 +2476,18 @@
     const creator = node.kind === 'creator' && !!node.creatorRecord;
     const project = isProjectPanel(node);
     const agency = project && node.officeProject?.role==='umbrella';
-    const heading = agency ? 'Agency creator' : creator ? 'Decent Creator' : project ? 'Decent Project' : node.contract ? 'Base contract' : node.github ? 'GitHub repository' : 'Project details';
+    const heading = node.radar ? 'On The Radar' : agency ? 'Agency creator' : creator ? 'Decent Creator' : project ? 'Decent Project' : node.contract ? 'Base contract' : node.github ? 'GitHub repository' : 'Project details';
     detailsPanel.querySelector('.details-header h3').textContent = heading;
     detailsPanel.setAttribute('aria-label', heading);
     document.getElementById('close-details').setAttribute('aria-label', `Close ${heading}`);
     document.getElementById('share-details-view').hidden = creator || project;
     document.getElementById('share-details-status').textContent = '';
+    if (node.radar) {
+      window.CanopyRadar.panel(detailsContentEl,node,allEntitiesById,allAssociations);
+      detailsPanel.classList.add('open');
+      detailsPanel.setAttribute('aria-hidden','false');
+      return;
+    }
     if (project) {
       // Visit-scoped holding controls live in the updating tree and edition
       // sections, not in a project disclosure that outlives its balance check.
@@ -2935,7 +2966,7 @@
 
   function updateCanopyDescription() {
     document.getElementById('canopy-map').value = isAgencyMode ? 'agency'
-      : isGreenTeaMode ? 'green-tea' : isCreatorMode ? 'creators' : archiveOnly ? 'artizen' : '';
+      : isRadarMode ? 'radar' : isGreenTeaMode ? 'green-tea' : isCreatorMode ? 'creators' : archiveOnly ? 'artizen' : '';
     if (!isArtizenMode) return;
     document.querySelector('.spiral-shell')?.classList.add('artizen-mode');
     if (isAgencyMode) {
@@ -2966,13 +2997,17 @@
       modeBadgeEl.querySelector('.artizen-logo').hidden = !archiveOnly;
       modeBadgeEl.querySelector('.mode-badge-label').textContent = isGreenTeaMode
         ? 'Green Tea Canopy · curated project cluster'
-        : isCreatorMode ? 'Whole Canopy · Decent Creators'
+        : isRadarMode ? 'On The Radar · funding & community' : isCreatorMode ? 'Whole Canopy · Decent Creators'
         : archiveOnly ? 'Artizen archive · frozen historical records'
         : 'DecentCanopy · living creators + historical archive';
       modeBadgeEl.classList.remove('mode-badge--prototype');
       modeBadgeEl.classList.add('mode-badge--artizen');
     }
     if (!visionNoteEl) return;
+    if (isRadarMode) {
+      window.CanopyRadar.controls(allProjects,visionNoteEl);
+      return;
+    }
     if (fundCanopyId) {
       updateFundCanopyDescription();
       return;
