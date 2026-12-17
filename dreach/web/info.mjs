@@ -82,6 +82,14 @@ const topics={
       <li><b>${icon('ipfs')}</b><span>On save, the studio reads the ad from Base: its title, makers and cover. The email opens with the cover, a <strong>Watch the ad</strong> button and a <strong>Collect the commemorative token</strong> button. Most email apps can’t play video inside an email, so the cover and <strong>Watch the ad</strong> open the video in the browser.</span></li>
       <li><b>${icon('mail')}</b><span>Your introduction or project message follows the ad. Leave this empty to send without an ad.</span></li>
     </ol>`},
+  'voicemail-redo':{kicker:'STEP 4 · VOICEMAIL',title:'Keep what works; change what doesn’t',body:`
+    <ol class="info-steps">
+      <li><b>${icon('check')}</b><span><strong>Keep the words and your voice.</strong> The direction affects only the delivery, not your saved transcript.</span></li>
+      <li><b>${icon('wave')}</b><span><strong>Too loud or popping P’s</strong> are sound fixes. They are free and remaster your existing recording.</span></li>
+      <li><b>${icon('mic')}</b><span><strong>Robotic or flat</strong> makes a fresh take with your selected delivery direction. It uses ElevenLabs characters; your earlier take stays available.</span></li>
+      <li><b>${icon('play')}</b><span><strong>Listen, then choose.</strong> The current and four newest earlier takes stay available so you can switch back with one press. Check ElevenLabs history before clearing an unresolved request.</span></li>
+      <li><b>${icon('book')}</b><span><strong>For a more natural clone:</strong> use a quiet room, keep the mic 15–20 cm away and slightly off-axis, and read as if leaving a lively voicemail for a friend.</span></li>
+    </ol>`},
   'campaign-closing':{kicker:'CLOSING',title:'Close with an invitation',body:`
     <ol class="info-steps">
       <li><b>${icon('canopy')}</b><span>After the last project, the email ends with your invitation and one button, by default to DecentCanopy, where people meet these projects and their creators.</span></li>
