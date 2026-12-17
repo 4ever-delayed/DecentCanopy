@@ -38,6 +38,12 @@ const topics={
       <li><b>${icon('mic')}</b><span><strong>One recording per contact.</strong> Each emailed contact hears their own voicemail, so this uses more ElevenLabs characters.</span></li>
       <li><b>${icon('shield')}</b><span><strong>Stays private.</strong> A voicemail that greets someone by name joins the recap or session token only when that person is in the brainstorm.</span></li>
     </ol>`},
+  'recipients':{kicker:'STEP 3',title:'Who hears this voicemail',body:`
+    <ol class="info-steps">
+      <li><b>${icon('book')}</b><span><strong>Tick 1–10 contacts</strong> with an email who agreed to hear from you. Each tick saves at once.</span></li>
+      <li><b>${icon('mic')}</b><span><strong>Step 4 needs them.</strong> An artist approves, and any fee is priced for, this exact list.</span></li>
+      <li><b>${icon('mail')}</b><span><strong>Nothing sends yet.</strong> Step 5 prepares a test email; you approve any send.</span></li>
+    </ol>`},
   'voice-improve':{kicker:'YOUR VOICE',title:'Sound more like you, campaign by campaign',body:`
     <ol class="info-steps">
       <li><b>${icon('wave')}</b><span><strong>A cleaner reading, not more of them.</strong> Each version is a fresh clone of one 1–2 minute reading. It never learns from your campaigns, emails or replies, so every gain comes from a better take.</span></li>

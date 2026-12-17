@@ -656,13 +656,20 @@ function messageStep(p){
     <p id="pitch-why" class="hint" role="status"></p>
     <div class="chips"><button type="button" id="pitch-another" class="mini">${icon('reset')}Try another version</button><button type="button" id="pitch-save" class="btn finalize">Save message</button></div>`;
 }
+// A standalone run picks its own recipients here; brainstorms and multi-project campaigns choose theirs elsewhere.
+function recipientsBlock(p){
+  const n=emailed(p);
+  return `<section class="project-recipients"><div class="label-row"><h4>${icon('book')} Email recipients</h4>${infoButton('recipients')}</div>
+    <p class="pitch-meta"><span class="state${n?' ok':' held'}">${n?`${icon('check')} ${n} of ${RECIPIENT_MAX}`:`None yet · tick 1–${RECIPIENT_MAX}`}</span></p>
+    <div id="recipient-picker"></div><p role="status" id="recipients-status" class="hint"></p></section>`;
+}
 function recordStep(p){
   if(!p.pitch.saved)return '<p class="hint">Save your message in step 3 first.</p>';
   const choice=p.license||p.voice==='none'?'<div class="voice-library-panel" id="voice-order"></div>':
     p.voice==='enrolled'?`<p class="voice-now">${icon('check')} Reader: your project voice <small>· this project only</small></p>`:'<p class="hint">This project’s voice is unavailable. See step 2.</p>';
   const reader=`<p id="record-blocked" class="hint" role="status" hidden>Save your changes in step 3 before choosing a reader or recording.</p><div id="reader-choice">${choice}</div>`;
   if(p.voice!=='enrolled')return reader;
-  if(!p.takes.length)return `${reader}<p class="hint">Link contacts with an email in card 3 first. Each one gets their own voicemail.</p>`;
+  if(!p.takes.length)return `${reader}<p class="hint">Link contacts with an email in step 3 first. Each one gets their own voicemail.</p>`;
   const todo=p.takes.filter(t=>!t.ready),open=!p.archived&&!p.sends.length;
   return `${reader}
     ${todo.length&&open?`<section id="record-review"><h4>Exact words to record</h4><div id="record-words"></div></section>
@@ -752,6 +759,7 @@ function showReel(reload) {
   const p=space.projects.find(s=>s.id===currentProject)||catalogProjects()[0];
   const session=box.dataset.session,fixed=box.hasAttribute('data-fixed'),projectVoice=!p.license&&p.voice!=='none';
   const linked=space.contacts.filter(c=>p.audience.includes(c.id)),linkOpen=!p.archived&&!p.sends.length&&!p.recorded,tokenOpen=!p.archived&&!p.sends.length;
+  const pickOpen=linkOpen&&!session&&!box.dataset.bundle;
   const runs=space.projects.filter(v=>v.catalog===p.catalog);
   box.innerHTML=`${fixed?'':`<label class="field">Your project<select id="choose-project">${catalogProjects([p.id]).map(v=>`<option value="${v.id}" ${v.id===p.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
     ${runs.length>1?`<label class="field">Campaign run<select id="choose-run">${runs.map((v,i)=>`<option value="${v.id}" ${v.id===p.id?'selected':''}>Run ${runs.length-i} · ${esc(v.archived?'Archived':stage(v)[0])} · ${v.audience.length} contacts</option>`).join('')}</select></label>`:''}`}
@@ -773,7 +781,7 @@ function showReel(reload) {
       ${p.voice==='withdrawn'?'<p class="hint">This project voice was disabled. Use a new project for another enrollment.</p>':''}
       ${p.voice==='expired'?'<p class="hint">This temporary project voice expired. Save a wallet voice or use a new project.</p>':''}
       ${projectVoice&&['pending','enrolled'].includes(p.voice)?'<button id="withdraw-project" class="mini">Disable voice &amp; clear local clips</button>':''}`)}
-    ${road(3,'edit',`Write your message ${infoButton('campaign-message')}`,p.pitch.saved,messageStep(p))}
+    ${road(3,'edit',`Write your message ${infoButton('campaign-message')}`,p.pitch.saved,messageStep(p)+(pickOpen?recipientsBlock(p):''))}
     ${road(4,'play',`Choose the reader &amp; record ${infoButton('voice-choose')}`,p.takes.length>0&&p.takes.every(t=>t.ready),recordStep(p))}
     ${road(5,'mail','Review the test email',p.sends.length>0||box.dataset.bundle==='session'&&!!p.mint,p.sends.length||p.mint?testEmail(p):!p.pitch.saved?'<p class="hint">Save your message in step 3 first.</p>':
       '<p>Prepare personalized drafts for this project’s contacts. Nothing is sent yet.</p><button id="creator-mint" class="btn finalize">Prepare test email</button>')}
@@ -886,6 +894,27 @@ function showReel(reload) {
   mountMessage(p,box,status,reload,updateMessageActions);
   updateMessageActions();
   mountRolodex($('#banner-contacts'),{items:linked,label:`${p.name} contacts`,empty:'No contacts linked yet. Choose them in step 3.',card:c=>`<div class="rolo-face">${contactFace(c)}</div>`});
+  const picker=$('#recipient-picker');
+  if(picker){
+    const list=space.contacts.filter(c=>c.email),on=id=>p.audience.includes(id);
+    mountRolodex(picker,{items:list,label:'Choose email recipients',empty:`No contacts with an email yet. <button type="button" class="mini" data-tab="book">${icon('book')}Open Contacts</button>`,
+      card:c=>`<label class="rolo-face pick${on(c.id)?' on':''}"><input type="checkbox" value="${esc(c.id)}" ${on(c.id)?'checked':''}>${contactFace(c)}</label>`});
+    // Each tick saves at once; the rolodex shows one batch, so the list comes from the saved audience, not the DOM.
+    picker.onchange=async e=>{
+      const n=e.target;if(n.type!=='checkbox')return;
+      const say=$('#recipients-status'),section=picker.closest('.project-recipients');
+      if(n.checked&&emailed(p)>=RECIPIENT_MAX){n.checked=false;say.textContent=`One campaign emails up to ${RECIPIENT_MAX} contacts. Untick one first.`;return;}
+      const ids=n.checked?[...p.audience,n.value]:p.audience.filter(id=>id!==n.value);
+      section.inert=true;actionBusy=true;say.textContent='Saving…';
+      try{
+        await api('project-audience',{id:p.id,contacts:ids,expected:p.audience});
+        await reload();if(!box.isConnected)return;showReel(reload);
+        const count=emailed(space.projects.find(v=>v.id===p.id)||p);
+        if($('#recipients-status'))$('#recipients-status').textContent=`Saved · ${count} recipient${count===1?'':'s'}.${p.mint?' Prepare the test email again in step 5.':''}`;
+      }catch(err){n.checked=!n.checked;say.textContent=err.message;}
+      finally{actionBusy=false;section.inert=false;}
+    };
+  }
   const identity=changes=>api('project-edit',{id:p.id,expected:p.identityVersion??0,name:p.name,description:p.description,link:p.link||'',supporterId:supporterTokenId(p.supporterURL),
     ens:p.ens||'',art:p.ensArt??p.art??false,artEns:p.artEns||'',artwork:Object.fromEntries(p.artKinds.map(k=>[k,'keep'])),...changes});
   const linkEdit=box.querySelector('#link-edit');

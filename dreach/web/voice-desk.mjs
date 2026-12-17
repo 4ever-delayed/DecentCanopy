@@ -5,8 +5,11 @@ import {walletMark} from './links.mjs';
 import {icon} from './icons.mjs';
 import {infoButton} from './info.mjs';
 import {fee,waiting} from './voice-mail.mjs';
+import {RECIPIENT_MAX} from './campaign-message.mjs';
 
 const mounts=new WeakMap();
+// The desk re-mounts on a timer; the last error stays until the next press or until the project changes.
+const notes=new Map();
 export const takeKey=p=>[space.user.id,p.id,'calibration'];
 const inboxButton=n=>`<button type="button" class="mini" data-do="inbox">${icon('mail')}Open my inbox${n?` <span class="mini-badge" aria-label="${n} waiting">${n}</span>`:''}</button>`;
 // With a project, the desk mounts twice: part 'library' saves and manages your wallet voice (step 2),
@@ -71,7 +74,9 @@ export async function mountVoiceDesk(root,p,updated,session,part='library'){
       ${saved}${wallet?`<p>${inboxButton(need)}</p>`:''}<p role="status" class="voice-feedback"></p>`;
     if(part==='library')root.closest('.road-step')?.classList.toggle('done',ready.length>0||p?.voice==='enrolled');
     const version=el('#voice-version');
-    const feedback=msg=>{el('.voice-feedback').textContent=msg;};
+    const noteKey=JSON.stringify([space.user.id,p?.id||'',part]),noteState=JSON.stringify([p?.audience,p?.pitchVersion,p?.license]);
+    const feedback=(msg,keep=false)=>{el('.voice-feedback').textContent=msg;if(keep)notes.set(noteKey,{msg,noteState});else notes.delete(noteKey);};
+    const kept=notes.get(noteKey);if(kept?.noteState===noteState)feedback(kept.msg,true);else notes.delete(noteKey);
     if(el('#voice-label'))el('#voice-label').oninput=e=>book.put('label',e.target.value);
     if(el('#reveal-save'))el('#reveal-save').onchange=e=>{el('#save-box').hidden=!e.target.checked;book.put('reveal',e.target.checked);};
     if(version&&el('[data-do=request]')){
@@ -79,10 +84,12 @@ export async function mountVoiceDesk(root,p,updated,session,part='library'){
       const price=()=>{
         const chosen=version.selectedOptions[0],mine=chosen.dataset.mine==='true';el('#test-fee-row').hidden=!mine;
         if(!mine)el('#test-fee').checked=false;
-        const free=mine&&!el('#test-fee').checked,count=space.contacts.filter(c=>c.email&&p.audience.includes(c.id)).length;
+        const free=mine&&!el('#test-fee').checked,count=space.contacts.filter(c=>c.email&&p.audience.includes(c.id)).length,reach=count>0&&count<=RECIPIENT_MAX;
         el('#voice-name').textContent=chosen.textContent;el('#voice-who').innerHTML=mine?'· mine':`· artist ${walletMark(chosen.dataset.who)}`;
-        el('#voice-price').textContent=free?'Your voice · no fee or artist wait.':`${count} contact${count===1?'':'s'} × 0.25 USDC = ${fee(count*250000)} to ${mine?'you':'the artist'}.`;
+        el('#voice-price').textContent=!reach?(count?`${count} recipients linked · one campaign emails up to ${RECIPIENT_MAX}. Untick some in step 3.`:`Link 1–${RECIPIENT_MAX} email recipients in step 3 first.`):
+          free?'Your voice · no fee or artist wait.':`${count} contact${count===1?'':'s'} × 0.25 USDC = ${fee(count*250000)} to ${mine?'you':'the artist'}.`;
         el('[data-do=request]').textContent=free?'Use my voice':'Request artist approval';
+        el('[data-do=request]').disabled=!reach;
         book.put('version',version.value);
       };
       version.onchange=el('#test-fee').onchange=price;price();
@@ -101,7 +108,7 @@ export async function mountVoiceDesk(root,p,updated,session,part='library'){
           feedback('Enrolling this version with ElevenLabs…');
           const result=await api('library-enroll',blob,{'Content-Type':blob.type,'x-enrollment-consent':'wallet-library-v1','x-voice-label':encodeURIComponent(label)});
           await saveMedia(takeKey(p),null);forgetSample(takeKey(p));book.put('version',result.id);
-          if(result.needsVerification)feedback('Complete the provider’s verification in ElevenLabs before generating.');
+          if(result.needsVerification)feedback('Complete the provider’s verification in ElevenLabs before generating.',true);
         }
         if(action==='list'||action==='unlist'){await api('voice-list',{id:v,listed:action==='list'});await again();return;}
         if(action==='audition'){
@@ -117,7 +124,7 @@ export async function mountVoiceDesk(root,p,updated,session,part='library'){
         if(action==='request')await api('voice-request',{project:p.id,version:version.value,selfTest:el('#test-fee').checked,session});
         dispatchEvent(new Event('dreach:ankh'));
         await updated();
-      }catch(err){feedback(err.message);}
+      }catch(err){feedback(err.message,true);}
       finally{root.inert=false;}
     };
     return chosen;
