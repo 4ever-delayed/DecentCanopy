@@ -1,16 +1,125 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T19:34:13.460Z",
+  "updatedAt": "2026-12-17T18:00:03.567Z",
   "creators": [
     {
       "record": {
         "format": "decentcanopy-creator",
         "version": 2,
         "consent": true,
+        "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+        "revision": 6,
+        "previousCid": "bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa",
+        "updatedAt": "2026-12-13T23:53:54.848Z",
+        "name": "Withinthevacuum",
+        "bio": "Contemplation of Nature · Science · Art · Music",
+        "website": "https://www.withinthevacuum.com/",
+        "avatar": "https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi",
+        "location": null,
+        "projects": [
+          {
+            "key": "c3ca1e7b-28e0-4a72-be70-10e04a5354ec",
+            "name": "W8W Mandala Algorithm",
+            "description": "The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\n\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\n\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\n\nOne origin. Infinite expressions. Everything connected.",
+            "website": "https://www.withinthevacuum.com/",
+            "image": "https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24",
+            "status": "active",
+            "archiveId": "",
+            "wallet": "",
+            "related": [],
+            "repositories": [
+              "https://github.com/withinthevacuum/w8w-mandala-algorithm"
+            ]
+          }
+        ],
+        "funds": [],
+        "funding": [],
+        "journey": [
+          {
+            "key": "banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e",
+            "date": "2026-12-11",
+            "projectKey": "c3ca1e7b-28e0-4a72-be70-10e04a5354ec",
+            "type": "progress",
+            "note": "Updated the project banner.",
+            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
+            "payout": "not-shared"
+          },
+          {
+            "key": "banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc",
+            "date": "2026-12-12",
+            "projectKey": "",
+            "type": "progress",
+            "note": "Updated the creator banner.",
+            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
+            "payout": "not-shared"
+          }
+        ],
+        "rabbitHole": true
+      },
+      "cid": "bafkreihzatmofqr2y7wwew47sfu6tyw4bomy32r32rcb2hhehou2vmbbhy",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x405bb3cdf23833bb27bad6629b7cd4f01688235f\",\"revision\":6,\"previousCid\":\"bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa\",\"updatedAt\":\"2026-12-13T23:53:54.848Z\",\"name\":\"Withinthevacuum\",\"bio\":\"Contemplation of Nature · Science · Art · Music\",\"website\":\"https://www.withinthevacuum.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi\",\"location\":null,\"projects\":[{\"key\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"name\":\"W8W Mandala Algorithm\",\"description\":\"The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\\n\\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\\n\\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\\n\\nOne origin. Infinite expressions. Everything connected.\",\"website\":\"https://www.withinthevacuum.com/\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/withinthevacuum/w8w-mandala-algorithm\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e\",\"date\":\"2026-12-11\",\"projectKey\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc\",\"date\":\"2026-12-12\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0xc18608f26820b5c04bed58a8dde47d40b291a96cde5afa428fcff57be4eaecf27e3e031f607a362c014d9331fb7c2620e8c35dd236ccff82aee1a2aa5f0b88051b",
+      "publishedAt": "2026-12-13T23:54:29.376Z"
+    },
+    {
+      "record": {
+        "format": "decentcanopy-creator",
+        "version": 2,
+        "consent": true,
+        "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+        "revision": 1,
+        "previousCid": null,
+        "updatedAt": "2026-12-16T19:33:53.145Z",
+        "name": "Joseph Goats",
+        "bio": "A=432hz",
+        "website": "",
+        "avatar": "https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i",
+        "location": null,
+        "projects": [
+          {
+            "key": "2a3501b7-4f19-4b34-8442-73dfd1e952ee",
+            "name": "Impact Concerts",
+            "description": "Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world",
+            "website": "",
+            "image": "https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
+            "status": "active",
+            "archiveId": "",
+            "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+            "related": [
+              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682",
+              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6"
+            ]
+          }
+        ],
+        "funds": [],
+        "funding": [],
+        "journey": [
+          {
+            "key": "banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0",
+            "date": "2026-12-16",
+            "projectKey": "",
+            "type": "progress",
+            "note": "Updated the creator banner.",
+            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale",
+            "payout": "not-shared"
+          }
+        ],
+        "rabbitHole": true
+      },
+      "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"revision\":1,\"previousCid\":null,\"updatedAt\":\"2026-12-16T19:33:53.145Z\",\"name\":\"Joseph Goats\",\"bio\":\"A=432hz\",\"website\":\"\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i\",\"location\":null,\"projects\":[{\"key\":\"2a3501b7-4f19-4b34-8442-73dfd1e952ee\",\"name\":\"Impact Concerts\",\"description\":\"Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world\",\"website\":\"\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682\",\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0\",\"date\":\"2026-12-16\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0xdfebc3bb45356d2423e4c005a5484df7d79d799bc2c4f233671e8b82037794327be10febfc6fe816ed723ae4c738f8f62d55f03f513c47b169009ed818fdeebd1c",
+      "publishedAt": "2026-12-16T19:34:13.460Z"
+    },
+    {
+      "record": {
+        "format": "decentcanopy-creator",
+        "version": 2,
+        "consent": true,
         "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
-        "revision": 10,
-        "previousCid": "bafkreibxwt5sap34yliwwdpxhdfnpuya5ntdhasyigiu3xx4vicmrvzoli",
-        "updatedAt": "2026-12-12T21:13:00.250Z",
+        "revision": 11,
+        "previousCid": "bafkreiclwm7ktstvveg246pbpylwycnbvckxomzw4dxhy7j2q3dgpv255a",
+        "updatedAt": "2026-12-17T17:59:47.677Z",
         "name": "TheJollyLaMa",
         "bio": "Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \n🧞‍♂️\n . 🪔 .",
         "website": "https://thejollylama.github.io/DecentCanopy",
@@ -132,126 +241,34 @@
             "note": "Updated the project banner.",
             "evidence": "https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
             "payout": "not-shared"
-          }
-        ],
-        "rabbitHole": true
-      },
-      "cid": "bafkreiclwm7ktstvveg246pbpylwycnbvckxomzw4dxhy7j2q3dgpv255a",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x807061df657a7697c04045da7d16d941861caabc\",\"revision\":10,\"previousCid\":\"bafkreibxwt5sap34yliwwdpxhdfnpuya5ntdhasyigiu3xx4vicmrvzoli\",\"updatedAt\":\"2026-12-12T21:13:00.250Z\",\"name\":\"TheJollyLaMa\",\"bio\":\"Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \\n🧞‍♂️\\n . 🪔 .\",\"website\":\"https://thejollylama.github.io/DecentCanopy\",\"avatar\":\"https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie\",\"location\":null,\"projects\":[{\"key\":\"0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\",\"name\":\"DecentCanopy\",\"description\":\"A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.\",\"website\":\"https://thejollylama.github.io/DecentCanopy/\",\"image\":\"https://thejollylama.github.io/DecentCanopy/assets/favicon.png\",\"status\":\"active\",\"archiveId\":\"artizen-project:1785636239994x352002710298689540\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/decentcanopy\"]},{\"key\":\"cd695985-650e-472e-8f3b-64cbb9a7f682\",\"name\":\"DecentBusking\",\"description\":\"Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.\",\"website\":\"https://thejollylama.github.io/DecentBusking/\",\"image\":\"https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1781373834890x379230429827301400\",\"wallet\":\"\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b\"],\"repositories\":[\"https://github.com/thejollylama/decentbusking\"]},{\"key\":\"bb15e18e-41de-4f79-9479-9ebcc3e5e467\",\"name\":\"TheGreenTeaParty\",\"description\":\"Ask not what your Earth can do for you, but what you can do for your Earth.\\n\\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\\n\\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\\n\\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱\",\"website\":\"https://thejollylama.github.io/TheGreenTeaParty/\",\"image\":\"https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783252323600x911635743144411100\",\"wallet\":\"\",\"related\":[]},{\"key\":\"b5053fb2-dfa8-4716-a53f-d7c8376daf6b\",\"name\":\"BigNuten\",\"description\":\"Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.\",\"website\":\"https://bignuten.thejollylama.eth.limo/\",\"image\":\"https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]},{\"key\":\"28377fac-88b3-46a0-8d04-5939caf3868e\",\"name\":\"ArtFi\",\"description\":\"A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.\",\"website\":\"https://thejollylama.github.io/ArtFi/\",\"image\":\"https://euc.li/artfi.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"curated-project:artfi\",\"ens\":\"artfi.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"606f2aed-eb5b-40bb-841f-1abadca8f811\",\"name\":\"qArt-code\",\"description\":\"Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.\",\"website\":\"https://thejollylama.github.io/qArt-code/\",\"image\":\"https://euc.li/qart-code.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"qart-code.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"d7b0625b-6c51-4e32-acfc-9fb8491e1b01\",\"name\":\"Green Tea Hut #1\",\"description\":\"The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.\",\"website\":\"https://thejollylama.github.io/GreenTeaHut_01/web/\",\"image\":\"https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783613930394x225045021939466240\",\"ens\":\"green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"office-dlang\",\"name\":\"DLang\",\"description\":\"Independent visual language learning: notice, name, narrate across original scenes and several languages together.\",\"website\":\"https://thejollylama.github.io/DLang/dlang.html\",\"image\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"decentlanguage.decentagency.eth\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/dlang\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6\",\"date\":\"2026-12-12\",\"projectKey\":\"office-dlang\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
-      "signature": "0xf0ebe56b851bfc272934537100a97f3b85666e2a4168730b256ecd1ab8ef081008053eba24cffd925794cba7401a024c7560598108bb265b312d12cd426087e61c",
-      "publishedAt": "2026-12-12T21:13:15.560Z"
-    },
-    {
-      "record": {
-        "format": "decentcanopy-creator",
-        "version": 2,
-        "consent": true,
-        "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
-        "revision": 6,
-        "previousCid": "bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa",
-        "updatedAt": "2026-12-13T23:53:54.848Z",
-        "name": "Withinthevacuum",
-        "bio": "Contemplation of Nature · Science · Art · Music",
-        "website": "https://www.withinthevacuum.com/",
-        "avatar": "https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi",
-        "location": null,
-        "projects": [
-          {
-            "key": "c3ca1e7b-28e0-4a72-be70-10e04a5354ec",
-            "name": "W8W Mandala Algorithm",
-            "description": "The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\n\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\n\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\n\nOne origin. Infinite expressions. Everything connected.",
-            "website": "https://www.withinthevacuum.com/",
-            "image": "https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24",
-            "status": "active",
-            "archiveId": "",
-            "wallet": "",
-            "related": [],
-            "repositories": [
-              "https://github.com/withinthevacuum/w8w-mandala-algorithm"
-            ]
-          }
-        ],
-        "funds": [],
-        "funding": [],
-        "journey": [
-          {
-            "key": "banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e",
-            "date": "2026-12-11",
-            "projectKey": "c3ca1e7b-28e0-4a72-be70-10e04a5354ec",
-            "type": "progress",
-            "note": "Updated the project banner.",
-            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
-            "payout": "not-shared"
           },
           {
-            "key": "banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc",
-            "date": "2026-12-12",
+            "key": "radar-supported-giveth-2961-c9c9c3bf",
+            "date": "2026-12-17",
             "projectKey": "",
             "type": "progress",
-            "note": "Updated the creator banner.",
-            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
+            "note": "Supported DIGITAL Street Musician Doing Free Live Concerts",
+            "evidence": "https://giveth.io/project/digital-street-musician-doing-free-live-concerts",
             "payout": "not-shared"
           }
         ],
         "rabbitHole": true
       },
-      "cid": "bafkreihzatmofqr2y7wwew47sfu6tyw4bomy32r32rcb2hhehou2vmbbhy",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x405bb3cdf23833bb27bad6629b7cd4f01688235f\",\"revision\":6,\"previousCid\":\"bafkreihv2poo6nj6urzxp4rzwcsnhdja3rurjtqohnxl5h4nxqxndzdyaa\",\"updatedAt\":\"2026-12-13T23:53:54.848Z\",\"name\":\"Withinthevacuum\",\"bio\":\"Contemplation of Nature · Science · Art · Music\",\"website\":\"https://www.withinthevacuum.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi\",\"location\":null,\"projects\":[{\"key\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"name\":\"W8W Mandala Algorithm\",\"description\":\"The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an extraordinary diversity of shapes and forms. From the smallest structures to galaxies, complexity and diversity emerge from shared origins and recurring patterns.\\n\\nThe algorithm applies this idea creatively, transforming text, drawings, and photographs through symbolic operations.\\n\\nThe underlying philosophy: We are all expressions of the same origin, connected through patterns that take countless forms. Just as nature creates infinite diversity from shared principles, creativity can reveal the unity beneath apparent differences.\\n\\nOne origin. Infinite expressions. Everything connected.\",\"website\":\"https://www.withinthevacuum.com/\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/withinthevacuum/w8w-mandala-algorithm\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-b9679f5b-2c1a-4a0a-b36d-88c26f92486e\",\"date\":\"2026-12-11\",\"projectKey\":\"c3ca1e7b-28e0-4a72-be70-10e04a5354ec\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-eba6628a-afd4-46ab-b9ee-c6c9c74d2bdc\",\"date\":\"2026-12-12\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
-      "signature": "0xc18608f26820b5c04bed58a8dde47d40b291a96cde5afa428fcff57be4eaecf27e3e031f607a362c014d9331fb7c2620e8c35dd236ccff82aee1a2aa5f0b88051b",
-      "publishedAt": "2026-12-13T23:54:29.376Z"
-    },
-    {
-      "record": {
-        "format": "decentcanopy-creator",
-        "version": 2,
-        "consent": true,
-        "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
-        "revision": 1,
-        "previousCid": null,
-        "updatedAt": "2026-12-16T19:33:53.145Z",
-        "name": "Joseph Goats",
-        "bio": "A=432hz",
-        "website": "",
-        "avatar": "https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i",
-        "location": null,
-        "projects": [
-          {
-            "key": "2a3501b7-4f19-4b34-8442-73dfd1e952ee",
-            "name": "Impact Concerts",
-            "description": "Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world",
-            "website": "",
-            "image": "https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
-            "status": "active",
-            "archiveId": "",
-            "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
-            "related": [
-              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682",
-              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6"
-            ]
-          }
-        ],
-        "funds": [],
-        "funding": [],
-        "journey": [
-          {
-            "key": "banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0",
-            "date": "2026-12-16",
-            "projectKey": "",
-            "type": "progress",
-            "note": "Updated the creator banner.",
-            "evidence": "https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale",
-            "payout": "not-shared"
-          }
-        ],
-        "rabbitHole": true
-      },
-      "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"revision\":1,\"previousCid\":null,\"updatedAt\":\"2026-12-16T19:33:53.145Z\",\"name\":\"Joseph Goats\",\"bio\":\"A=432hz\",\"website\":\"\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i\",\"location\":null,\"projects\":[{\"key\":\"2a3501b7-4f19-4b34-8442-73dfd1e952ee\",\"name\":\"Impact Concerts\",\"description\":\"Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world\",\"website\":\"\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682\",\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0\",\"date\":\"2026-12-16\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
-      "signature": "0xdfebc3bb45356d2423e4c005a5484df7d79d799bc2c4f233671e8b82037794327be10febfc6fe816ed723ae4c738f8f62d55f03f513c47b169009ed818fdeebd1c",
-      "publishedAt": "2026-12-16T19:34:13.460Z"
+      "cid": "bafkreig3odfibgjwrkfhalidga7fcljxxm7n452dpqgtbd2y723lzqd2hi",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x807061df657a7697c04045da7d16d941861caabc\",\"revision\":11,\"previousCid\":\"bafkreiclwm7ktstvveg246pbpylwycnbvckxomzw4dxhy7j2q3dgpv255a\",\"updatedAt\":\"2026-12-17T17:59:47.677Z\",\"name\":\"TheJollyLaMa\",\"bio\":\"Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \\n🧞‍♂️\\n . 🪔 .\",\"website\":\"https://thejollylama.github.io/DecentCanopy\",\"avatar\":\"https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie\",\"location\":null,\"projects\":[{\"key\":\"0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\",\"name\":\"DecentCanopy\",\"description\":\"A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.\",\"website\":\"https://thejollylama.github.io/DecentCanopy/\",\"image\":\"https://thejollylama.github.io/DecentCanopy/assets/favicon.png\",\"status\":\"active\",\"archiveId\":\"artizen-project:1785636239994x352002710298689540\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/decentcanopy\"]},{\"key\":\"cd695985-650e-472e-8f3b-64cbb9a7f682\",\"name\":\"DecentBusking\",\"description\":\"Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.\",\"website\":\"https://thejollylama.github.io/DecentBusking/\",\"image\":\"https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1781373834890x379230429827301400\",\"wallet\":\"\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b\"],\"repositories\":[\"https://github.com/thejollylama/decentbusking\"]},{\"key\":\"bb15e18e-41de-4f79-9479-9ebcc3e5e467\",\"name\":\"TheGreenTeaParty\",\"description\":\"Ask not what your Earth can do for you, but what you can do for your Earth.\\n\\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\\n\\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\\n\\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱\",\"website\":\"https://thejollylama.github.io/TheGreenTeaParty/\",\"image\":\"https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783252323600x911635743144411100\",\"wallet\":\"\",\"related\":[]},{\"key\":\"b5053fb2-dfa8-4716-a53f-d7c8376daf6b\",\"name\":\"BigNuten\",\"description\":\"Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.\",\"website\":\"https://bignuten.thejollylama.eth.limo/\",\"image\":\"https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]},{\"key\":\"28377fac-88b3-46a0-8d04-5939caf3868e\",\"name\":\"ArtFi\",\"description\":\"A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.\",\"website\":\"https://thejollylama.github.io/ArtFi/\",\"image\":\"https://euc.li/artfi.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"curated-project:artfi\",\"ens\":\"artfi.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"606f2aed-eb5b-40bb-841f-1abadca8f811\",\"name\":\"qArt-code\",\"description\":\"Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.\",\"website\":\"https://thejollylama.github.io/qArt-code/\",\"image\":\"https://euc.li/qart-code.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"qart-code.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"d7b0625b-6c51-4e32-acfc-9fb8491e1b01\",\"name\":\"Green Tea Hut #1\",\"description\":\"The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.\",\"website\":\"https://thejollylama.github.io/GreenTeaHut_01/web/\",\"image\":\"https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783613930394x225045021939466240\",\"ens\":\"green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"office-dlang\",\"name\":\"DLang\",\"description\":\"Independent visual language learning: notice, name, narrate across original scenes and several languages together.\",\"website\":\"https://thejollylama.github.io/DLang/dlang.html\",\"image\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"decentlanguage.decentagency.eth\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/dlang\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6\",\"date\":\"2026-12-12\",\"projectKey\":\"office-dlang\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png\",\"payout\":\"not-shared\"},{\"key\":\"radar-supported-giveth-2961-c9c9c3bf\",\"date\":\"2026-12-17\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Supported DIGITAL Street Musician Doing Free Live Concerts\",\"evidence\":\"https://giveth.io/project/digital-street-musician-doing-free-live-concerts\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0x1b79c5ba2f59081ad81f34c69cf041d844fe770a8d182190acfc772ab4223a303570b1c53795e20e3dd68d635484478157254ad684449db8b85c9d1c6f0b50b01b",
+      "publishedAt": "2026-12-17T18:00:03.567Z"
     }
   ],
   "publications": [
+    {
+      "id": "e6c0283f443b618d5199",
+      "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+      "status": "published",
+      "cid": "bafkreig3odfibgjwrkfhalidga7fcljxxm7n452dpqgtbd2y723lzqd2hi",
+      "revision": 11,
+      "updatedAt": "2026-12-17T18:00:04.165Z"
+    },
     {
       "id": "df040c7312b8cef1bf14",
       "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
