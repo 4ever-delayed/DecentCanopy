@@ -21,6 +21,7 @@ on:
       - test/community-map.test.js
       - test/ledger-threads.test.js
       - test/fixtures/base-threads.cjs
+      - test/radar.test.mjs
       - test/office-projects.test.mjs
       - data/office-public-cache.json
       - test/map-performance.test.js
@@ -84,6 +85,7 @@ on:
       - test/community-map.test.js
       - test/ledger-threads.test.js
       - test/fixtures/base-threads.cjs
+      - test/radar.test.mjs
       - test/office-projects.test.mjs
       - data/office-public-cache.json
       - test/map-performance.test.js
@@ -164,7 +166,7 @@ jobs:
         run: node --test test/supporter-release.test.js test/agency-current-evidence.test.js
 
       - name: Test map selection and source scopes
-        run: node --test test/map-views.test.js test/office-projects.test.mjs test/ledger-threads.test.js
+        run: node --test test/map-views.test.js test/office-projects.test.mjs test/ledger-threads.test.js test/radar.test.mjs
 
       - name: Test public-source schema and integration
         run: node --test test/public-source.test.js

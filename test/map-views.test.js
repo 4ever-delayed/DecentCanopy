@@ -98,7 +98,7 @@ test('one labeled dropdown lists Agency first and Artizen last without a duplica
   const html = read('index.html');
   const select = html.match(/<select id="canopy-map">([\s\S]*?)<\/select>/)[1];
   assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]),
-    ['agency', 'creators', 'green-tea', 'artizen']);
+    ['agency', 'creators', 'radar', 'green-tea', 'artizen']);
   assert.match(html, /<label class="canopy-switch" for="canopy-map">/);
   assert.match(select, /Whole Canopy · Decent Creators/);
   assert.doesNotMatch(html, /<a[^>]+href="\?canopy=creators"/);

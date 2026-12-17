@@ -1,0 +1,31 @@
+name: Refresh Canopy Radar
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: canopy-radar
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix relay --omit=dev
+      - run: node scripts/refresh-radar.mjs
+      - name: Retain public discovery only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/radar.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public Radar discoveries"
+          git pull --rebase origin main
+          git push origin HEAD:main

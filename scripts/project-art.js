@@ -40,7 +40,7 @@
     return { initials, color: `hsl(${hue} 43% 27%)`, label: `${name} · generated initials, not project artwork` };
   }
   function describe(node, ens) {
-    const record = node.creatorRecord, p = record?.projects?.find(p => p.key === node.creatorProjectKey);
+    const record = node.creatorRecord, p = node.giveth?.display || record?.projects?.find(p => p.key === node.creatorProjectKey);
     const id = catalogId(node), explicit = {}, fallbacks = {}, info = { explicit, fallbacks, name: '' };
     const add = (bag, slot, value, source, local = false) => {
       const url = safe(value, local);
@@ -67,7 +67,7 @@
     const historic = p && priorIcons[id] === p.image;
     const approved = published && (!p?.ens || historic || published.names.includes(p.ens)) && ens.publishedProfile(published.names[0]);
     if (p) {
-      if (!historic && !reviewedFile(p.image, approved?.artwork?.avatar)) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : 'Published project avatar');
+      if (!historic && !reviewedFile(p.image, approved?.artwork?.avatar)) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : node.giveth ? 'Giveth-linked project avatar' : 'Published project avatar');
       const banner = records.projectBanner(record, p.key);
       if (!reviewedFile(banner, approved?.artwork?.header)) add(explicit, 'banner', banner, node.creatorDraft ? 'Local project banner' : 'Published project banner');
     }

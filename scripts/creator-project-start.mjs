@@ -5,7 +5,7 @@ import { UPLOAD_STAGES, uploadPublicImage, walletSigner } from './creator-image-
 import { walletProvider } from './canopy-wallet.mjs';
 
 let active;
-export function open({ wallet = '', name = '', description = '', adding = false } = {}) {
+export function open({ wallet = '', name = '', description = '', adding = false, giveth = null } = {}) {
   if (active) return;
   const dialog = document.createElement('dialog');
   active = dialog;
@@ -15,6 +15,8 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       <span class="inviter-ufo" aria-hidden="true">🛸</span>
       <button type="button" class="start-close" data-dismiss aria-label="Close project draft">×</button>
       <h2>What are you working on?</h2>
+      <label>Already on Giveth? <input data-giveth type="url" placeholder="Paste your Giveth project link"></label>
+      <small data-giveth-status role="status"></small>
       <label>Project ENS (optional)<input data-project-ens-name maxlength="255" autocomplete="off" placeholder="yourproject.eth"></label>
       <small data-identity-status role="status"></small>
       <small class="start-ens-hint">🪪 No project name yet? Leave it blank: after publishing, we’ll offer <strong>project.yourname.eth</strong>.</small>
@@ -67,6 +69,15 @@ export function open({ wallet = '', name = '', description = '', adding = false 
   const key = crypto.randomUUID();
   dialog.dataset.projectKey = key;
   nameInput.value = name.slice(0, 100); desc.value = description.slice(0, 1200);
+  const applySource = source => {
+    for (const [k,field] of Object.entries({name:nameInput,description:desc,image:avatar,website})) {
+      if (!field.value || field.value === giveth?.[k]) field.value = source[k];
+    }
+    giveth = source;
+    $('[data-giveth]').value = source.website;
+    $('[data-giveth-status]').textContent = 'Linked to Giveth. Your edits take priority.';
+    artControls();
+  };
   const show = next => {
     step = next;
     dialog.dataset.step = next;
@@ -95,6 +106,19 @@ export function open({ wallet = '', name = '', description = '', adding = false 
   });
   $('[data-step="name"]').onsubmit = async e => {
     e.preventDefault();
+    const link = $('[data-giveth]'), note = $('[data-giveth-status]');
+    if (!link.value) giveth = null;
+    else if (link.value !== giveth?.website) {
+      note.textContent = 'Checking Giveth…';
+      const requested = link.value;
+      try {
+        const {readProject} = await import('./giveth.mjs');
+        const source = await readProject(requested);
+        if (link.value !== requested || !dialog.open || step !== 'name') return;
+        if (!source) throw new Error('This project is not publicly listed.');
+        applySource(source);
+      } catch (error) { note.textContent = error.message; return; }
+    }
     const pending = window.DecentENS.pendingIdentity(ensInput);
     await pending;
     if (pending !== window.DecentENS.pendingIdentity(ensInput) || !dialog.open || step !== 'name' || !ensInput.reportValidity()) return;
@@ -211,7 +235,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       } finally { busy = false; preview.querySelectorAll('button, input').forEach(node => { node.disabled = false; }); }
       if (window.decentCanopyWallet?.address?.toLowerCase() !== current) { note.textContent = 'Wallet changed during the upload. Switch back, then continue.'; return; }
     }
-    const start = { key, wallet: wallet || current, name: nameInput.value.trim(),
+    const start = { key, wallet: wallet || current, name: nameInput.value.trim(), giveth,
       description: desc.value.trim(), image: publicImage(url.value || avatar.value), website:website.value, banner:banner.value, ens:ensInput.value.trim().toLowerCase() };
     if (!window.DecentCreators?.openEditor) { note.textContent = 'The signed creator editor is unavailable. Your draft is still here.'; return; }
     // Keep the project card underneath the native editor. Closing the editor can return to this draft.
@@ -220,6 +244,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     window.DecentCreators.openEditor(null, start);
   };
   dialog.onclose = () => { release(); film.remove(); dialog.remove(); active = null; };
+  if (giveth) applySource(giveth);
   document.body.append(dialog, film); dialog.showModal(); show(nameInput.value.trim() ? 'story' : 'name');
   return { dialog };
 }

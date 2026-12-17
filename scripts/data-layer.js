@@ -184,7 +184,7 @@ var GTPData = (function () {
       _modeInfo = { mode: 'agency', source: 'curated-repository-map', label: 'DecentAgency map', isPrototype: false, isApp: false };
       return GTPDataAdapterInterface.assertAdapter(window.GTPAgencyDataAdapter.create({ basePath: basePath }), 'agency');
     }
-    if (canopy === 'creators' || canopy === 'green-tea' || (!canopy && _modeInfo.mode === 'prototype')) {
+    if (canopy === 'creators' || canopy === 'radar' || canopy === 'green-tea' || (!canopy && _modeInfo.mode === 'prototype')) {
       // Active views are built from creator publications and public planning data.
       // Don't require the archived site (or its financial capture) just to show a project.
       _modeInfo = { mode: 'creators', source: 'creator-publications', label: 'Decent Creators', isApp: false, isPrototype: false };
