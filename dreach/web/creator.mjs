@@ -213,17 +213,42 @@ function testEmail(p) {
     ${list.length?list.map(c=>`<div class="recipient">${esc(c.name)} · ${esc(c.email)} <span class="state">${esc(sent.get(c.id)||'ready')}</span></div>`).join(''):'<p class="hint">No project contacts with an email.</p>'}
     ${allRecorded(p)?`<label class="solo"><input id="te-voice" type="checkbox" checked> Attach ${p.pitch.personal?'each contact’s own voicemail':'the voicemail'}</label>`:
       p.clips.length?'<small>Record the remaining voicemails in step 4 to attach audio.</small>':'<small>No recordings yet. Record in step 4, or send the text only.</small>'}
+    ${emailAd(p)}
     <iframe class="te-preview" title="Project email preview" sandbox data-api-src="/api/project-letter?id=${p.id}&amp;voice=${allRecorded(p)?1:0}"></iframe>
     ${$('#creator-reel')?.dataset.bundle==='session'?'<p>This is one section of your campaign email. Use Play your campaign (step 6 below) to send all your projects in one email.</p>':$('#creator-reel')?.dataset.bundle?'<p>This is one section of your multi-project email. Use Send campaign above to send all sections together.</p>':!fresh.length?`<p>No new recipients to email. Sent or unresolved deliveries are not retried.</p>${senderReminder()}`:!keyAccess().campaigns?campaignKeyNote():`<p>Play sends one email to each ready recipient above. Use only contacts who agreed to this test.</p>
       <div id="te-sender"></div>
       <button id="te-send" class="btn primary" ${space.projectSend||senderEmail()?'':'disabled'}>${icon('play')}Play email campaign · send ${fresh.length}</button>`}
     <p role="status" id="te-status"></p></div>`;
 }
+// A single-project email can open with a minted ad, like a campaign email; the ad just minted in the DVert Studio is filled in.
+function emailAd(p){
+  if($('#creator-reel')?.dataset.bundle)return '';
+  const a=p.advert,opens=a?`${icon('play')} Opens with <a class="project-link" href="${esc(a.saleURL)}" target="_blank" rel="noreferrer">${esc(a.title)} · ad #${esc(a.tokenId)} ↗</a>`:'';
+  if(p.sends.length||!keyAccess().campaigns)return opens?`<p class="link-row">${opens}</p>`:'';
+  const offered=a?null:hostAdvert();
+  return `<form id="te-ad" class="link-form"><div class="field"><div class="label-row"><label for="te-ad-input">${icon('play')} Open with an ad (optional)</label>${infoButton('campaign-ad')}</div>
+      <input id="te-ad-input" name="advert" maxlength="400" autocomplete="off" value="${esc(a?.tokenId||offered?.tokenId||'')}" placeholder="Ad token number, e.g. 250, or its DecentMarket link">
+      ${a?`<small class="link-row">${opens}</small>`:offered?`<small>${icon('check')} Your new ad${offered.title?` “${esc(offered.title)}”`:''} · token #${esc(offered.tokenId)}</small>`:''}</div>
+    <div class="chips"><button class="btn finalize">${icon('play')}${a?'Update ad':'Put ad on top'}</button>${a?'<button type="button" class="mini" id="te-ad-remove">Remove ad</button>':''}</div>
+    <p role="status" class="alert" id="te-ad-status"></p></form>`;
+}
 function campaignKeyNote(){
   const k=gate?.keys||{};
   return `<div class="keys-note"><span class="key-medal" aria-hidden="true">☥ #${esc(k.campaigns)}</span><p>Playing this campaign needs Supporter #${esc(k.campaigns)}, which opens Campaigns. Your project, voicemails and preview stay open with Supporter #${esc(studioKey())}.</p><p class="gate-links">${keyLink(k.campaigns)}</p></div>`;
 }
 function mountTestEmail(p,reload) {
+  const adForm=$('#te-ad');
+  if(adForm){
+    const save=async value=>{
+      if(!value&&!p.advert){$('#te-ad-status').textContent='Enter the ad’s token number, for example 250.';return;}
+      const controls=[...adForm.querySelectorAll('button,input')];controls.forEach(c=>c.disabled=true);
+      $('#te-ad-status').textContent=value?'Reading the ad from Base…':'Removing the ad…';
+      try{await api('project-ad',{id:p.id,advert:value});await reload();if(adForm.isConnected)showReel(reload);}
+      catch(err){if(adForm.isConnected){controls.forEach(c=>c.disabled=false);$('#te-ad-status').textContent=err.message;}else alertAt($('#main'),err);}
+    };
+    adForm.onsubmit=e=>{e.preventDefault();save(adForm.elements.advert.value.trim());};
+    const remove=$('#te-ad-remove');if(remove)remove.onclick=()=>save('');
+  }
   const voice=$('#te-voice'), frame=$('#creator-reel .te-preview');
   if(voice&&frame){
     const book=draftBook(space.user.id,p.id),saved=book.get('attach');

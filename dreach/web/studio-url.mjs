@@ -16,7 +16,7 @@ export function host(){
   try{return parent!==window&&parent.location.origin===location.origin?parent.CanopyDReach:null;}
   catch(error){if(error.name==='SecurityError')return null;throw error;}
 }
-/** The ad the host just minted, offered to open a multi-project campaign email. */
+/** The ad the host just minted, offered to open a campaign email or a single project's email. */
 export function hostAdvert(){
   const a=host()?.advert;
   return a?.v===1&&String(a.contract).toLowerCase()===AD_COLLECTION.toLowerCase()&&/^(0|[1-9]\d{0,77})$/.test(String(a.tokenId))?{tokenId:String(a.tokenId),title:typeof a.title==='string'?a.title.slice(0,120):''}:null;

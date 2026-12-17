@@ -79,8 +79,8 @@ const topics={
   'campaign-ad':{kicker:'DVERT AD',title:'Open with your ad',body:`
     <ol class="info-steps">
       <li><b>${icon('play')}</b><span>Enter a minted DVert ad’s token number (for example <code>250</code>) or paste its DecentMarket link. An ad you just minted in the DecentBusking Studio is filled in for you.</span></li>
-      <li><b>${icon('ipfs')}</b><span>On save, the studio reads the ad from Base: its title, makers and cover. The email opens with the cover, a <strong>Watch the ad</strong> button and a <strong>Collect the commemorative token</strong> button.</span></li>
-      <li><b>${icon('mail')}</b><span>Your campaign introduction follows the ad. Leave this empty to send without an ad.</span></li>
+      <li><b>${icon('ipfs')}</b><span>On save, the studio reads the ad from Base: its title, makers and cover. The email opens with the cover, a <strong>Watch the ad</strong> button and a <strong>Collect the commemorative token</strong> button. Most email apps can’t play video inside an email, so the cover and <strong>Watch the ad</strong> open the video in the browser.</span></li>
+      <li><b>${icon('mail')}</b><span>Your introduction or project message follows the ad. Leave this empty to send without an ad.</span></li>
     </ol>`},
   'campaign-closing':{kicker:'CLOSING',title:'Close with an invitation',body:`
     <ol class="info-steps">
