@@ -13,7 +13,7 @@ import {mountSender,senderEmail,senderReminder,sendWith} from './sender.mjs';
 import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft,RECIPIENT_MAX,CLOSING_MAX,CANOPY_URL,closingDraft} from './campaign-message.mjs';
 import {EMBEDDED,clearEmbedSession,storeEmbedSession,studioFetch,hostAdvert} from './studio-url.mjs';
 import {loadCanopyChoices,canopyImageFile} from './canopy-projects.mjs';
-import {VOICE_FIXES,directionTag} from './voice-direction.mjs';
+import {VOICE_FIXES} from './voice-direction.mjs';
 
 export const esc = value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const $ = s=>document.querySelector(s);
@@ -1033,8 +1033,7 @@ function showReel(reload) {
       if(!fixes.length){button.textContent='Tick what to change';button.disabled=true;return;}
       const delivery=fixes.some(f=>VOICE_FIXES[f].kind==='delivery');
       const characters=p.takes.reduce((sum,t)=>sum+t.script.length,0);
-      const tag=directionTag(fixes,note);
-      button.textContent=p.redo.reserved?'Clear reserved request first':delivery&&!space.voiceEnabled?'ElevenLabs is off':delivery?`Redo ${p.takes.length} voicemail${p.takes.length===1?'':'s'} · ~${characters+(tag?tag.length+1:0)*p.takes.length} characters`:'Fix the sound · free';
+      button.textContent=p.redo.reserved?'Clear reserved request first':delivery&&!space.voiceEnabled?'ElevenLabs is off':delivery?`Redo ${p.takes.length} voicemail${p.takes.length===1?'':'s'} · ~${characters} characters`:'Fix the sound · free';
       button.disabled=p.redo.reserved||delivery&&!space.voiceEnabled;
     };
     box.querySelectorAll('[data-voice-fix]').forEach(input=>input.addEventListener('change',paintRedo));

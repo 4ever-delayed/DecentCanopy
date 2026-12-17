@@ -17,12 +17,22 @@ export function normalizeDirection(fixes,note=''){
 export const soundOnly=fixes=>fixes.every(f=>VOICE_FIXES[f]?.kind==='sound');
 export const deliveryFixes=fixes=>fixes.some(f=>VOICE_FIXES[f]?.kind==='delivery');
 
-export function directionTag(fixes,note=''){
+/**
+ * Delivery direction for a redo, kept out of the spoken words: ElevenLabs reads `previous_text` as the lines before
+ * the message, so it shapes the tone without being said. Bracketed text inside the message gets read aloud.
+ */
+export function directionContext(fixes,note=''){
   const parts=[];
-  if(fixes.includes('robotic'))parts.push('natural, human, conversational delivery');
-  if(fixes.includes('flat'))parts.push('warm, upbeat, genuinely excited');
-  if(note)parts.push(note);
-  return parts.length?`[${parts.join(', ')}]`:'';
+  if(fixes.includes('robotic'))parts.push('in a natural, human, conversational way');
+  if(fixes.includes('flat'))parts.push('warmly, sounding upbeat and genuinely excited');
+  if(note)parts.push(`(${note})`);
+  return parts.length?`They smiled and said ${parts.join(', ')}:`:'';
+}
+
+/** Lower stability and some style give a cloned voice more expression for Robotic or Flat. */
+export function directionSettings(fixes){
+  const flat=fixes.includes('flat'),robotic=fixes.includes('robotic');
+  return {stability:flat?0.35:robotic?0.4:0.5,similarity_boost:robotic||fixes.includes('pops')?0.65:0.75,style:flat?0.4:robotic?0.2:0};
 }
 
 export function directionLabel(direction){
