@@ -3,8 +3,8 @@
   "chainId": 8453,
   "collection": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
   "from": 52000000,
-  "through": 72463508,
-  "blockHash": "0x6e928980a78f7f69d80dcfb6c661e6a6e8dcf7f01d277fb30a40cb6dbd112db2",
+  "through": 72571119,
+  "blockHash": "0x4013e924fb373a5c092c1c64961913e599fd1274783deaec1f82fd60e8087b39",
   "platform": [
     "0x05d1151d75b4369343f983f5f0233bdcec5ba84a",
     "0x0670b43b689d51fd04741b52507d4f87c24a5e75",
