@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T12:24:46.734Z",
+  "generatedAt": "2026-12-20T18:24:21.450Z",
   "chains": {
     "10": {
       "status": "partial",
@@ -29,13 +29,18 @@
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:8: metadata or contract reads unavailable",
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:9: metadata or contract reads unavailable"
       ],
-      "attemptedAt": "2026-12-20T12:23:50.967Z"
+      "attemptedAt": "2026-12-20T18:23:25.519Z"
     },
     "8453": {
       "status": "partial",
       "registered": 86,
       "listings": 28,
       "issues": [
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:25: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:26: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:27: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:28: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:29: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:30: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:31: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:32: metadata or contract reads unavailable",
@@ -84,16 +89,9 @@
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:85: metadata unavailable; previous metadata used"
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78: metadata unavailable; previous metadata used"
       ],
-      "attemptedAt": "2026-12-20T12:24:46.734Z"
+      "attemptedAt": "2026-12-20T18:24:21.450Z"
     }
   },
   "tokens": [
@@ -131,7 +129,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:22:35.707Z",
+      "observedAt": "2026-12-20T18:22:10.193Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0",
       "creatorGithub": []
     },
@@ -172,7 +170,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:22:35.795Z",
+      "observedAt": "2026-12-20T18:22:10.295Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1",
       "creatorGithub": []
     },
@@ -210,7 +208,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:23:38.570Z",
+      "observedAt": "2026-12-20T18:23:13.177Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18",
       "creatorGithub": []
     },
@@ -248,7 +246,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:22:48.080Z",
+      "observedAt": "2026-12-20T18:22:22.658Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3",
       "creatorGithub": []
     },
@@ -289,7 +287,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:22:48.588Z",
+      "observedAt": "2026-12-20T18:22:23.122Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4",
       "creatorGithub": []
     },
@@ -330,7 +328,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-20T12:22:48.655Z",
+      "observedAt": "2026-12-20T18:22:23.111Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5",
       "creatorGithub": []
     },
@@ -401,7 +399,7 @@
           "artifact_cid": "ipfs://QmZwzHyuSABPNnkdhWBSVqMaGDvbJwLB1aCaZkVQjguzE6"
         }
       },
-      "observedAt": "2026-12-20T12:24:43.429Z",
+      "observedAt": "2026-12-20T18:24:03.866Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:70",
       "creatorGithub": []
     },
@@ -471,7 +469,7 @@
           "artifact_cid": "ipfs://QmWJxsqnidQZ4hR2NtsvgnLe7jgE7wC9EmXNw7R6a7HqoG"
         }
       },
-      "observedAt": "2026-12-20T12:24:43.468Z",
+      "observedAt": "2026-12-20T18:24:04.170Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:71",
       "creatorGithub": []
     },
@@ -534,7 +532,7 @@
         "site_cid": "bafybeigsij2lmbgkuctllu6xdrb6w4hk5cmrbih2pxl4fzrj45s45eandm",
         "ens_name": "djuke.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:43.483Z",
+      "observedAt": "2026-12-20T18:24:04.233Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:72",
       "creatorGithub": []
     },
@@ -597,7 +595,7 @@
         "site_cid": "bafybeig3ttjl47f2fk4pbpg5aoooyqzpxaxzteq6fp3awofk4nzahhvvzy",
         "ens_name": "dvert.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:44.692Z",
+      "observedAt": "2026-12-20T18:24:04.166Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:73",
       "creatorGithub": []
     },
@@ -660,7 +658,7 @@
         "site_cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
         "ens_name": "dbusk.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:44.357Z",
+      "observedAt": "2026-12-20T18:24:04.826Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:74",
       "creatorGithub": []
     },
@@ -747,7 +745,7 @@
         "site_cid": "bafybeichwabguwq5amum7lxokuqvuro6kiulhz5lotpgplnetdffidzxvy",
         "ens_name": "decentbusking.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:44.312Z",
+      "observedAt": "2026-12-20T18:24:04.827Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75",
       "creatorGithub": []
     },
@@ -822,7 +820,7 @@
         "site_cid": "bafybeieokd6tbhjaehhtpbiz5mzn7yq7ifq2vmgho6cfqw2j57rmnr33ou",
         "ens_name": "bignuten.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:44.737Z",
+      "observedAt": "2026-12-20T18:24:04.905Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76",
       "creatorGithub": []
     },
@@ -919,7 +917,7 @@
         },
         "site_cid": "bafybeigu4i6ovdf5drmb7eyqhopnaureofxinokwn45pp7qiuwus4loucq"
       },
-      "observedAt": "2026-12-20T12:24:44.773Z",
+      "observedAt": "2026-12-20T18:24:05.137Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77",
       "creatorGithub": []
     },
@@ -992,12 +990,12 @@
         },
         "site_cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq"
       },
-      "observedAt": "2026-12-20T12:24:45.110Z",
+      "observedAt": "2026-12-20T18:24:05.138Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "79",
@@ -1077,12 +1075,12 @@
         },
         "site_cid": "bafybeifj3o26zsw6lidchygkr4ygybobfcpe5ydl5om23wx3o5ymnhm6wy"
       },
-      "observedAt": "2026-12-20T12:24:45.164Z",
+      "observedAt": "2026-12-20T18:24:09.217Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "80",
@@ -1159,12 +1157,12 @@
           "artifact_cid": "ipfs://QmY2BdbKmqLYnvRHupFRRR4fZFeY6WAtQFfnmBS1PyEqaq"
         }
       },
-      "observedAt": "2026-12-20T12:24:45.194Z",
+      "observedAt": "2026-12-20T18:24:09.172Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "81",
@@ -1222,12 +1220,12 @@
         "site_cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
         "ens_name": "dhearse.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:46.014Z",
+      "observedAt": "2026-12-20T18:24:12.499Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "82",
@@ -1285,12 +1283,12 @@
         "site_cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
         "ens_name": "dmtv.decentagency.eth"
       },
-      "observedAt": "2026-12-20T12:24:46.314Z",
+      "observedAt": "2026-12-20T18:24:16.620Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "83",
@@ -1386,12 +1384,12 @@
           "generated": "AI voice"
         }
       },
-      "observedAt": "2026-12-20T12:24:46.592Z",
+      "observedAt": "2026-12-20T18:24:16.738Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "84",
@@ -1488,12 +1486,12 @@
           "generated": "AI voice"
         }
       },
-      "observedAt": "2026-12-20T12:24:46.440Z",
+      "observedAt": "2026-12-20T18:24:19.084Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "85",
@@ -1522,7 +1520,7 @@
         "canopyProfileCid": "bafkreie7du3e7rqiro2euf2umnhkdsxhgy2w4brzof2y5uktnmytz6xzy4",
         "canopySourceRevision": "d190cb85203ef41f0db5de3eeef845680488f07a"
       },
-      "observedAt": "2026-12-20T12:24:46.733Z",
+      "observedAt": "2026-12-20T18:24:21.449Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:85",
       "creatorGithub": []
     }
