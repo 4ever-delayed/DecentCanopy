@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-20T18:44:16.880Z",
+  "generatedAt": "2026-12-21T00:59:01.717Z",
   "entryCount": 219,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-20T18:44:07.441Z",
+      "attemptedAt": "2026-12-21T00:58:52.506Z",
       "entries": 344
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-20T18:44:07.441Z",
+      "attemptedAt": "2026-12-21T00:58:52.506Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-20T18:44:07.441Z"
+      "attemptedAt": "2026-12-21T00:58:52.506Z"
     }
   },
   "apps": {
@@ -81,8 +81,8 @@
       "entryCount": 344,
       "kinds": {
         "audio": 326,
-        "playlist-checkpoint": 1,
-        "album": 17
+        "album": 17,
+        "playlist-checkpoint": 1
       },
       "sharedApps": {
         "decentmarket": 62
@@ -3811,24 +3811,6 @@
       ]
     },
     {
-      "cid": "bafybeiaohn3qsrd7ulo3uajjkkq25echaa2uvp65e7d77u23rxopqpc2ya",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
       "kinds": [
         "project-site"
@@ -4223,6 +4205,24 @@
         "decentmarket"
       ],
       "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeiddol7sqtauh34l4nfwz46sm2vmidixzft3adkxyg57v4fqdbz6jy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
       "sources": [
         "decentcanopy"
       ]
