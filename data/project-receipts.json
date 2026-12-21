@@ -2,9 +2,9 @@
   "version": 1,
   "chainId": 8453,
   "collection": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
-  "through": 73003548,
-  "blockHash": "0x73be9f1ae3b852131b0504015986b402e39928c45d80eb397b6ab0184217a8b4",
-  "checkedAt": "2026-12-20T18:24:45.000Z",
+  "through": 73118019,
+  "blockHash": "0x6a2e8b384c916e9ab51e80ac6adc3f9d2dd9de1d9c84243e94b161b0cdc4db75",
+  "checkedAt": "2026-12-21T00:46:19.000Z",
   "remaining": 0,
   "events": [
     {
