@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-22T00:49:54.047Z",
+  "generatedAt": "2026-12-22T23:32:05.377Z",
   "entryCount": 219,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-22T00:49:46.488Z",
-      "entries": 344
+      "attemptedAt": "2026-12-22T23:31:57.545Z",
+      "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-22T00:49:46.488Z",
+      "attemptedAt": "2026-12-22T23:31:57.545Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-22T00:49:46.488Z"
+      "attemptedAt": "2026-12-22T23:31:57.545Z"
     }
   },
   "apps": {
@@ -78,9 +78,9 @@
       "holds": "music, albums and DBusk DNFTs",
       "stateUrl": "https://decentbusking.onrender.com/api/pinners",
       "joinUrl": "https://thejollylama.github.io/DecentBusking/?pinning=mine",
-      "entryCount": 344,
+      "entryCount": 345,
       "kinds": {
-        "audio": 326,
+        "audio": 327,
         "album": 17,
         "playlist-checkpoint": 1
       },
@@ -4634,24 +4634,6 @@
       ]
     },
     {
-      "cid": "bafybeigedfthg64s4ewcx5edyrtnzgdwp2v5awlglq5fe4is66f4sdnkgq",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiggc2rz4xwczlgbvk5iuajcymma4wqbojjaxl67frn36iawjym7ae",
       "kinds": [
         "agency-site",
@@ -4855,6 +4837,24 @@
       "titles": [
         "DecentCanopy approved ENS site 33c74048 - retain",
         "decentcanopy.decentagency.eth"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihzicthx56w6wfqhov2qzqpjs75p5jyhhydlbhz4cfdaqbqc5pi74",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
       ],
       "apps": [
         "decentcanopy"
